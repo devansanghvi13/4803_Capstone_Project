@@ -1,0 +1,42 @@
+import math
+import requests
+from fastapi import HTTPException
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    """Calculating the distance between two points in lat/lon therefore spherical coord."""
+    earth_radius_km = 6371.0
+
+    phi1 = math.radians(lat1)
+    phi2 = math.radians(lat2)
+    delta_phi = math.radians(lat2 - lat1)
+    delta_lambda = math.radians(lon2 - lon1)
+
+    a = (math.sin(delta_phi / 2) ** 2 + math.cos(phi1) *  math.cos(phi2) *  math.sin(delta_lambda / 2) ** 2)
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    return earth_radius_km * c
+
+def geocode(query):
+    """Query is an address which then uses a HTTP request to get the lat/lon"""
+    query = (query or "").strip()
+    if not query:
+        return None
+
+    url = "https://nominatim.openstreetmap.org/search"
+    params = {
+        "q": query,
+        "format": "jsonv2",
+        "addressdetails": 1,
+        "limit": 1
+    }
+    headers = {
+        "User-Agent": "MyGeocodingScript/1.0 (moosenabs@gmail.com)" # I am adding my BS email here
+    }
+
+    response = requests.request("GET", url, params=params, headers=headers)
+    try:
+        response = response.json()[0]
+        lat, lon = response.get("lat"), response.get("lon")
+        return lat, lon
+        
+    except Exception as e:
+        raise HTTPException(status_code=400, detail="Location lat/lon unable to be processed")
