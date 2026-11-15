@@ -15,15 +15,15 @@ def haversine_km(lat1, lon1, lat2, lon2):
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return earth_radius_km * c
 
-def geocode(query):
+def geocode(address):
     """Query is an address which then uses a HTTP request to get the lat/lon"""
-    query = (query or "").strip()
-    if not query:
+    address = (address or "").strip()
+    if not address:
         return None
 
     url = "https://nominatim.openstreetmap.org/search"
     params = {
-        "q": query,
+        "q": address,
         "format": "jsonv2",
         "addressdetails": 1,
         "limit": 1
