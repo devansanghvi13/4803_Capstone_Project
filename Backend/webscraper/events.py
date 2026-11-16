@@ -2,23 +2,26 @@
 import requests
 from dotenv import load_dotenv
 import os
-from datetime import datetime
+from datetime import date
 import location
+from HtmlFetcher import HtmlFetcher
+from EventExtractor import EventExtractor
 
-def events(address):
+async def events(address): # Async with (await) when called since it takes a long time
     load_dotenv()
-    api_key = os.getenv("ScrapeAPI")
+    google_scrape_api_key = os.getenv("ScrapeAPI")
+    llm_api_key = os.getenv("AnthropicAPI")
 
-    now = datetime.now()
+    # Get Site URLs -> Scape Each Sites Code -> LLM For Formatting Important Information
+
     lat, lon = location.geocode(address)
-
     city_zip = address.split(",")[1:] 
 
     # Notice the impersonate parameter
     response = requests.get(
         url='https://app.scrapingbee.com/api/v1/google',
         params={
-            'search': f'Events or festivals near {city_zip} this week',
+            'search': f'Events or festivals near {city_zip} the week of {date.today()}',
             'date_range': 'past_month',
             'latitude': lat,
             'longitude': lon,
@@ -26,7 +29,7 @@ def events(address):
             'light_request': False
         },
         headers={
-            'authorization': f'Bearer {api_key}'
+            'authorization': f'Bearer {google_scrape_api_key}'
         }
     )
 
@@ -34,13 +37,25 @@ def events(address):
         raise Exception("There is an issue with scraping.")
 
     content = response.json()
-
     organic_res = content["organic_results"]
+
     urls = []
     for res in organic_res:
         urls.append(res['url'])
 
-    return urls
+    print(urls)
+    print()
+
+    # Now we are going to get the HTML/Frontend code for scraping
+
+    for url in urls: # This function can be integrated in the other function TBH 
+        html = HtmlFetcher().fetch(url)
+        print(html)
+        print()
+        events = EventExtractor(api_key=llm_api_key).extract(html, url=url)
+        print(events)
+        break
 
 if __name__ == "__main__":
-    print(events('535 10th St NW, Atlanta, GA 30318'))
+    pass
+    # events('535 10th St NW, Atlanta, GA 30318')

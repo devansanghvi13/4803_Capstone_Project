@@ -88,9 +88,3 @@ class HtmlFetcher:
                 return page.content()
             finally:
                 browser.close()
-
-
-if __name__ == "__main__":
-    f = HtmlFetcher()
-    html = f.fetch("https://example.com")
-    print(f.method_used, len(html))
