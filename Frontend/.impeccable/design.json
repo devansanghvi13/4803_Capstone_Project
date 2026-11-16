@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-16T16:59:06.221810+00:00",
+  "title": "Design System: Stocksavvy",
+  "extensions": {
+    "colorMeta": {
+      "blue": {
+        "role": "primary",
+        "displayName": "Morning Blue"
+      },
+      "peach": {
+        "role": "secondary",
+        "displayName": "Warm Peach"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Short multiline hero statements."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Readable practical explanations."
+      }
+    },
+    "shadows": [
+      {
+        "name": "insight-note",
+        "value": "0 12px 30px #25354a18",
+        "purpose": "Lift the floating insight note above the hero composition."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-transition",
+        "value": "background 0.2s, transform 0.2s",
+        "purpose": "Subtle action feedback; disabled for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "small-mobile-max",
+        "value": "380px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "760px"
+      },
+      {
+        "name": "tablet-max",
+        "value": "1050px"
+      },
+      {
+        "name": "wide-min",
+        "value": "1450px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Clear action with an inline directional arrow.",
+      "html": "<button class=\"ds-primary\">Explore a daily plan <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:26px;border:0;border-radius:7px;padding:19px 25px;font:750 14px Manrope,sans-serif;min-height:52px;transition:background .2s,transform .2s;cursor:pointer;background:var(--blue, #7892c3);color:#15283e}.ds-primary:hover{background:#8fa7d0;transform:translateY(-2px)}.ds-primary:focus-visible{outline:3px solid #425f96;outline-offset:5px} @media(prefers-reduced-motion:reduce){.ds-primary{transition:none}}"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Clear action with an inline directional arrow.",
+      "html": "<button class=\"ds-dark\">Explore a daily plan <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-dark{display:inline-flex;align-items:center;justify-content:center;gap:26px;border:0;border-radius:7px;padding:19px 25px;font:750 14px Manrope,sans-serif;min-height:52px;transition:background .2s,transform .2s;cursor:pointer;background:var(--ink, #25354a);color:white}.ds-dark:hover{background:#3b4f6b;transform:translateY(-2px)}.ds-dark:focus-visible{outline:3px solid #425f96;outline-offset:5px} @media(prefers-reduced-motion:reduce){.ds-dark{transition:none}}"
+    },
+    {
+      "name": "Small Button",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "Compact navigation action.",
+      "html": "<button class=\"ds-small\">Explore a daily plan <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 12h15m-6-6 6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-small{display:inline-flex;align-items:center;justify-content:center;gap:26px;border:0;border-radius:7px;padding:19px 25px;font:750 14px Manrope,sans-serif;min-height:52px;transition:background .2s,transform .2s;cursor:pointer;background:var(--blue, #7892c3);color:#15283e;padding:14px 19px;font-size:12px;min-height:46px;gap:17px}.ds-small:hover{background:#8fa7d0;transform:translateY(-2px)}.ds-small:focus-visible{outline:3px solid #425f96;outline-offset:5px} @media(prefers-reduced-motion:reduce){.ds-small{transition:none}}"
+    },
+    {
+      "name": "Business Selector",
+      "kind": "chip",
+      "refersTo": "business-picker",
+      "description": "Native pressed-state buttons distinguish business scenarios.",
+      "html": "<div class=\"ds-picker\"><button aria-pressed=\"true\">Caf\u00e9</button><button aria-pressed=\"false\">Restaurant</button></div>",
+      "css": ".ds-picker{display:flex;gap:7px;flex-wrap:wrap}.ds-picker button{font:400 12px Manrope,sans-serif;background:transparent;border:1px solid #d1d8e2;color:var(--ink, #25354a);padding:10px 15px;border-radius:30px;min-height:42px;cursor:pointer}.ds-picker button[aria-pressed=true]{background:var(--ink, #25354a);border-color:var(--ink, #25354a);color:white}.ds-picker button:hover:not([aria-pressed=true]){background:#eaf0f8}.ds-picker button:focus-visible{outline:3px solid #425f96;outline-offset:5px}"
+    },
+    {
+      "name": "Sample Tag",
+      "kind": "chip",
+      "refersTo": "sample-tag",
+      "description": "Informational label for illustrative content.",
+      "html": "<span class=\"ds-tag\">Sample</span>",
+      "css": ".ds-tag{font:400 10px Manrope,sans-serif;color:var(--muted, #586579);background:#f1f3f6;border-radius:20px;padding:6px 11px}"
+    },
+    {
+      "name": "Daily Plan",
+      "kind": "card",
+      "refersTo": "daily-plan",
+      "description": "Flat bordered panel with a warm context strip.",
+      "html": "<article class=\"ds-plan\"><header><span>YOUR DAILY PLAN</span><h3>Saturday, made clearer.</h3></header><div class=\"ds-context\">Sunny & warm \u00b7 Neighborhood event nearby</div><div class=\"ds-row\"><span>Butter croissants<small>Morning market foot traffic</small></span><strong>48</strong></div></article>",
+      "css": ".ds-plan{font-family:Manrope,sans-serif;color:var(--ink, #25354a);background:white;border:1px solid var(--line, #d9dfe5);border-radius:14px;overflow:hidden}.ds-plan header{padding:28px 28px 23px}.ds-plan header>span{font-size:9px;letter-spacing:.12em;color:var(--muted, #586579);font-weight:700}.ds-plan h3{font-size:20px;font-weight:650;letter-spacing:-.025em;margin:8px 0 0}.ds-context{background:#fbefe5;color:#75533d;padding:12px 28px;font-size:10px}.ds-row{display:flex;justify-content:space-between;align-items:center;padding:28px;font-size:13px;font-weight:650}.ds-row small{display:block;font-size:10px;font-weight:400;color:var(--muted, #586579);margin-top:6px}.ds-row strong{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Quiet links with visible hover and keyboard states.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"#approach\">Why Stocksavvy</a><a href=\"#how-it-works\">How it works</a><a href=\"#questions\">FAQs</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:34px;font:600 13px Manrope,sans-serif;color:var(--ink, #25354a)}.ds-nav a{color:inherit;text-decoration:none}.ds-nav a:hover{color:#4b6a9f;text-decoration:underline;text-underline-offset:6px}.ds-nav a:focus-visible{outline:3px solid #425f96;outline-offset:5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A clearer morning",
+    "overview": "Stocksavvy feels like a thoughtful partner to an independent food business: warm, practical, and confident. The user's agency-style reference informs the generous whitespace, oversized typography, and organic photography. Food remains tangible; the planning interface is calm and legible.\n\nThe established identity combines muted blue, complementary peach, warm paper, and Manrope. Margin protection and less guesswork shape the tone without implying guaranteed results. Branding remains the Stocksavvy text wordmark until the user supplies a logo.",
+    "keyCharacteristics": [
+      "Warm food photography with organic silhouettes.",
+      "Spacious layouts and close-set Manrope headlines.",
+      "Blue actions, peach warmth, and dark readable text.",
+      "Restrained interface surfaces with visible reasoning beside quantities."
+    ],
+    "rules": [
+      {
+        "name": "The Readable Accent Rule",
+        "body": "Use the implemented dark text on the blue primary button; preserve the distinct darker blue text accents for headings.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Surface Rule",
+        "body": "Keep plan panels, benefit sections, and FAQ rows flat; reserve the observed soft shadow for the floating insight note.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the committed blue and peach palette and the self-hosted Manrope typography.",
+      "Do keep food imagery warm and tangible, with organic shapes in expressive compositions.",
+      "Do keep quantities, explanatory context, and illustrative-data labels easy to scan.",
+      "Do preserve visible keyboard focus, semantic controls, and reduced-motion behavior.",
+      "Do use the text wordmark until the user supplies the logo."
+    ],
+    "donts": [
+      "Don't turn every content section into a raised card.",
+      "Don't replace the committed brand blue with a different primary hue.",
+      "Don't imply sample quantities are live predictions or promise measured business results.",
+      "Don't treat the hero's organic crop as the default shape for functional data panels."
+    ]
+  }
+}

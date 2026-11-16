@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Stocksavvy - Doughnut chart</title>
+  <circle cx="32" cy="32" r="20" stroke="#7892C3" stroke-width="13"/>
+  <circle cx="32" cy="32" r="20" stroke="#EFC7AD" stroke-width="13" stroke-dasharray="34 92" transform="rotate(-90 32 32)"/>
+</svg>
