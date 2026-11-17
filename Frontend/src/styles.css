@@ -131,7 +131,7 @@ body::after {
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 .9 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url%28%23n%29%22/%3E%3C/svg%3E");
+  background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 .9 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url%28%23n%29%22/%3E%3C/svg%3E');
   opacity: 0.1;
   mix-blend-mode: multiply;
 }
@@ -202,7 +202,9 @@ summary:focus-visible,
 }
 .header-brand .wordmark:hover {
   color: #506b91;
-  transition: color 0.3s ease, color 0.3s ease;
+  transition:
+    color 0.3s ease,
+    color 0.3s ease;
 }
 .footer-logo {
   display: flex;
@@ -313,31 +315,55 @@ summary:focus-visible,
   color: var(--muted);
 }
 .hero-art {
+  --photo-width: 88%;
+  --photo-left: 7%;
   position: relative;
   height: 555px;
   isolation: isolate;
 }
 .hero-photo {
   position: absolute;
-  width: 94%;
-  height: 86%;
-  top: 9%;
-  left: 5%;
+  width: var(--photo-width);
+  height: 80%;
+  top: 10%;
+  left: var(--photo-left);
   object-fit: cover;
   object-position: 50% 50%;
   border-radius: 48% 46% 28% 29% / 42% 43% 24% 25%;
   z-index: 1;
-  box-shadow: var(--shadow-photo);
+  box-shadow:
+    6px 10px 16px -8px #25354a55,
+    18px 32px 46px -18px #25354a66;
   opacity: 0;
   transition: opacity 1.1s ease;
 }
 .hero-photo.active {
   opacity: 1;
 }
+/* One light source, above and to the left of all three layers. */
+.hero-art::after {
+  content: '';
+  position: absolute;
+  width: var(--photo-width);
+  height: 80%;
+  top: 10%;
+  left: var(--photo-left);
+  border-radius: 48% 46% 28% 29% / 42% 43% 24% 25%;
+  background: linear-gradient(135deg, #fffefa26, transparent 40%, #25354a12);
+  box-shadow: inset 2px 2px 2px #ffffff55;
+  pointer-events: none;
+  z-index: 2;
+}
 .peach-shape {
   position: absolute;
-  inset: -20px -15px 15px 90px;
-  background: #f4dfcd;
+  inset: -8px 8px 70px 130px;
+  background-color: #f4dfcd;
+  background-image: linear-gradient(
+    135deg,
+    #ffffff80,
+    transparent 48%,
+    #a8704820
+  );
   border-radius: 45% 28% 40% 25%;
   transform: rotate(13deg);
   transition:
@@ -346,16 +372,22 @@ summary:focus-visible,
     background-color 1.4s ease;
   z-index: -2;
   box-shadow:
-    inset 0 2px 0 #ffffff70,
-    0 12px 24px -18px #8c583940;
+    inset 2px 3px 3px #ffffff80,
+    10px 18px 28px -18px #8c583955;
 }
 .blue-shape {
   position: absolute;
-  width: 76%;
-  height: 64%;
-  background: var(--blue);
-  bottom: -5px;
-  left: 0;
+  width: 67%;
+  height: 56%;
+  background-color: var(--blue);
+  background-image: linear-gradient(
+    135deg,
+    #ffffff50,
+    transparent 45%,
+    #25354a30
+  );
+  bottom: 0;
+  left: -2%;
   border-radius: 35% 50% 38% 45%;
   transform: rotate(-14deg);
   transition:
@@ -363,8 +395,8 @@ summary:focus-visible,
     border-radius 1.4s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: -1;
   box-shadow:
-    inset 0 2px 0 #ffffff40,
-    0 20px 30px -20px #425f9670;
+    inset 2px 3px 3px #ffffff60,
+    12px 22px 32px -18px #425f9666;
 }
 /* Background shapes drift to a new pose with each slide */
 .hero-art[data-slide='1'] .peach-shape {
@@ -507,8 +539,12 @@ summary:focus-visible,
    positions keep it fully outside the text, so the loop restarts invisibly. */
 @keyframes insight-sheen {
   0%,
-  15% { background-position: 103% 0; }
-  100% { background-position: -3% 0; }
+  15% {
+    background-position: 103% 0;
+  }
+  100% {
+    background-position: -3% 0;
+  }
 }
 .business-inner p {
   margin: 8px 0 0;
@@ -994,9 +1030,11 @@ tbody tr {
   font-size: 23px;
   transition: color 0.3s ease;
 }
-.footer .wordmark:hover{
+.footer .wordmark:hover {
   color: #506b91;
-  transition: color 0.3s ease, color 0.3s ease;
+  transition:
+    color 0.3s ease,
+    color 0.3s ease;
 }
 .footer p,
 .footer > span {
@@ -1169,15 +1207,15 @@ tbody tr {
     justify-self: center;
   }
   .peach-shape {
-    inset: 0 20px 20px 60px;
+    inset: 0 12px 70px 80px;
     transform: rotate(5deg);
   }
-  .hero-photo {
-    width: 90%;
-    left: 5%;
+  .hero-art {
+    --photo-width: 88%;
+    --photo-left: 6%;
   }
   .blue-shape {
-    left: 6%;
+    left: 3%;
   }
   .art-orbit {
     width: 100%;
