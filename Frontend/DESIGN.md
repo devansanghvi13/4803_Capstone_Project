@@ -191,9 +191,21 @@ Maintain generous separation between sections while keeping explanatory text clo
 
 ## Elevation & Depth
 
-Most surfaces are flat, separated by background tones or fine borders. The floating insight note is the only rendered surface with a shadow: `0 12px 30px #25354a18`. Its lift reinforces the relationship between real food and useful local context. The hero's overlapping blue and peach shapes supply depth without gradients.
+Depth now uses a small shared elevation scale in `src/styles.css`:
 
-**The Quiet Surface Rule.** Keep plan panels, benefit sections, and FAQ rows flat; reserve the observed soft shadow for the floating insight note.
+- `--shadow-control`: `0 4px 8px -3px #25354a24, 0 10px 18px -10px #25354a38`.
+- `--shadow-panel`: `0 3px 8px -3px #25354a14, 0 20px 45px -20px #25354a38`.
+- `--shadow-photo`: `0 8px 16px -8px #25354a38, 0 32px 52px -24px #25354a66`.
+
+The photo casts the strongest shadow over overlapping blue and peach shapes.
+Buttons combine a subtle inset highlight, a lower edge, and control elevation;
+hover lifts them and pressing lowers them. Blue buttons use dark text for contrast.
+The FAQ is a single elevated white panel with internal dividers, rather than a
+separate card for every question. The closing peach panel uses a warmer shadow.
+The rotating business sign is an inset navy display with warm-white text, and
+retains its pause control and static reduced-motion alternative.
+Benefits keep their open layout, with small raised arrow markers. The mobile
+navigation uses panel elevation; shadows must never create horizontal scrolling.
 
 ## Shapes
 
@@ -217,7 +229,7 @@ Business selectors use native buttons with `aria-pressed`, a minimum height of 4
 
 The daily plan is a white, bordered panel with a 14px radius and clipped contents. Its header uses `28px 28px 23px` padding; contextual strips and table sections use 28px horizontal insets, reducing to 20px on mobile. Quantities align right, reasons sit beneath item names, and rows use subtle dividers.
 
-The insight note uses the frontmatter padding and radius, a circular warm weather icon, and the single ambient shadow. The closing invitation uses peach with a dark action and switches from a horizontal arrangement to a vertical stack on mobile.
+The insight note uses the frontmatter padding and radius, a circular warm weather icon, and a soft ambient shadow. The closing invitation uses peach with a dark action and switches from a horizontal arrangement to a vertical stack on mobile.
 
 ### Navigation
 
@@ -243,3 +255,15 @@ Native disclosure rows use 14px semibold summaries, 21px vertical padding, and a
 - Don't replace the committed brand blue with a different primary hue.
 - Don't imply sample quantities are live predictions or promise measured business results.
 - Don't treat the hero's organic crop as the default shape for functional data panels.
+
+### Discovery strip update
+
+The hero now leads directly into a pale-blue discovery strip (`#approach`), then
+FAQs. The old vertical business-name sign and separate approach/benefits section
+were removed to avoid repeating the same value proposition. Insights are
+paraphrased discovery findings, not attributed customer endorsements.
+
+The strip uses a 40-second horizontal loop, white 350px notes (280px on mobile),
+soft control shadows, and faded edges. There is no visible pause button, per the
+user's preference. Hover or keyboard focus pauses movement. Offscreen/hidden-tab
+movement stops; reduced-motion preference shows one static copy of every note.
