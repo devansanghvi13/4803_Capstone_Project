@@ -21,11 +21,11 @@ colors:
   glass-edge: "#496dac2e"
 typography:
   display:
-    fontFamily: "Manrope, sans-serif"
+    fontFamily: "Outfit, Manrope, sans-serif"
     fontSize: "clamp(48px, 4.65vw, 68px)"
-    fontWeight: 650
+    fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: "-0.04em"
+    letterSpacing: "-0.025em"
   headline:
     fontFamily: "Manrope, sans-serif"
     fontSize: "clamp(32px, 3.1vw, 44px)"
@@ -46,27 +46,27 @@ typography:
   hero-body:
     fontFamily: "Manrope, sans-serif"
     fontSize: "15px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.9
   label:
     fontFamily: "Manrope, sans-serif"
     fontSize: "12px"
     fontWeight: 700
   button:
-    fontFamily: "Manrope, sans-serif"
-    fontSize: "14px"
-    fontWeight: 650
-    letterSpacing: "0.01em"
+    fontFamily: "Outfit, Manrope, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    letterSpacing: "0"
   chip:
     fontFamily: "Manrope, sans-serif"
     fontSize: "9px"
     fontWeight: 650
     letterSpacing: "0.1em"
   wordmark:
-    fontFamily: "Manrope, sans-serif"
+    fontFamily: "Outfit, Manrope, sans-serif"
     fontSize: "29px"
-    fontWeight: 800
-    letterSpacing: "-1.1px"
+    fontWeight: 700
+    letterSpacing: "-0.025em"
 rounded:
   chip: "7px"
   glass: "10px"
@@ -153,7 +153,7 @@ The logo is a bold white **V** on a rounded `brand-blue` tile. The V comes from 
 - **Source of truth:** `src/logo.svg` is a flat tile (`#496DAC`) with a white polygon. It has no gradient, no animation, and no font dependency, so it works in one color, at small sizes, and on dark.
 - **Header:** the tile gets a glass finish from CSS (`.logo-glass`): a soft top-to-bottom shade, a faint top highlight, a light top edge, and a hairline darker border, plus a soft blue glow. The footer logo is the plain flat tile, with no gloss.
 - **Favicon:** `public/favicon.svg` is the same mark with a larger V for legibility at 16px, with `favicon-32.png` and `apple-touch-icon.png` (a full square, since iOS rounds it) as fallbacks. It is flat.
-- **Wordmark:** "Stocksavvy" in Manrope 800 with a `brand-blue` terminal dot.
+- **Wordmark:** "Stocksavvy" in Outfit Bold (700) with a blue terminal dot.
 
 ## Colors
 
@@ -187,16 +187,15 @@ One blue family does the brand work; navy carries actions; peach adds warmth. Th
 
 ## Typography
 
-**Display and body font:** Manrope, with sans-serif fallback. The variable font is self-hosted at `/fonts/manrope.ttf` with weights 200–800 and `font-display: swap`.
+Outfit gives the Stocksavvy name, hero headline, primary actions, and privacy headings their distinctive shape. Manrope carries the reading text, navigation links, FAQ questions, and landing page section headings. Both variable fonts are served locally from `/fonts/` with `font-display: swap`.
 
-The single-family system uses weight and scale for hierarchy. Large headlines are compact and conversational; descriptions breathe through generous line height.
-
-- **Display:** short multiline statements ending with a shining phrase ("More certainty."). At wide desktop it reaches 70px; at tablet 53px; on mobile it uses `clamp(43px, 9vw, 64px)`, dropping to 42px below 380px.
-- **Shine:** the hero phrase and "Better insights." use a diagonal gradient (`brand-blue`, `brand-highlight`) clipped to the text. Its band starts and ends fully outside the text, so the loop restarts invisibly. Reduced motion shows a plain `#617eaf`.
-- **Headline, title, body:** section introductions use the headline role, preview titles use the title role, descriptions use the body role.
-- **Buttons:** 14px, weight 650, 0.01em tracking, white with a faint dark text shadow.
-- **Chips:** the "Today" label uses 9.5px uppercase, weight 750, 0.1em tracking; forecast notes use 11px, weight 600.
-- **Wordmark:** weight 800, 29px (26px mobile, 23px footer).
+| Role | Font | Treatment |
+| --- | --- | --- |
+| Wordmark and hero headline | Outfit Bold (700) | Tight tracking (`-0.025em`). The same wordmark lettering appears in the header and footer. |
+| Primary button labels | Outfit Semibold (600) | 15px for standard buttons and 13px for compact buttons, with normal tracking. |
+| Landing page section headings | Manrope Semibold (600) | Compact line height (1.2). |
+| Supporting text | Manrope Medium (500) | Used for the hero description and note, FAQ introduction and answers, and closing copy. |
+| Privacy page | Outfit Bold (700) title, Outfit Semibold (600) section headings | Both headings use `-0.025em` tracking. Policy paragraphs and lists use Manrope Medium (500) with a 1.8 line height. |
 
 ## Layout
 
@@ -225,7 +224,7 @@ Glass surfaces share a **10px** radius (buttons, nav pills, cards, FAQ panel); c
 
 ### Buttons
 
-One `.button` style drives Get started, Login, and Explore a daily plan: navy glass, 10px radius, white 650-weight label, soft top highlight, light top edge, and a navy-tinted shadow. Minimum height is 52px (46px for the small variant). Hover brightens slightly and lifts 1px; pressing sinks 1px and dims the highlight. Keyboard focus uses a 3px focus outline with 5px offset.
+One `.button` style drives Get started, Login, and Explore a daily plan: navy glass, 10px radius, white Outfit Semibold label, soft top highlight, light top edge, and a navy-tinted shadow. Minimum height is 52px (46px for the small variant). Hover brightens slightly and lifts 1px; pressing sinks 1px and dims the highlight. Keyboard focus uses a 3px focus outline with 5px offset.
 
 ### Header
 
