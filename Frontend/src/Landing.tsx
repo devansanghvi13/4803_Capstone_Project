@@ -410,21 +410,23 @@ export default function App() {
           </a>
         </section>
       </main>
-      <footer className="wrap footer">
-        <div className="footer-brand">
-          <a className="logo-footer-container" href="#">
-            <img className="footer-logo" src={logo} alt="" />
-            <span className="wordmark">
-              Stocksavvy<span>.</span>
-            </span>
-          </a>
-          <span className="footer-copy">© 2026 Stocksavvy</span>
+      <footer className="site-footer">
+        <div className="wrap footer">
+          <div className="footer-brand">
+            <a className="logo-footer-container" href="#">
+              <img className="footer-logo" src={logo} alt="" />
+              <span className="wordmark">
+                Stocksavvy<span>.</span>
+              </span>
+            </a>
+            <span className="footer-copy">© 2026 Stocksavvy</span>
+          </div>
+          <nav className="footer-links" aria-label="Footer">
+            <a href="#approach">Why Stocksavvy</a>
+            <a href="#questions">FAQs</a>
+            <Link to="/privacy">Privacy</Link>
+          </nav>
         </div>
-        <nav className="footer-links" aria-label="Footer">
-          <a href="#approach">Why Stocksavvy</a>
-          <a href="#questions">FAQs</a>
-          <Link to="/privacy">Privacy</Link>
-        </nav>
       </footer>
     </>
   );

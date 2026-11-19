@@ -29,6 +29,11 @@ export default function Privacy() {
       </header>
 
       <main className="legal wrap" id="main">
+        <h1>Privacy and your data</h1>
+        <p className="legal-updated">
+          Last updated: <TBD note="date" />
+        </p>
+
         <p className="legal-draft">
           <strong>Draft for review.</strong> Stocksavvy is in a pilot stage. This
           page describes how we intend to handle your data and will be finalized,
@@ -36,12 +41,7 @@ export default function Privacy() {
           <TBD note="this explains the TBD marker" /> are still to be confirmed.
         </p>
 
-        <h1>Privacy and your data</h1>
-        <p className="legal-updated">
-          Last updated: <TBD note="date" />
-        </p>
-
-        <h2>The short version</h2>
+        <h2>1. The short version</h2>
         <ul>
           <li>
             We use your data to build your forecast and daily preparation plan.
@@ -58,7 +58,7 @@ export default function Privacy() {
           </li>
         </ul>
 
-        <h2>What we collect</h2>
+        <h2>2. What we collect</h2>
         <ul>
           <li>
             <strong>Sales history:</strong> what you sold, how many, and when.
@@ -83,7 +83,7 @@ export default function Privacy() {
           </li>
         </ul>
 
-        <h2>How we use it</h2>
+        <h2>3. How we use it</h2>
         <ul>
           <li>To produce your forecast and your daily preparation plan.</li>
           <li>To show the reasons behind each recommendation.</li>
@@ -95,7 +95,7 @@ export default function Privacy() {
           </li>
         </ul>
 
-        <h2>Who can see it</h2>
+        <h2>4. Who can see it</h2>
         <ul>
           <li>Members of our team who need it to run the service.</li>
           <li>
@@ -107,7 +107,7 @@ export default function Privacy() {
           </li>
         </ul>
 
-        <h2>Where it is stored and how it is protected</h2>
+        <h2>5. Where it is stored and how it is protected</h2>
         <p>
           Where it is stored: <TBD note="hosting provider and region" />
         </p>
@@ -116,7 +116,7 @@ export default function Privacy() {
           <TBD note="list only protections actually in place" />
         </p>
 
-        <h2>How long we keep it</h2>
+        <h2>6. How long we keep it</h2>
         <p>
           How long we keep your data: <TBD note="retention period" />
         </p>
@@ -125,14 +125,14 @@ export default function Privacy() {
           <TBD note="how quickly we delete" />
         </p>
 
-        <h2>Your choices</h2>
+        <h2>7. Your choices</h2>
         <p>
           You can ask to see, correct, export, or delete your data. How to ask,
           and how quickly we respond:{' '}
           <TBD note="contact method and response time" />
         </p>
 
-        <h2>Changes to this page</h2>
+        <h2>8. Changes to this page</h2>
         <p>
           If we change how we handle your data, we will update this page and the
           date at the top. How we will tell customers:{' '}

@@ -1268,15 +1268,18 @@ tbody tr {
 .closing .button {
   white-space: nowrap;
 }
+.site-footer {
+  margin-top: 90px;
+  background: #191919;
+  color: #fafafa;
+}
 .footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 30px;
-  margin-top: 40px;
   padding-block: 45px;
-  border-top: 1px solid #25354a1f;
 }
 .logo-footer-container {
   display: flex;
@@ -1286,16 +1289,15 @@ tbody tr {
   font-size: 23px;
   transition: color 0.3s ease;
 }
-.footer .wordmark:hover {
-  color: #506b91;
-  transition:
-    color 0.3s ease,
-    color 0.3s ease;
+.footer .wordmark span,
+.footer .wordmark:hover,
+.footer-links a:hover {
+  color: var(--blue, #7892c3);
 }
 .footer p,
 .footer > span {
   font-size: 10px;
-  color: var(--muted);
+  color: #c6c6c6;
 }
 .footer .footer-brand p {
   margin: 10px 0 0;
@@ -1310,7 +1312,6 @@ tbody tr {
   font-weight: 600;
 }
 .footer-links a:hover {
-  color: var(--brand-deep, #355a9b);
   text-decoration: underline;
   text-underline-offset: 6px;
 }
@@ -1318,7 +1319,7 @@ tbody tr {
   display: block;
   margin-top: 8px;
   font-size: 11px;
-  color: var(--muted);
+  color: #c6c6c6;
 }
 
 /* Legal pages (privacy) */
@@ -1332,44 +1333,29 @@ tbody tr {
   padding-block: 24px 110px;
 }
 .legal h1 {
-  font-size: clamp(32px, 3.1vw, 44px);
-  margin: 28px 0 6px;
+  font-size: clamp(36px, 5vw, 60px);
+  margin: 0 0 12px;
+}
+.legal-updated {
+  margin: 0 0 54px;
+  color: var(--muted);
 }
 .legal h2 {
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  margin: 42px 0 10px;
+  font-size: clamp(20px, 2vw, 26px);
+  margin: 36px 0 8px;
 }
 .legal p,
 .legal li {
-  font-size: 15px;
   line-height: 1.8;
 }
 .legal ul {
-  margin: 0;
-  padding-left: 22px;
+  padding-inline-start: 1.5rem;
 }
-.legal-updated {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.legal-draft {
-  margin: 0;
-  padding: 16px 20px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ffffffd9 0%, #ffffff80 100%);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-top), var(--glass-shadow);
-  font-size: 13px !important;
-}
-.todo {
+.legal .todo {
   background: #f4dfcd;
   color: #75533d;
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-weight: 600;
+  padding-inline: 0.25em;
+  border-radius: 3px;
 }
 .skip-link {
   position: fixed;
