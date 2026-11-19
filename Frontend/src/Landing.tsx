@@ -188,12 +188,33 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // The header morphs in step with scroll position (no threshold, so no snap back).
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const progress = Math.min(Math.max(window.scrollY / 80, 0), 1);
+      headerRef.current?.style.setProperty('--p', progress.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="site-header wrap">
+      <header className="site-header wrap" ref={headerRef}>
         <a className="header-brand" href="#"> {/*This needs to change to site url*/}
           <span className="logo-glass">
             <img
@@ -348,9 +369,7 @@ export default function App() {
       </main>
       <footer className="wrap footer">
         <a className="logo-footer-container" href="#">
-          <span className="logo-glass">
-            <img className="footer-logo" src={logo} alt="" />
-          </span>
+          <img className="footer-logo" src={logo} alt="" />
           <span className="wordmark">
             Stocksavvy<span>.</span>
           </span>
