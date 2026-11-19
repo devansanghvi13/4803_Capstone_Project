@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import logo from './logo.svg';
+import Login from './Login'
 
 interface ActionArrowProps {
   diagonal?: boolean;
@@ -193,13 +195,15 @@ export default function App() {
       </a>
       <header className="site-header wrap">
         <a className="header-brand" href="#"> {/*This needs to change to site url*/}
-          <img
-            className="header-logo"
-            src={logo}
-            alt=""
-            width="40"
-            height="40"
-          />
+          <span className="logo-glass">
+            <img
+              className="header-logo"
+              src={logo}
+              alt=""
+              width="40"
+              height="40"
+            />
+          </span>
           <span className="wordmark" aria-label="Stocksavvy home">
             Stocksavvy<span>.</span>
           </span>
@@ -223,9 +227,9 @@ export default function App() {
           <a href="#questions" onClick={() => setMenuOpen(false)}>
             FAQs
           </a>
-          <a className="button button-small" onClick={() => setMenuOpen(false)}>
+          <Link className="button button-small" to='/login'>
             Login
-          </a>
+          </Link>
         </nav>
       </header>
       <main id="main">
@@ -242,9 +246,9 @@ export default function App() {
               so you can protect your margins and focus on your <br></br>
               <b>customers</b>.
             </p>
-            <a href="#preview" className="button">
+            <Link to='/login' className="button">
               Get started! <Arrow />
-            </a>
+            </Link>
             <span className="hero-note">
               Built around your business. Owned by you.
             </span>
@@ -344,7 +348,9 @@ export default function App() {
       </main>
       <footer className="wrap footer">
         <a className="logo-footer-container" href="#">
-          <img className="footer-logo" src={logo} alt="" />
+          <span className="logo-glass">
+            <img className="footer-logo" src={logo} alt="" />
+          </span>
           <span className="wordmark">
             Stocksavvy<span>.</span>
           </span>

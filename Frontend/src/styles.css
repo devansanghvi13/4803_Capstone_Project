@@ -14,6 +14,9 @@
   --peach: #efc7ad;
   --muted: #586579;
   --line: #d9dfe5;
+  --glass-edge: #496dac2e;
+  --glass-top: inset 0 1px 0 #ffffffe6;
+  --glass-shadow: 0 1px 2px #25354a12, 0 14px 28px -16px #25498c4d;
   --shadow-control: 0 4px 8px -3px #25354a24, 0 10px 18px -10px #25354a38;
   --shadow-panel: 0 3px 8px -3px #25354a14, 0 20px 45px -20px #25354a38;
   --shadow-photo: 0 8px 16px -8px #25354a38, 0 32px 52px -24px #25354a66;
@@ -192,7 +195,39 @@ summary:focus-visible,
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 2px #25354a20) drop-shadow(0 5px 6px #25354a18);
+  border-radius: 10px;
+  filter: drop-shadow(0 2px 2px #496dac40) drop-shadow(0 6px 8px #496dac2e);
+}
+/* Glass finish for the header/footer logo: same language as .button.
+   The logo file itself stays flat so it still works in one color, small, or on dark. */
+.logo-glass {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 23.4%;
+}
+.logo-glass:before,
+.logo-glass:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.logo-glass:before {
+  top: 2.5%;
+  left: 5%;
+  right: 5%;
+  height: 46%;
+  border-radius: 20% 20% 45% 45% / 30% 30% 40% 40%;
+  background: linear-gradient(180deg, #ffffff38 0%, #ffffff0a 100%);
+}
+.logo-glass:after {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #ffffff24 0%, #1a30702e 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    inset 0 -1px 0 #1a307033,
+    inset 0 0 0 1px #355a9b8c;
 }
 .header-brand .wordmark {
   text-shadow:
@@ -218,7 +253,7 @@ summary:focus-visible,
   letter-spacing: -1.1px;
 }
 .wordmark span {
-  color: #617eaf;
+  color: #496dac;
 }
 .navigation {
   display: flex;
@@ -233,47 +268,67 @@ summary:focus-visible,
   text-underline-offset: 6px;
 }
 .button {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 26px;
-  background: var(--blue);
-  color: #15283e;
-  border: 0;
-  border-radius: 7px;
+  /* Soft glass in dark navy: smooth body with a faint highlight on top (see :before) */
+  background-color: var(--ink);
+  background-image: linear-gradient(180deg, #34476a 0%, #2a3c5a 55%, #25354a 100%);
+  color: #ffffff;
+  border: 1px solid #1a2639;
+  border-radius: 10px;
   box-shadow:
-    inset 0 1px 0 #ffffff66,
-    inset 0 -2px 0 #25354a22,
-    var(--shadow-control);
-  padding: 19px 25px;
+    inset 0 1px 0 #ffffff40,
+    inset 0 -1px 0 #0a122033,
+    0 1px 2px #0a122040,
+    0 6px 14px -8px #0a122080;
+  padding: 18px 25px;
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 1px #0a122066;
   transition:
-    background 0.2s,
     transform 0.2s,
+    filter 0.2s,
     box-shadow 0.2s;
   min-height: 52px;
 }
+.button:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  height: 46%;
+  border-radius: 9px 9px 40% 40% / 9px 9px 10px 10px;
+  background: linear-gradient(180deg, #ffffff30 0%, #ffffff08 100%);
+}
 .button:hover {
-  background: #8fa7d0;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
+  filter: brightness(1.12);
   box-shadow:
-    inset 0 1px 0 #ffffff66,
-    inset 0 -2px 0 #25354a22,
-    0 8px 12px -6px #25354a33,
-    0 18px 28px -15px #25354a55;
+    inset 0 1px 0 #ffffff55,
+    inset 0 -1px 0 #0a122033,
+    0 1px 2px #0a122040,
+    0 10px 18px -8px #0a122099;
 }
 .button:active {
   transform: translateY(1px);
+  filter: brightness(0.97);
   box-shadow:
-    inset 0 2px 4px #25354a25,
-    0 2px 4px #25354a15;
+    inset 0 1px 3px #0a122080,
+    0 1px 1px #0a122040;
 }
 .button-small {
   font-size: 12px;
   padding: 14px 19px;
   min-height: 46px;
   gap: 17px;
+  cursor: pointer;
 }
 .menu-toggle {
   display: none;
@@ -494,10 +549,14 @@ summary:focus-visible,
 }
 .business-strip {
   padding-block: 36px 20px;
-  background: #eaf0f8;
+  /* Soft pools of light behind the cards so the glass has something to refract */
+  background:
+    radial-gradient(55% 140% at 12% 0%, #ffffffb3 0%, transparent 70%),
+    radial-gradient(45% 120% at 88% 100%, #7ba2e54d 0%, transparent 70%),
+    linear-gradient(180deg, #dfe8f7 0%, #cbdaf1 100%);
   box-shadow:
-    inset 0 1px 0 #d9e2ef,
-    inset 0 -1px 0 #d9e2ef;
+    inset 0 1px 0 #ffffffb3,
+    inset 0 -1px 0 #496dac33;
 }
 .business-inner {
   display: flex;
@@ -608,10 +667,7 @@ p {
   width: max-content;
   animation: scroll-insights 40s linear infinite;
 }
-.insights-window:hover .insights-track,
-.insights-window:focus-within .insights-track {
-  animation-play-state: paused !important;
-}
+
 .insights-group {
   display: flex;
   gap: 20px;
@@ -621,15 +677,37 @@ p {
   flex-shrink: 0;
 }
 .insights-group li {
+  position: relative;
+  isolation: isolate;
   width: 350px;
   padding: 24px;
-  border-radius: 12px;
-  background: #fffefa;
+  /* Frosted glass card: translucent white, blurred backdrop, faint top highlight */
+  background: linear-gradient(180deg, #ffffffcc 0%, #ffffff8c 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+  border: 1px solid #ffffffb3;
   color: var(--ink);
   font-size: 16px;
   font-weight: 550;
   line-height: 1.7;
-  box-shadow: var(--shadow-control);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px #496dac1f,
+    0 1px 2px #25354a12,
+    0 14px 28px -16px #25498c59;
+}
+.insights-group li:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  height: 42%;
+  border-radius: 9px 9px 40% 40% / 9px 9px 10px 10px;
+  background: linear-gradient(180deg, #ffffff99 0%, #ffffff00 100%);
+  pointer-events: none;
 }
 @keyframes scroll-insights {
   to {
@@ -887,10 +965,11 @@ tbody tr {
   color: var(--muted);
 }
 .faq-list {
-  background: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fd 100%);
+  border: 1px solid var(--glass-edge);
   padding: 6px 28px;
-  border-radius: 14px;
-  box-shadow: var(--shadow-panel);
+  border-radius: 10px;
+  box-shadow: var(--glass-top), var(--glass-shadow);
 }
 .faq-item {
   border-bottom: 1px solid var(--line);
@@ -914,7 +993,7 @@ tbody tr {
 }
 .faq-item button:hover,
 .faq-item.open button {
-  color: #425f96;
+  color: #355a9b;
 }
 .faq-item button:focus-visible {
   outline: 2px solid #7892c3;
@@ -922,21 +1001,33 @@ tbody tr {
   border-radius: 4px;
 }
 .plus {
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
   position: relative;
   flex-shrink: 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff 0%, #edf1fa 100%);
+  box-shadow:
+    inset 0 0 0 1px #496dac33,
+    inset 0 1px 0 #ffffff,
+    0 1px 1px #25354a14;
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
 }
 .plus:before,
 .plus:after {
   content: '';
   position: absolute;
-  background: #647eab;
-  width: 14px;
-  height: 1px;
-  top: 6px;
-  left: 0;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #496dac;
+  width: 10px;
+  height: 1.6px;
+  border-radius: 1px;
+  top: 11.2px;
+  left: 7px;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease;
 }
 .plus:after {
   transform: rotate(90deg);
@@ -946,6 +1037,17 @@ tbody tr {
 }
 .faq-item.open .plus:before {
   transform: rotate(180deg);
+}
+.faq-item.open .plus {
+  background: linear-gradient(180deg, #5f86cc 0%, #4067aa 100%);
+  box-shadow:
+    inset 0 0 0 1px #355a9b,
+    inset 0 1px 0 #ffffff59,
+    0 1px 2px #1a307040;
+}
+.faq-item.open .plus:before,
+.faq-item.open .plus:after {
+  background: #ffffff;
 }
 .faq-answer {
   display: grid;
@@ -986,7 +1088,14 @@ tbody tr {
   color: #ffffff;
 }
 .closing {
-  background: var(--peach);
+  /* Same peach and light-to-shade sweep as the shape behind the hero photo */
+  background-color: #f4dfcd;
+  background-image: linear-gradient(
+    135deg,
+    #ffffff80,
+    transparent 48%,
+    #a8704820
+  );
   padding: 52px 58px;
   display: flex;
   justify-content: space-between;
@@ -994,10 +1103,9 @@ tbody tr {
   gap: 40px;
   border-radius: 14px;
   box-shadow:
-    inset 0 2px 0 #ffffff80,
-    inset 0 -2px 0 #a8704820,
+    inset 2px 3px 3px #ffffff80,
     0 6px 12px -6px #8c583926,
-    0 24px 40px -24px #8c583970;
+    10px 18px 28px -18px #8c583966;
 }
 .closing h2 {
   font-size: 35px;
@@ -1008,12 +1116,7 @@ tbody tr {
   color: #614f47;
 }
 .closing .button {
-  background: var(--ink);
-  color: white;
   white-space: nowrap;
-}
-.closing .button:hover {
-  background: #3b4f6b;
 }
 .footer {
   display: flex;
