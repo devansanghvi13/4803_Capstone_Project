@@ -189,6 +189,30 @@ export default function App() {
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const traceRef = useRef<HTMLDivElement>(null);
+  const [traceIn, setTraceIn] = useState(false);
+
+  // The forecast line draws itself once, the first time it scrolls into view.
+  useEffect(() => {
+    const el = traceRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTraceIn(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setTraceIn(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
 
   // The header morphs in step with scroll position (no threshold, so no snap back).
   useEffect(() => {
@@ -309,21 +333,40 @@ export default function App() {
         <DiscoveryInsights />
 
         <section id="questions" className="section wrap faq-section">
-          <div className="forecast-trace" aria-hidden="true">
+          <div
+            className={`forecast-trace${traceIn ? ' in' : ''}`}
+            ref={traceRef}
+            aria-hidden="true"
+          >
             <svg viewBox="0 0 1440 150" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="ft-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#7BA2E5" stop-opacity="0.09" />
+                  <stop offset="1" stop-color="#7BA2E5" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="ft-hi" gradientUnits="userSpaceOnUse" x1="-20" y1="0" x2="520" y2="0">
+                  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0" />
+                  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.85" />
+                </linearGradient>
+                <linearGradient id="ft-past" gradientUnits="userSpaceOnUse" x1="-20" y1="0" x2="520" y2="0">
+                  <stop offset="0" stop-color="#496DAC" stop-opacity="0.12" />
+                  <stop offset="1" stop-color="#496DAC" stop-opacity="0.9" />
+                </linearGradient>
+              </defs>
+              <path className="ft-area" d="M-20 95C-14 93 4 84 16 81C28 78 40 76 52 77C64 78 76 86 88 90C100 94 112 99 124 99C136 99 148 95 160 92C172 89 184 83 196 81C208 79 220 78 232 80C244 82 256 87 268 90C280 93 292 96 304 96C316 96 328 93 340 91C352 89 364 84 376 83C388 82 400 81 412 82C424 83 436 86 448 88C460 90 472 92 484 93C496 94 514 93 520 93C540 90 601 85 640 78C679 71 717 52 755 50C793 48 832 59 870 64C908 69 947 76 985 82C1023 88 1062 99 1100 100C1138 101 1177 91 1215 86C1253 81 1289 75 1330 72C1371 69 1438 67 1460 66L1460 150L-20 150Z" />
               <path className="ft-band" d="M520 89C540 86 601 79 640 71C679 63 717 43 755 40C793 37 832 47 870 51C908 55 947 61 985 66C1023 71 1062 82 1100 82C1138 82 1177 71 1215 65C1253 59 1289 52 1330 48C1371 44 1438 40 1460 38L1460 94C1438 94 1371 94 1330 96C1289 98 1253 103 1215 107C1177 111 1138 120 1100 118C1062 116 1023 105 985 98C947 91 908 83 870 77C832 71 793 59 755 60C717 61 679 79 640 85C601 91 540 95 520 97Z" />
-              <path d="M-20 95C-14 93 4 84 16 81C28 78 40 76 52 77C64 78 76 86 88 90C100 94 112 99 124 99C136 99 148 95 160 92C172 89 184 83 196 81C208 79 220 78 232 80C244 82 256 87 268 90C280 93 292 96 304 96C316 96 328 93 340 91C352 89 364 84 376 83C388 82 400 81 412 82C424 83 436 86 448 88C460 90 472 92 484 93C496 94 514 93 520 93" />
+              <path className="ft-past" d="M-20 95C-14 93 4 84 16 81C28 78 40 76 52 77C64 78 76 86 88 90C100 94 112 99 124 99C136 99 148 95 160 92C172 89 184 83 196 81C208 79 220 78 232 80C244 82 256 87 268 90C280 93 292 96 304 96C316 96 328 93 340 91C352 89 364 84 376 83C388 82 400 81 412 82C424 83 436 86 448 88C460 90 472 92 484 93C496 94 514 93 520 93" />
+              <path className="ft-hi" d="M-20 95C-14 93 4 84 16 81C28 78 40 76 52 77C64 78 76 86 88 90C100 94 112 99 124 99C136 99 148 95 160 92C172 89 184 83 196 81C208 79 220 78 232 80C244 82 256 87 268 90C280 93 292 96 304 96C316 96 328 93 340 91C352 89 364 84 376 83C388 82 400 81 412 82C424 83 436 86 448 88C460 90 472 92 484 93C496 94 514 93 520 93" transform="translate(0 -1.6)" />
               <path className="ft-future" d="M520 93C540 90 601 85 640 78C679 71 717 52 755 50C793 48 832 59 870 64C908 69 947 76 985 82C1023 88 1062 99 1100 100C1138 101 1177 91 1215 86C1253 81 1289 75 1330 72C1371 69 1438 67 1460 66" />
             </svg>
-            <div className="ft-today" style={{ left: "36.11%", top: "62.00%" }}>
-              <span>today</span>
+            <div className="ft-today" style={{ left: '36.11%', top: '62.00%' }}>
+              <span>Today</span>
             </div>
-            <div className="ft-days"><span style={{ left: "44.44%" }}>Fri</span><span style={{ left: "52.43%" }}>Sat</span><span style={{ left: "60.42%" }}>Sun</span><span style={{ left: "68.40%" }}>Mon</span><span style={{ left: "76.39%" }}>Tue</span><span style={{ left: "84.38%" }}>Wed</span><span style={{ left: "92.36%" }}>Thu</span></div>
-            <div className="ft-note" style={{ left: "52.43%", top: "33.33%" }}>
+            <div className="ft-note" style={{ left: '52.43%', top: '33.33%' }}>
               <i />
-              <span>Event nearby · prep up</span>
+              <span>Event nearby · increase staff</span>
             </div>
-            <div className="ft-note" style={{ left: "76.39%", top: "66.67%" }}>
+            <div className="ft-note" style={{ left: '76.39%', top: '66.67%' }}>
               <i />
               <span>Rain expected · prep down</span>
             </div>
@@ -368,12 +411,20 @@ export default function App() {
         </section>
       </main>
       <footer className="wrap footer">
-        <a className="logo-footer-container" href="#">
-          <img className="footer-logo" src={logo} alt="" />
-          <span className="wordmark">
-            Stocksavvy<span>.</span>
-          </span>
-        </a>
+        <div className="footer-brand">
+          <a className="logo-footer-container" href="#">
+            <img className="footer-logo" src={logo} alt="" />
+            <span className="wordmark">
+              Stocksavvy<span>.</span>
+            </span>
+          </a>
+          <span className="footer-copy">© 2026 Stocksavvy</span>
+        </div>
+        <nav className="footer-links" aria-label="Footer">
+          <a href="#approach">Why Stocksavvy</a>
+          <a href="#questions">FAQs</a>
+          <Link to="/privacy">Privacy</Link>
+        </nav>
       </footer>
     </>
   );

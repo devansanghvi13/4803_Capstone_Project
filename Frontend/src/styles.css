@@ -30,17 +30,17 @@ body {
   margin: 0;
 }
 
-/* Forecast trace: past demand (solid) turns into a week-ahead forecast (dashed) */
+/* Forecast trace: past demand (solid) turns into a week-ahead forecast (dashed).
+   Same glass language as the rest of the page: blue line, soft fill, glass chips. */
 .forecast-trace {
   position: absolute;
-  bottom: 40px;
+  bottom: 6px;
   left: 50%;
   width: 100vw;
   height: 150px;
   transform: translateX(-50%);
   z-index: -1;
   pointer-events: none;
-  color: #7b8a9b;
 }
 .forecast-trace svg {
   position: absolute;
@@ -48,83 +48,151 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-  opacity: 0.45;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.forecast-trace.in svg {
+  clip-path: inset(0 0 0 0);
 }
 .forecast-trace path {
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
+  stroke: none;
   vector-effect: non-scaling-stroke;
 }
-.forecast-trace .ft-future {
-  stroke-dasharray: 3 7;
+.forecast-trace .ft-area {
+  fill: url(#ft-fill);
 }
 .forecast-trace .ft-band {
-  fill: #7892c3;
-  fill-opacity: 0.12;
-  stroke: none;
+  fill: #7ba2e5;
+  fill-opacity: 0.09;
+  stroke: #496dac;
+  stroke-opacity: 0.18;
+  stroke-width: 1;
+}
+/* Lit edge along the top of the solid line, like light on glass */
+.forecast-trace .ft-hi {
+  stroke: url(#ft-hi);
+  stroke-width: 1;
+}
+.forecast-trace .ft-past {
+  stroke: url(#ft-past);
+  stroke-width: 1.6;
+}
+.forecast-trace .ft-future {
+  stroke: #496dac;
+  stroke-opacity: 0.75;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 6;
 }
 .ft-today,
 .ft-note {
   position: absolute;
   width: 0;
   height: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease 1.1s;
 }
+.forecast-trace.in .ft-today,
+.forecast-trace.in .ft-note {
+  opacity: 1;
+}
+/* Markers */
 .ft-today:before,
 .ft-note i {
   content: '';
   position: absolute;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
   border-radius: 50%;
-  background: #7892c3;
-  opacity: 0.7;
-}
-.ft-note i {
-  background: #fffefa;
-  border: 1.2px solid #7892c3;
   box-sizing: border-box;
 }
-.ft-today span,
-.ft-note span,
-.ft-days span {
-  position: absolute;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  opacity: 0.8;
-  white-space: nowrap;
+.ft-today:before {
+  background: radial-gradient(circle at 32% 28%, #7b8fb5 0%, #34476a 38%, #25354a 100%);
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 0 0 4px #25354a1f,
+    0 2px 4px #25354a59;
 }
-.ft-today span {
-  top: -22px;
-  left: -14px;
+.ft-note i {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #dfe8f7 70%);
+  border: 2px solid #496dac;
+  box-shadow:
+    0 0 0 4px #496dac1f,
+    0 2px 3px #25498c40;
+}
+/* Leader line from marker up to its chip */
+.ft-note:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: 1px;
+  height: 10px;
+  background: #496dac66;
+}
+/* Glass chips */
+.ft-today span,
+.ft-note span {
+  position: absolute;
+  white-space: nowrap;
+  color: var(--ink);
+  background: linear-gradient(180deg, #ffffffe6 0%, #ffffffa6 100%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid #496dac33;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #496dac1a,
+    0 1px 2px #25354a14,
+    0 8px 16px -10px #25498c66;
+}
+/* Faint top highlight, same as the buttons */
+.ft-today span:before,
+.ft-note span:before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  height: 46%;
+  border-radius: 6px 6px 40% 40% / 6px 6px 6px 6px;
+  background: linear-gradient(180deg, #ffffffb3 0%, #ffffff00 100%);
+  pointer-events: none;
 }
 .ft-note span {
-  bottom: 10px;
+  bottom: 16px;
   left: 0;
   transform: translateX(-50%);
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
-.ft-days {
-  position: absolute;
+.ft-today span {
+  bottom: 14px;
   left: 0;
-  right: 0;
-  bottom: 8px;
-}
-.ft-days span {
   transform: translateX(-50%);
-  opacity: 0.55;
-  text-transform: uppercase;
-  font-size: 9px;
+  padding: 4px 9px;
+  font-size: 9.5px;
+  font-weight: 750;
   letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .forecast-trace svg,
+  .ft-today,
+  .ft-note {
+    transition: none;
+  }
 }
 @media (max-width: 760px) {
-  .ft-days,
   .ft-note {
     display: none;
   }
   .forecast-trace svg {
-    opacity: 0.3;
+    opacity: 0.6;
   }
 }
 /* Paper grain: a faint noise film over the whole page */
@@ -1202,6 +1270,7 @@ tbody tr {
 }
 .footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 30px;
@@ -1227,6 +1296,80 @@ tbody tr {
 .footer > span {
   font-size: 10px;
   color: var(--muted);
+}
+.footer .footer-brand p {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 300px;
+}
+.footer-links {
+  display: flex;
+  gap: 28px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.footer-links a:hover {
+  color: var(--brand-deep, #355a9b);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.footer .footer-copy {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Legal pages (privacy) */
+.legal-header {
+  display: flex;
+  align-items: center;
+  height: 96px;
+}
+.legal {
+  max-width: 760px;
+  padding-block: 24px 110px;
+}
+.legal h1 {
+  font-size: clamp(32px, 3.1vw, 44px);
+  margin: 28px 0 6px;
+}
+.legal h2 {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin: 42px 0 10px;
+}
+.legal p,
+.legal li {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.legal ul {
+  margin: 0;
+  padding-left: 22px;
+}
+.legal-updated {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.legal-draft {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffffd9 0%, #ffffff80 100%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-top), var(--glass-shadow);
+  font-size: 13px !important;
+}
+.todo {
+  background: #f4dfcd;
+  color: #75533d;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
 }
 .skip-link {
   position: fixed;
