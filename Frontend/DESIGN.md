@@ -6,18 +6,20 @@ colors:
   brand-highlight: "#7ba2e5"
   brand-deep: "#355a9b"
   blue: "#7892c3"
-  ink: "#25354a"
-  ink-top: "#34476a"
-  ink-edge: "#1a2639"
+  ink: "#1b1f27"
+  ink-top: "#3a3f4a"
+  ink-mid: "#252932"
+  ink-edge: "#0b0d11"
+  ink-soft: "#4b5058"
   peach-art: "#f4dfcd"
   peach: "#efc7ad"
   context-ink: "#75533d"
-  paper: "#fffefa"
+  paper: "#fffefa"  # runtime token: --cream
   white: "#ffffff"
-  band-top: "#dfe8f7"
-  band-bottom: "#cbdaf1"
-  muted: "#586579"
-  line: "#d9dfe5"
+  band-top: "#f7ede2"
+  band-bottom: "#efe0cf"
+  muted: "#5b6068"
+  line: "#e4e0d8"
   glass-edge: "#496dac2e"
 typography:
   display:
@@ -136,12 +138,12 @@ components:
 
 Stocksavvy feels like a thoughtful partner to an independent food business: warm, practical, and confident. Generous whitespace, oversized typography, and organic food photography keep the page human; the surfaces around them are crisp, translucent, and sharp.
 
-The identity has shifted from soft pastel to **sharp glass**: navy actions, one confident brand blue, and light frosted surfaces, with a single warm peach set against them for food and warmth. Margin protection and less guesswork shape the tone without implying guaranteed results.
+The identity has shifted from soft pastel to **sharp glass**: black glass actions, cream surfaces, one confident brand blue, and light frosted panels, with a single warm peach set against them for food and warmth. Margin protection and less guesswork shape the tone without implying guaranteed results.
 
 **Key Characteristics:**
 
 - Warm food photography, rotating through doughnuts, café, pizza, and plated dishes, so the page speaks to every kind of food business.
-- Navy glass actions, light frosted surfaces, and one blue family (`brand-blue`).
+- Black glass actions, cream as the secondary surface, and one blue family (`brand-blue`) as the accent.
 - Sharp details: angled cuts in the logo, hairline edges, crisp 10px corners.
 - Restrained gloss. Every glass surface shares one recipe and none is shinier than another.
 - Restrained interface surfaces with visible reasoning beside quantities.
@@ -150,14 +152,14 @@ The identity has shifted from soft pastel to **sharp glass**: navy actions, one 
 
 The logo is a bold white **V** on a rounded `brand-blue` tile. The V comes from the double "vv" in "savvy" and reads as a check mark. Its arm ends are cut at an angle, with the outer corner lower than the inner one, and its bottom is a sharp point. That angle is the brand's signature; use it for any new sharp detail.
 
-- **Source of truth:** `src/logo.svg` is a flat tile (`#496DAC`) with a white polygon. It has no gradient, no animation, and no font dependency, so it works in one color, at small sizes, and on dark.
+- **Source of truth:** `src/images/logo.svg` is a flat tile (`#496DAC`) with a white polygon. It has no gradient, no animation, and no font dependency, so it works in one color, at small sizes, and on dark.
 - **Header:** the tile gets a glass finish from CSS (`.logo-glass`): a soft top-to-bottom shade, a faint top highlight, a light top edge, and a hairline darker border, plus a soft blue glow. The footer logo is the plain flat tile, with no gloss.
-- **Favicon:** `public/favicon.svg` is the same mark with a larger V for legibility at 16px, with `favicon-32.png` and `apple-touch-icon.png` (a full square, since iOS rounds it) as fallbacks. It is flat.
+- **Favicon:** `public/images/favicon.svg` is the same mark with a larger V for legibility at 16px, with `favicon-32.png` and `apple-touch-icon.png` (a full square, since iOS rounds it) as fallbacks. It is flat.
 - **Wordmark:** "Stocksavvy" in Outfit Bold (700) with a blue terminal dot.
 
 ## Colors
 
-One blue family does the brand work; navy carries actions; peach adds warmth. The frontmatter preserves the implemented values; CSS custom properties in `src/styles.css` are the runtime source.
+Black ink is the primary color and carries actions; cream is the secondary; one blue family does the accent work; peach adds warmth. The frontmatter preserves the implemented values; CSS custom properties in `src/styles.css` are the runtime source.
 
 ### Brand blue
 
@@ -166,9 +168,10 @@ One blue family does the brand work; navy carries actions; peach adds warmth. Th
 - **Brand Deep (`brand-deep`, `#355a9b`)** is for hover and open states, and hairline borders on blue elements.
 - **Hero Blue (`blue`, `#7892c3`)** is the softer blue shape behind the hero photograph.
 
-### Navy (actions)
+### Black ink (actions)
 
-- **Ink (`ink`, `#25354a`)** anchors headings, navigation text, and every `.button`. Buttons shade from `ink-top` (`#34476a`) to `ink` with an `ink-edge` (`#1a2639`) outline.
+- **Ink (`ink`, `#1b1f27`)** is a near-black with a very slight cool tint. It anchors headings, body text, the footer, and every `.button`. Buttons shade from `ink-top` (`#3a3f4a`) through `ink-mid` (`#252932`) to `ink` with an `ink-edge` (`#0b0d11`) outline. `ink-soft` (`#4b5058`) is secondary body text.
+  The previous navy values were ink `#25354a`, top `#34476a`, edge `#1a2639`, muted `#586579`, line `#d9dfe5`.
 
 ### Warm
 
@@ -178,12 +181,12 @@ One blue family does the brand work; navy carries actions; peach adds warmth. Th
 
 ### Neutral and glass
 
-- **Warm Paper (`paper`, `#fffefa`)** is the page canvas, with a faint multiply-blend **paper grain** over the whole page (`body::after`, 10% opacity, non-interactive).
-- **Band (`band-top` to `band-bottom`)** is the "Why Stocksavvy" background: a soft blue gradient with a bright pool of light at the top-left and a blue one at the bottom-right, so frosted cards have something to refract.
+- **Warm Paper (`paper`, `#fffefa`)** is the page canvas, with a faint multiply-blend **paper grain** over the whole page (`body::after`, 5.5% opacity, non-interactive).
+- **Band (`band-top` to `band-bottom`)** is the insights strip background: a warm cream-to-tan gradient with a bright pool of light at the top-left and a peach one at the bottom-right, so frosted cards have something to refract.
 - **Glass Edge (`glass-edge`, `#496dac2e`)**, with `--glass-top` (`inset 0 1px 0 #ffffffe6`) and `--glass-shadow`, is the shared hairline, top highlight, and soft blue shadow.
 - **Muted Slate (`muted`)** supports descriptions and secondary labels. **Line (`line`)** defines quiet boundaries.
 
-**The Navy Action Rule.** Every button is navy glass with white text. Blue is for brand marks, accents, and data; navy is for things you press.
+**The Black Action Rule.** Every button is black glass with white text and a restrained glare (a bright top edge, a soft sheen across the upper half, and a short diagonal glint). Blue is for brand marks, accents, and data; black is for things you press.
 
 ## Typography
 
@@ -207,9 +210,9 @@ The hero places text and rotating food photography in a near-even split (`1.02fr
 
 Depth comes from one **glass recipe**, applied consistently and kept restrained:
 
-1. A translucent or lightly graded surface (white to near-white, or navy top to bottom).
+1. A translucent or lightly graded surface (white to near-white, or charcoal top to black bottom).
 2. A 1px light line along the top edge, and a hairline darker edge.
-3. A faint highlight across the upper ~45% (`:before`), at about 20% white on navy and 50% on white. It never becomes a hard gloss.
+3. A faint highlight across the upper ~45% (`:before`), at about 20% white on black and 50% on white. It never becomes a hard gloss.
 4. A soft, color-tinted shadow (`--glass-shadow`), never a heavy black one.
 
 Photography keeps the strongest shadow (`--shadow-photo`). Shadows must never create horizontal scrolling.
@@ -224,7 +227,7 @@ Glass surfaces share a **10px** radius (buttons, nav pills, cards, FAQ panel); c
 
 ### Buttons
 
-One `.button` style drives Get started, Login, and Explore a daily plan: navy glass, 10px radius, white Outfit Semibold label, soft top highlight, light top edge, and a navy-tinted shadow. Minimum height is 52px (46px for the small variant). Hover brightens slightly and lifts 1px; pressing sinks 1px and dims the highlight. Keyboard focus uses a 3px focus outline with 5px offset.
+One `.button` style drives Get started, Login, and Explore a daily plan: black glass, 10px radius, white Outfit Semibold label, soft top highlight with a short glint, light top edge, and a neutral dark shadow. Minimum height is 52px (46px for the small variant). Hover brightens slightly and lifts 1px; pressing sinks 1px and dims the highlight. Keyboard focus uses a 3px focus outline with 5px offset.
 
 ### Header
 
@@ -232,7 +235,7 @@ The header is sticky and keeps its full 116px height so content never jumps. As 
 
 ### Navigation links
 
-"Why Stocksavvy" and "FAQs" are light glass pills (white gradient, hairline edge, faint highlight) beside the navy Login button. Hover lifts them 1px and turns the text `brand-deep`. At 760px a native Menu/Close button controls a paper panel using `aria-expanded`.
+"Why Stocksavvy" and "FAQs" are light glass pills (white gradient, hairline edge, faint highlight) beside the black Login button. Hover lifts them 1px and turns the text `brand-deep`. At 760px a native Menu/Close button controls a paper panel using `aria-expanded`.
 
 ### "Why Stocksavvy" band and cards
 
@@ -244,13 +247,13 @@ A single elevated glass panel with internal dividers. Questions are native butto
 
 ### Forecast trace
 
-A decorative background under the FAQ: past demand as a solid `brand-blue` line that fades in from the left, with a thin white lit edge along its top, then a dashed forecast with a very pale ribbon (a glassy white-to-blue gradient with a hairline blue rim) that widens into the future. Blue is kept faint on purpose; the line carries the color. A glossy navy "Today" dot separates past from forecast. Two illustrative notes sit on glossy white dots, linked by thin leader lines: "Sat · Event nearby · prep up" and "Tue · Rain expected · prep down". Notes and the "Today" label are glass chips with the same faint top highlight as the buttons.
+A decorative background under the FAQ: past demand as a solid `brand-blue` line that fades in from the left, with a thin white lit edge along its top, then a dashed forecast with a very pale ribbon (a glassy white-to-blue gradient with a hairline blue rim) that widens into the future. Blue is kept faint on purpose; the line carries the color. A glossy black "Today" dot separates past from forecast. Two illustrative notes sit on glossy white dots, linked by thin leader lines: "Sat · Event nearby · prep up" and "Tue · Rain expected · prep down". Notes and the "Today" label are glass chips with the same faint top highlight as the buttons.
 
 There is deliberately no row of weekday labels: it added clutter and implied real, dated data. The weekday lives inside each note instead. The trace sits about 50px below the FAQ panel so the upper chip never crowds it. The line draws itself once when first scrolled into view, then the chips fade in; reduced motion shows it complete. Notes use directions, not percentages, and are illustrative rather than real forecasts. On mobile only the line and fill remain. It is one SVG stretched to the viewport width plus positioned HTML chips.
 
 ### Closing banner
 
-A pale peach panel using the same shape color and sweep as the hero backing, with a navy glass button.
+A pale peach panel using the same shape color and sweep as the hero backing, with a black glass button.
 
 ### Footer
 
@@ -264,7 +267,7 @@ A hairline separates the footer from the closing banner. It holds the logo (flat
 
 ### Do:
 
-- Do keep navy for actions and `brand-blue` for brand marks, accents, and data.
+- Do keep black for actions and `brand-blue` for brand marks, accents, and data.
 - Do use the shared glass recipe, and keep it quiet.
 - Do reuse the angled cut from the logo for any new sharp detail.
 - Do keep food imagery warm and tangible, with organic shapes in expressive compositions.

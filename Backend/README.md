@@ -27,3 +27,25 @@ The container uses Python 3.13 and starts Uvicorn with `server:app`, matching th
 `app` object in `server.py`. It runs as a non-root user without development reload.
 
 Reference: [FastAPI Docker guide](https://fastapi.tiangolo.com/deployment/docker/).
+
+## Email authentication
+
+FastAPI sets an HttpOnly, SameSite=Lax cookie containing a random session ID.
+The Supabase access token stays in a private SQLite session store and expires
+with the Supabase access token. A new login is required after expiry.
+Set `STOCKSAVVY_SESSION_DIR` to a private writable directory to override
+`~/.stocksavvy`. Workers on one host must use the same database. Persist this
+directory across container replacements if sessions should survive redeployment.
+
+Session cookies default to `Secure` in production, including behind an HTTPS
+reverse proxy. For local HTTP development, start the backend with
+`STOCKSAVVY_ENV=development python -m uvicorn server:app --reload` from the
+Backend directory (or pass `-e STOCKSAVVY_ENV=development` to local Docker).
+Keep the production frontend and API on the same site, for example
+`https://www.trystocksavvy.com` and `https://api.trystocksavvy.com`.
+Vite always proxies `/api/auth` to local FastAPI in development so the browser
+uses the frontend origin for its session cookie. Production uses `VITE_API_URL`
+or the same-origin `/api/auth` path. Browser POST requests include
+`X-Stocksavvy-Request: 1` and credentials. Configure `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY` on the backend; the existing `SUPABASE_SECRET`
+setting is supported as a fallback.

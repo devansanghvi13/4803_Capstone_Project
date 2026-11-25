@@ -1,62 +1,11 @@
+import { useSlideshow } from '../helpers/useSlideshow';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import logo from './logo.svg';
-import Login from './Login'
-
-interface ActionArrowProps {
-  diagonal?: boolean;
-  className?: string;
-}
-
-function Arrow({ diagonal = false, className = '' }: ActionArrowProps) {
-  // Select the correct SVG path based on the diagonal prop
-  const pathData = diagonal
-    ? 'M7 17L17 7M7 7h10v10' // 45-degree diagonal explore arrow
-    : 'M4 12h15m-6-6 6 6-6 6'; // Standard horizontal get started arrow
-
-  // Adjust hover translation: horizontal slide vs. diagonal pop
-  const hoverAnimation = diagonal
-    ? 'group-hover:translate-x-1 group-hover:-translate-y-1'
-    : 'group-hover:translate-x-1.5';
-
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className={`transition-transform duration-300 ease-out ${hoverAnimation} ${className}`}
-    >
-      <path
-        d={pathData}
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-const heroSlides = [
-  {
-    src: '/images/doughnuts.jpg',
-    alt: 'A stack of freshly glazed doughnuts with chocolate drizzle and colorful sprinkles',
-  },
-  {
-    src: '/images/cafe.jpg',
-    alt: 'A latte with leaf art beside a croissant on a café table',
-  },
-  {
-    src: '/images/pizza.jpg',
-    alt: 'A wood-fired margherita pizza with basil on a white plate',
-  },
-  {
-    src: '/images/plating.jpg',
-    alt: 'A chef plating a seafood dish in a restaurant kitchen',
-  },
-];
+import { Link, useLocation } from 'react-router-dom';
+import { heroSlides } from '../helpers/heroSlides';
+import SiteFooter from '../components/SiteFooter';
+import SiteHeader from '../components/SiteHeader';
+import { useTheme } from '../helpers/useTheme';
+import Arrow from '../components/Arrow';
 
 const questions = [
   [
@@ -165,7 +114,9 @@ function DiscoveryInsights() {
               aria-hidden={copy === 1 ? true : undefined}
             >
               {discoveryInsights.map((insight) => (
-                <li key={insight}>{insight}</li>
+                <li key={insight}>
+                  <span className="insight-quote-mark" aria-hidden="true">“</span>{insight}<span className="insight-quote-mark" aria-hidden="true">”</span>
+                </li>
               ))}
             </ul>
           ))}
@@ -175,83 +126,21 @@ function DiscoveryInsights() {
   );
 }
 
-export default function App() {
+export default function Landing() {
   const [openFaq, setOpenFaq] = useState<string | null>(null);
-  const [heroIndex, setHeroIndex] = useState(0);
-
+  const { firstSlide: heroStart, activeSlide: heroIndex } = useSlideshow(heroSlides.length);
+  const [theme, toggleTheme] = useTheme();
+  // Arriving from another page with a link like /#questions: scroll to that section
+  const { hash } = useLocation();
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(
-      () => setHeroIndex((i) => (i + 1) % heroSlides.length),
-      12500,
-    );
-    return () => clearInterval(id);
-  }, []);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  // The header morphs in step with scroll position (no threshold, so no snap back).
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const progress = Math.min(Math.max(window.scrollY / 80, 0), 1);
-      headerRef.current?.style.setProperty('--p', progress.toFixed(3));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
   return (
-    <>
+    <div className={theme === 'dark' ? 'theme-dark' : undefined}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="site-header wrap" ref={headerRef}>
-        <a className="header-brand" href="#"> {/*This needs to change to site url*/}
-          <span className="logo-glass">
-            <img
-              className="header-logo"
-              src={logo}
-              alt=""
-              width="40"
-              height="40"
-            />
-          </span>
-          <span className="wordmark" aria-label="Stocksavvy home">
-            Stocksavvy<span>.</span>
-          </span>
-        </a>
-        <button
-          className="menu-toggle"
-          aria-expanded={menuOpen}
-          aria-controls="navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? 'Close' : 'Menu'}
-        </button>
-        <nav
-          id="navigation"
-          className={menuOpen ? 'navigation open' : 'navigation'}
-          aria-label="Main navigation"
-        >
-          <a href="#approach" onClick={() => setMenuOpen(false)}>
-            Why Stocksavvy
-          </a>
-          <a href="#questions" onClick={() => setMenuOpen(false)}>
-            FAQs
-          </a>
-          <Link className="button button-small" to='/login'>
-            Login
-          </Link>
-        </nav>
-      </header>
+      <SiteHeader onLanding />
       <main id="main">
         <section className="hero wrap" aria-labelledby="hero-title">
           <div className="hero-copy">
@@ -259,15 +148,15 @@ export default function App() {
               Less guesswork.
               <br>
               </br>
-                <span className="business-shine">More certainty.</span>
+              <em className="insight-shine">More certainty.</em>
             </h1>
             <p>
               Turn external factors into insights on what to prepare <br></br>
               so you can protect your margins and focus on your <br></br>
               <b>customers</b>.
             </p>
-            <Link to='/login' className="button">
-              Get started! <Arrow />
+            <Link to='/signup' className="button button-glow">
+              Join the pilot! <Arrow />
             </Link>
             <span className="hero-note">
               Built around your business. Owned by you.
@@ -275,7 +164,7 @@ export default function App() {
           </div>
           <div className="hero-art" data-slide={heroIndex}>
             <div className="peach-shape" aria-hidden="true" />
-            <div className="blue-shape" aria-hidden="true" />
+            <div className="ink-shape" aria-hidden="true" />
             {heroSlides.map((slide, i) => (
               <img
                 key={slide.src}
@@ -284,8 +173,8 @@ export default function App() {
                 alt={slide.alt}
                 width="1400"
                 height="1750"
-                fetchPriority={i === 0 ? 'high' : undefined}
-                loading={i === 0 ? undefined : 'lazy'}
+                fetchPriority={i === heroStart ? 'high' : undefined}
+                loading={i === heroStart ? undefined : 'lazy'}
                 aria-hidden={i === heroIndex ? undefined : true}
               />
             ))}
@@ -312,7 +201,7 @@ export default function App() {
             <h2>
               A few things
               <br />
-              you might be wondering.
+              You might be wondering.
             </h2>
             <p>Good decisions start with good questions.</p>
           </div>
@@ -343,28 +232,11 @@ export default function App() {
             </p>
           </div>
           <a href="#preview" className="button">
-            Explore a daily plan <Arrow diagonal />
+            Explore a daily plan<br/>(Coming soon...) <Arrow diagonal />
           </a>
         </section>
       </main>
-      <footer className="site-footer">
-        <div className="wrap footer">
-          <div className="footer-brand">
-            <a className="logo-footer-container" href="#">
-              <img className="footer-logo" src={logo} alt="" />
-              <span className="wordmark">
-                Stocksavvy<span>.</span>
-              </span>
-            </a>
-            <span className="footer-copy">© 2026 Stocksavvy</span>
-          </div>
-          <nav className="footer-links" aria-label="Footer">
-            <a href="#approach">Why Stocksavvy</a>
-            <a href="#questions">FAQs</a>
-            <Link to="/privacy">Privacy</Link>
-          </nav>
-        </div>
-      </footer>
-    </>
+      <SiteFooter onLanding theme={theme} onToggleTheme={toggleTheme} />
+    </div>
   );
 }

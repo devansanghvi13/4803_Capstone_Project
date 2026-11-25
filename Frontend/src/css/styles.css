@@ -1,7 +1,7 @@
 @font-face {
   font-family: Manrope;
   src: url('/fonts/manrope.ttf') format('truetype');
-  font-weight: 200 800;
+  font-weight: 200 1000;
   font-display: swap;
 }
 @font-face {
@@ -10,30 +10,51 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
 :root {
   font-family: Manrope, sans-serif;
-  color: #25354a;
-  background: #fffefa;
+  color: var(--ink);
+  background: var(--cream);
   font-synthesis: none;
-  --blue: #7892c3;
-  --ink: #25354a;
+  /* Palette: black ink is the primary, cream the secondary, peach and blue are accents */
+  --ink: #1b1f27;
+  --ink-top: #3a3f4a;
+  --ink-mid: #252932;
+  --ink-edge: #0b0d11;
+  --ink-soft: #4b5058;
+  --cream: #fffefa;
+  --cream-text: #f6ebda; /* a warmer cream, so text on black reads as cream and not white */
   --peach: #efc7ad;
-  --muted: #586579;
-  --line: #d9dfe5;
-  --glass-edge: #496dac2e;
+  --blob-tan: #f4dfcd;
+  --blob-light: linear-gradient(135deg, #ffffff80, transparent 48%, #a8704820);
+  --muted: #5b6068;
+  --line: #e4e0d8;
+  --glass-edge: #8c58392e;
   --glass-top: inset 0 1px 0 #ffffffe6;
-  --glass-shadow: 0 1px 2px #25354a12, 0 14px 28px -16px #25498c4d;
-  --shadow-control: 0 4px 8px -3px #25354a24, 0 10px 18px -10px #25354a38;
-  --shadow-panel: 0 3px 8px -3px #25354a14, 0 20px 45px -20px #25354a38;
-  --shadow-photo: 0 8px 16px -8px #25354a38, 0 32px 52px -24px #25354a66;
+  --glass-shadow: 0 1px 2px #1b1f2712, 0 14px 28px -16px #1b1f274d;
+  --shadow-control: 0 4px 8px -3px #1b1f2724, 0 10px 18px -10px #1b1f2738;
+  --shadow-panel: 0 3px 8px -3px #1b1f2714, 0 20px 45px -20px #1b1f2738;
+  --shadow-photo: 0 8px 16px -8px #1b1f2738, 0 32px 52px -24px #1b1f2766;
   scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  scroll-padding-top: 80px;
 }
 * {
   box-sizing: border-box;
 }
+/* Scrolling past the end of a page reveals the page background. Match the block that
+   ends the page: the footer's dark at the bottom (cream at the top) when there is a
+   footer, plain cream otherwise. */
+:root:has(.site-footer) {
+  background: linear-gradient(180deg, var(--cream) 0 50%, var(--ink) 50% 100%) fixed;
+}
 body {
   margin: 0;
+  background: var(--cream);
 }
 
 /* Paper grain: a faint noise film over the whole page */
@@ -44,7 +65,7 @@ body::after {
   z-index: 100;
   pointer-events: none;
   background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 .9 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url%28%23n%29%22/%3E%3C/svg%3E');
-  opacity: 0.1;
+  opacity: 0.055;
   mix-blend-mode: multiply;
 }
 /* Rotated hero decoration may extend outside its column, but must not
@@ -61,6 +82,10 @@ a {
 button {
   font: inherit;
 }
+button:enabled,
+a.button[href] {
+  cursor: pointer;
+}
 a {
   color: inherit;
   text-decoration: none;
@@ -74,7 +99,7 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 .insights-window:focus-visible {
-  outline: 3px solid #425f96;
+  outline: 3px solid var(--ink);
   outline-offset: 5px;
 }
 ::selection {
@@ -87,9 +112,9 @@ summary:focus-visible,
 }
 .site-header {
   --p: 0; /* scroll progress 0 to 1, set from Landing.tsx */
-  --pill-top: 10px;
-  --pill-h: 64px;
-  --shift: -16px;
+  --pill-top: 8px;
+  --pill-h: 54px;
+  --shift: -11px;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -97,9 +122,9 @@ summary:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 116px;
-  gap: 32px;
-  border-bottom: 1px solid rgb(37 53 74 / calc(0.05 * (1 - var(--p))));
+  height: 92px;
+  gap: 28px;
+  border-bottom: 1px solid rgb(27 31 39 / calc(0.05 * (1 - var(--p))));
   /* The header keeps its full height so the page never jumps; only the bar inside shrinks.
      The empty space below the bar must not block clicks. */
   pointer-events: none;
@@ -128,9 +153,9 @@ summary:focus-visible,
   border: 1px solid #ffffffb3;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 0 0 1px #496dac22,
-    0 1px 2px #25354a14,
-    0 14px 30px -14px #25498c59;
+    inset 0 0 0 1px #8c583922,
+    0 1px 2px #1b1f2714,
+    0 14px 30px -14px #1b1f2759;
   opacity: var(--p);
   transform: translateY(calc(-8px * (1 - var(--p)))) scale(calc(0.985 + 0.015 * var(--p)));
   pointer-events: none;
@@ -147,51 +172,20 @@ summary:focus-visible,
 }
 .header-logo {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
-  border-radius: 10px;
-  filter: drop-shadow(0 2px 2px #496dac40) drop-shadow(0 6px 8px #496dac2e);
-}
-/* Glass finish for the header/footer logo: same language as .button.
-   The logo file itself stays flat so it still works in one color, small, or on dark. */
-.logo-glass {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  border-radius: 23.4%;
-}
-.logo-glass:before,
-.logo-glass:after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-}
-.logo-glass:before {
-  top: 2.5%;
-  left: 5%;
-  right: 5%;
-  height: 46%;
-  border-radius: 20% 20% 45% 45% / 30% 30% 40% 40%;
-  background: linear-gradient(180deg, #ffffff38 0%, #ffffff0a 100%);
-}
-.logo-glass:after {
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(180deg, #ffffff24 0%, #1a30702e 100%);
-  box-shadow:
-    inset 0 1px 0 #ffffff59,
-    inset 0 -1px 0 #1a307033,
-    inset 0 0 0 1px #355a9b8c;
+  border-radius: 9px;
+  filter: drop-shadow(0 2px 2px #0b0d1138) drop-shadow(0 6px 8px #0b0d1129);
 }
 .header-brand .wordmark {
   text-shadow:
-    0 2px 2px #25354a16,
-    0 5px 10px #25354a14;
+    0 2px 2px #1b1f2716,
+    0 5px 10px #1b1f2714;
   transition: color 0.3s ease;
 }
 .header-brand .wordmark:hover {
-  color: #506b91;
+  color: var(--ink-soft);
   transition:
     color 0.3s ease,
     color 0.3s ease;
@@ -209,10 +203,10 @@ summary:focus-visible,
   letter-spacing: -0.025em;
 }
 .wordmark {
-  font-size: 29px;
+  font-size: 25px;
 }
 .wordmark span {
-  color: #496dac;
+  color: #eeab88;
 }
 .navigation {
   display: flex;
@@ -225,14 +219,14 @@ summary:focus-visible,
 .navigation > a:not(.button) {
   position: relative;
   isolation: isolate;
-  padding: 11px 17px;
+  padding: 9px 14px;
   border-radius: 10px;
   background: linear-gradient(180deg, #ffffffd9 0%, #ffffff80 100%);
-  border: 1px solid #496dac26;
+  border: 1px solid #8c583926;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 1px 2px #25354a12,
-    0 6px 14px -10px #25498c4d;
+    0 1px 2px #1b1f2712,
+    0 6px 14px -10px #1b1f274d;
   transition:
     transform 0.2s,
     color 0.2s,
@@ -251,13 +245,13 @@ summary:focus-visible,
   background: linear-gradient(180deg, #ffffff99 0%, #ffffff00 100%);
 }
 .navigation > a:not(.button):hover {
-  color: #355a9b;
+  color: var(--ink);
   transform: translateY(-1px);
   background: linear-gradient(180deg, #ffffff 0%, #ffffffb3 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 1px 2px #25354a12,
-    0 10px 18px -10px #25498c66;
+    0 1px 2px #1b1f2712,
+    0 10px 18px -10px #1b1f2766;
 }
 .navigation > a:not(.button):active {
   transform: translateY(1px);
@@ -271,21 +265,21 @@ summary:focus-visible,
   gap: 26px;
   /* Soft glass in dark navy: smooth body with a faint highlight on top (see :before) */
   background-color: var(--ink);
-  background-image: linear-gradient(180deg, #34476a 0%, #2a3c5a 55%, #25354a 100%);
+  background-image: linear-gradient(180deg, var(--ink-top) 0%, var(--ink-mid) 55%, var(--ink) 100%);
   color: #ffffff;
-  border: 1px solid #1a2639;
+  border: 1px solid var(--ink-edge);
   border-radius: 10px;
   box-shadow:
-    inset 0 1px 0 #ffffff40,
-    inset 0 -1px 0 #0a122033,
-    0 1px 2px #0a122040,
-    0 6px 14px -8px #0a122080;
+    inset 0 1px 0 #ffffff59,
+    inset 0 -1px 0 #05060833,
+    0 1px 2px #05060840,
+    0 6px 14px -8px #05060880;
   padding: 18px 25px;
   font-family: Outfit, Manrope, sans-serif;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0;
-  text-shadow: 0 1px 1px #0a122066;
+  text-shadow: 0 1px 1px #05060866;
   transition:
     transform 0.2s,
     filter 0.2s,
@@ -301,29 +295,116 @@ summary:focus-visible,
   right: 2px;
   height: 46%;
   border-radius: 9px 9px 40% 40% / 9px 9px 10px 10px;
-  background: linear-gradient(180deg, #ffffff30 0%, #ffffff08 100%);
+  /* Glare: a soft diagonal streak over a bright top edge, kept to the upper half */
+  background:
+    linear-gradient(105deg, transparent 0%, #ffffff33 42%, #ffffff0d 72%, transparent 100%) 16% 0 / 110px 100% no-repeat,
+    linear-gradient(180deg, #ffffff3d 0%, #ffffff0a 100%);
 }
 .button:hover {
   transform: translateY(-1px);
-  filter: brightness(1.12);
+  filter: brightness(1.25);
   box-shadow:
-    inset 0 1px 0 #ffffff55,
-    inset 0 -1px 0 #0a122033,
-    0 1px 2px #0a122040,
-    0 10px 18px -8px #0a122099;
+    inset 0 1px 0 #ffffff73,
+    inset 0 -1px 0 #05060833,
+    0 1px 2px #05060840,
+    0 10px 18px -8px #05060899;
 }
 .button:active {
   transform: translateY(1px);
   filter: brightness(0.97);
   box-shadow:
-    inset 0 1px 3px #0a122080,
-    0 1px 1px #0a122040;
+    inset 0 1px 3px #05060880,
+    0 1px 1px #05060840;
+}
+/* Laser glow: a thin arc sweeps once around the border on hover, then fades.
+   Opt in per element: "button-glow" (blue, for navy buttons) or "glow-pastel"
+   (peach, for the white glass pills). Upgrade path: move to .button if we like it. */
+@property --glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.button-glow:after,
+.glow-pastel:after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  padding: 2.5px; /* ring thickness */
+  border-radius: 10px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 0deg,
+    var(--glow-1) 40deg,
+    var(--glow-2) 70deg,
+    var(--glow-3) 100deg,
+    transparent 140deg
+  );
+  /* Keep only the border ring: punch out the content box */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 3px var(--glow-shadow));
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.button-glow {
+  --glow-1: #f6cdb2;
+  --glow-2: #ffe8d4;
+  --glow-3: #f6cdb2;
+  --glow-shadow: #f6cdb2cc;
+}
+.glow-pastel {
+  /* Peach family from the app palette; the middle is deeper so it shows on white */
+  --glow-1: #efc7ad;
+  --glow-2: #e8935f;
+  --glow-3: #efc7ad;
+  --glow-shadow: #efa77ccc;
+}
+.button-glow:hover:after,
+.button-glow:focus-visible:after,
+.glow-pastel:hover:after,
+.glow-pastel:focus-visible:after {
+  opacity: 1;
+  animation:
+    glow-sweep 2s cubic-bezier(0.3, 0.6, 0.3, 1) forwards,
+    glow-fade 0.6s ease-out 2.5s forwards; /* 2s sweep, 0.5s rest, then fade */
+}
+/* --glow-rest is where the middle of the arc stops (0deg = top, clockwise).
+   The arc's middle sits 70deg past its start, so shift back by 70. One full turn. */
+@keyframes glow-sweep {
+  from { --glow-angle: calc(var(--glow-rest, 0deg) - 430deg); }
+  to { --glow-angle: calc(var(--glow-rest, 0deg) - 70deg); }
+}
+/* Each button stops in a different spot */
+.hero .button-glow { --glow-rest: 60deg; }
+.navigation .button-glow { --glow-rest: 200deg; }
+.auth-content .button-glow { --glow-rest: 150deg; }
+.glow-pastel[href='#approach'] { --glow-rest: 320deg; }
+.glow-pastel[href='#questions'] { --glow-rest: 30deg; }
+@keyframes glow-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-glow:hover:after,
+  .button-glow:focus-visible:after,
+  .glow-pastel:hover:after,
+  .glow-pastel:focus-visible:after {
+    animation: none;
+    --glow-angle: calc(var(--glow-rest, 0deg) - 70deg);
+  }
 }
 .button-small {
   font-size: 13px;
-  padding: 14px 19px;
-  min-height: 46px;
-  gap: 17px;
+  padding: 11px 16px;
+  min-height: 38px;
+  gap: 14px;
   cursor: pointer;
 }
 .menu-toggle {
@@ -344,16 +425,20 @@ summary:focus-visible,
   font-size: clamp(48px, 4.65vw, 68px);
   line-height: 1.1;
   margin: 0 0 25px;
+  color: var(--ink);
+  text-shadow: none;
 }
-.hero h1 span {
-  color: #617eaf;
+.hero h1 em {
+  color: var(--shine-base, #b3653a);
+  font-style: italic;
+  font-synthesis: style;
 }
 .hero-copy > p {
   font-weight: 500;
   max-width: 460px;
   font-size: 15px;
   line-height: 1.9;
-  color: #465469;
+  color: var(--ink-soft);
   margin: 0 0 29px;
 }
 .hero-note {
@@ -362,7 +447,7 @@ summary:focus-visible,
   font-size: 12px;
   letter-spacing: 0.02em;
   margin-top: 17px;
-  color: #465469;
+  color: var(--ink-soft);
 }
 .hero-art {
   --photo-width: 88%;
@@ -382,8 +467,8 @@ summary:focus-visible,
   border-radius: 48% 46% 28% 29% / 42% 43% 24% 25%;
   z-index: 1;
   box-shadow:
-    6px 10px 16px -8px #25354a55,
-    18px 32px 46px -18px #25354a66;
+    6px 10px 16px -8px #1b1f2755,
+    18px 32px 46px -18px #1b1f2766;
   opacity: 0;
   transition: opacity 1.1s ease;
 }
@@ -399,7 +484,7 @@ summary:focus-visible,
   top: 10%;
   left: var(--photo-left);
   border-radius: 48% 46% 28% 29% / 42% 43% 24% 25%;
-  background: linear-gradient(135deg, #fffefa26, transparent 40%, #25354a12);
+  background: linear-gradient(135deg, #fffefa26, transparent 40%, #1b1f2712);
   box-shadow: inset 2px 2px 2px #ffffff55;
   pointer-events: none;
   z-index: 2;
@@ -407,13 +492,8 @@ summary:focus-visible,
 .peach-shape {
   position: absolute;
   inset: -8px 8px 70px 130px;
-  background-color: #f4dfcd;
-  background-image: linear-gradient(
-    135deg,
-    #ffffff80,
-    transparent 48%,
-    #a8704820
-  );
+  background-color: var(--blob-tan);
+  background-image: var(--blob-light);
   border-radius: 45% 28% 40% 25%;
   transform: rotate(13deg);
   transition:
@@ -425,16 +505,17 @@ summary:focus-visible,
     inset 2px 3px 3px #ffffff80,
     10px 18px 28px -18px #8c583955;
 }
-.blue-shape {
+.ink-shape {
   position: absolute;
   width: 67%;
   height: 56%;
-  background-color: var(--blue);
+  /* Black glass, like the buttons: charcoal body, white glint at the top left, darker toward the bottom right */
+  background-color: var(--ink-mid);
   background-image: linear-gradient(
     135deg,
-    #ffffff50,
+    #ffffff3d,
     transparent 45%,
-    #25354a30
+    #00000040
   );
   bottom: 0;
   left: -2%;
@@ -445,8 +526,8 @@ summary:focus-visible,
     border-radius 1.4s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: -1;
   box-shadow:
-    inset 2px 3px 3px #ffffff60,
-    12px 22px 32px -18px #425f9666;
+    inset 2px 3px 3px #ffffff40,
+    12px 22px 32px -18px #0b0d1199;
 }
 /* Background shapes drift to a new pose with each slide */
 .hero-art[data-slide='1'] .peach-shape {
@@ -454,7 +535,7 @@ summary:focus-visible,
   border-radius: 30% 44% 28% 42%;
   background-color: #efe0cf;
 }
-.hero-art[data-slide='1'] .blue-shape {
+.hero-art[data-slide='1'] .ink-shape {
   transform: rotate(-4deg) translate(3%, -2%);
   border-radius: 48% 36% 45% 34%;
 }
@@ -463,7 +544,7 @@ summary:focus-visible,
   border-radius: 40% 32% 46% 28%;
   background-color: #f6d9c4;
 }
-.hero-art[data-slide='2'] .blue-shape {
+.hero-art[data-slide='2'] .ink-shape {
   transform: rotate(-20deg) translate(-2%, 2%);
   border-radius: 38% 52% 34% 48%;
 }
@@ -472,15 +553,35 @@ summary:focus-visible,
   border-radius: 28% 46% 36% 40%;
   background-color: #f1dccb;
 }
-.hero-art[data-slide='3'] .blue-shape {
+.hero-art[data-slide='3'] .ink-shape {
   transform: rotate(-9deg) translate(4%, 1%);
   border-radius: 44% 40% 50% 32%;
+}
+/* Ambient drift: the shapes sway slowly all the time. It uses the separate rotate and
+   translate properties, so it layers on top of the per-slide poses set with transform. */
+@keyframes shape-drift {
+  from {
+    rotate: calc(var(--drift, 4deg) * -1);
+    translate: calc(var(--drift-shift, 8px) * -1) var(--drift-shift, 8px);
+  }
+  to {
+    rotate: var(--drift, 4deg);
+    translate: var(--drift-shift, 8px) calc(var(--drift-shift, 8px) * -1);
+  }
+}
+.peach-shape {
+  animation: shape-drift var(--drift-time, 26s) ease-in-out infinite alternate;
+}
+.ink-shape {
+  /* Different length and direction from the peach shape so the two never move in step */
+  animation: shape-drift calc(var(--drift-time, 26s) * 1.3) ease-in-out infinite alternate-reverse;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-photo,
   .peach-shape,
-  .blue-shape {
+  .ink-shape {
     transition: none;
+    animation: none;
   }
 }
 .art-orbit {
@@ -488,7 +589,7 @@ summary:focus-visible,
   width: 110%;
   height: 110%;
   inset: -5% -5%;
-  color: #7b8a9b;
+  color: #8b8d92;
   z-index: -1;
 }
 .photo-caption {
@@ -517,10 +618,10 @@ summary:focus-visible,
   display: flex;
   align-items: center;
   gap: 16px;
-  background: #fffefa;
+  background: var(--cream);
   padding: 21px 25px;
   border-radius: 12px;
-  box-shadow: 0 12px 30px #25354a18;
+  box-shadow: 0 12px 30px #1b1f2718;
 }
 .insight-note strong {
   font-size: 14px;
@@ -547,11 +648,11 @@ summary:focus-visible,
   /* Soft pools of light behind the cards so the glass has something to refract */
   background:
     radial-gradient(55% 140% at 12% 0%, #ffffffb3 0%, transparent 70%),
-    radial-gradient(45% 120% at 88% 100%, #7ba2e54d 0%, transparent 70%),
-    linear-gradient(180deg, #dfe8f7 0%, #cbdaf1 100%);
+    radial-gradient(45% 120% at 88% 100%, #efc7ad66 0%, transparent 70%),
+    linear-gradient(180deg, #f7ede2 0%, #efe0cf 100%);
   box-shadow:
     inset 0 1px 0 #ffffffb3,
-    inset 0 -1px 0 #496dac33;
+    inset 0 -1px 0 #8c583933;
 }
 .business-inner {
   display: flex;
@@ -565,17 +666,17 @@ summary:focus-visible,
   letter-spacing: -0.025em;
 }
 .business-inner h2 span {
-  color: #425f96;
+  color: #b3653a;
 }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .business-inner h2 .insight-shine,
   .hero h1 .insight-shine {
     background-image: linear-gradient(
       110deg,
-      #304b7b 38%,
-      #5675aa 48%,
-      #5a7ab1 52%,
-      #304b7b 62%
+      var(--shine-base, #b3653a) 38%,
+      var(--shine-mid, #d98c5f) 48%,
+      var(--shine-light, #e8a87c) 52%,
+      var(--shine-base, #b3653a) 62%
     );
     background-size: 250% 100%;
     background-position: 150% 0;
@@ -603,30 +704,7 @@ summary:focus-visible,
 .business-inner p {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #50617a;
-}
-/* Dedicated shine for the hero's "More growth." — edit the gradient stops to change the shade */
-.hero h1 .business-shine {
-  background-image: linear-gradient(
-    110deg,
-    #496dac 38%,
-    #7ba2e5 48%,
-    #6388c6 52%,
-    #496dac 62%
-  );
-  background-size: 250% 100%;
-  background-position: 150% 0;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: insight-sheen 5s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero h1 .business-shine {
-    background: none;
-    color: #617eaf;
-    animation: none;
-  }
+  color: var(--ink-soft);
 }
 .section {
   padding-block: 100px;
@@ -688,9 +766,15 @@ p {
   border-radius: 10px;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 0 0 1px #496dac1f,
-    0 1px 2px #25354a12,
-    0 14px 28px -16px #25498c59;
+    inset 0 0 0 1px #8c58391f,
+    0 1px 2px #1b1f2712,
+    0 14px 28px -16px #1b1f2759;
+}
+.insight-quote-mark {
+  color: #d98c5f;
+  font: bold 1.55em/0 Georgia, serif;
+  vertical-align: -0.12em;
+  margin-inline: 0.04em;
 }
 .insights-group li:before {
   content: '';
@@ -710,7 +794,7 @@ p {
   }
 }
 .how-section {
-  background: #eaf0f8;
+  background: #f3eee6;
   padding: 85px 0;
 }
 .how-layout {
@@ -721,7 +805,7 @@ p {
 .how-heading p {
   max-width: 370px;
   font-size: 14px;
-  color: #50617a;
+  color: var(--ink-soft);
   margin: 23px 0;
 }
 .text-link {
@@ -767,7 +851,7 @@ p {
 }
 .steps p {
   font-size: 13px;
-  color: #50617a;
+  color: var(--ink-soft);
   margin: 0;
   max-width: 390px;
 }
@@ -819,7 +903,7 @@ p {
   color: white;
 }
 .business-picker button:hover:not([aria-pressed='true']) {
-  background: #eaf0f8;
+  background: #f3eee6;
 }
 .preview-copy h3 {
   font-size: 24px;
@@ -839,7 +923,7 @@ p {
 }
 .daily-plan {
   background: white;
-  border: 1px solid #d9dfe5;
+  border: 1px solid #e4e0d8;
   border-radius: 14px;
   overflow: hidden;
 }
@@ -863,8 +947,8 @@ p {
 }
 .sample-tag {
   font-size: 10px;
-  color: #586579;
-  background: #f1f3f6;
+  color: var(--muted);
+  background: #f1ede6;
   border-radius: 20px;
   padding: 6px 11px;
 }
@@ -923,13 +1007,13 @@ tbody td {
   font-weight: 600;
 }
 tbody tr {
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #ece8e0;
 }
 .plan-footer {
   padding: 17px 28px;
   font-size: 9px;
-  color: #53627a;
-  border-top: 1px solid #edf0f4;
+  color: var(--ink-soft);
+  border-top: 1px solid #ece8e0;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -938,7 +1022,7 @@ tbody tr {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #7892c3;
+  background: #eeab88;
   flex-shrink: 0;
 }
 .faq-section {
@@ -957,10 +1041,10 @@ tbody tr {
   margin: 12px 0 0;
   font-weight: 500;
   font-size: 13px;
-  color: #465469;
+  color: var(--ink-soft);
 }
 .faq-list {
-  background: linear-gradient(180deg, #ffffff 0%, #f8f9fd 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #faf8f4 100%);
   border: 1px solid var(--glass-edge);
   padding: 6px 28px;
   border-radius: 10px;
@@ -988,10 +1072,10 @@ tbody tr {
 }
 .faq-item button:hover,
 .faq-item.open button {
-  color: #355a9b;
+  color: #b3653a;
 }
 .faq-item button:focus-visible {
-  outline: 2px solid #7892c3;
+  outline: 2px solid #e0a07a;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -1001,11 +1085,11 @@ tbody tr {
   position: relative;
   flex-shrink: 0;
   border-radius: 7px;
-  background: linear-gradient(180deg, #ffffff 0%, #edf1fa 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f4ede2 100%);
   box-shadow:
-    inset 0 0 0 1px #496dac33,
+    inset 0 0 0 1px #8c583933,
     inset 0 1px 0 #ffffff,
-    0 1px 1px #25354a14;
+    0 1px 1px #1b1f2714;
   transition:
     background 0.3s ease,
     box-shadow 0.3s ease;
@@ -1014,7 +1098,7 @@ tbody tr {
 .plus:after {
   content: '';
   position: absolute;
-  background: #496dac;
+  background: #b3653a;
   width: 10px;
   height: 1.6px;
   border-radius: 1px;
@@ -1034,15 +1118,15 @@ tbody tr {
   transform: rotate(180deg);
 }
 .faq-item.open .plus {
-  background: linear-gradient(180deg, #5f86cc 0%, #4067aa 100%);
+  background: linear-gradient(180deg, #f6d7b6 0%, #e2ad7c 100%);
   box-shadow:
-    inset 0 0 0 1px #355a9b,
-    inset 0 1px 0 #ffffff59,
-    0 1px 2px #1a307040;
+    inset 0 0 0 1px #b8834f,
+    inset 0 1px 0 #ffffff73,
+    0 1px 2px #7a351840;
 }
 .faq-item.open .plus:before,
 .faq-item.open .plus:after {
-  background: #ffffff;
+  background: #1b1f27;
 }
 .faq-answer {
   display: grid;
@@ -1058,7 +1142,7 @@ tbody tr {
 .faq-answer p {
   font-weight: 500;
   font-size: 13px;
-  color: #465469;
+  color: var(--ink-soft);
   margin: 0 25px 22px 0;
   opacity: 0;
   transform: translateY(-6px);
@@ -1080,7 +1164,7 @@ tbody tr {
   }
 }
 .closing ::selection {
-  background: #53627a;
+  background: var(--ink-soft);
   color: #ffffff;
 }
 .closing {
@@ -1117,8 +1201,8 @@ tbody tr {
 }
 .site-footer {
   margin-top: 90px;
-  background: #191919;
-  color: #fafafa;
+  background: var(--ink);
+  color: var(--cream);
 }
 .footer {
   display: flex;
@@ -1136,10 +1220,11 @@ tbody tr {
   font-size: 23px;
   transition: color 0.3s ease;
 }
-.footer .wordmark span,
-.footer .wordmark:hover,
-.footer-links a:hover {
-  color: var(--blue, #7892c3);
+.footer .wordmark span {
+  color: #f0bd9b;
+}
+.footer .wordmark:hover {
+  color: #ffffff;
 }
 .footer p,
 .footer > span {
@@ -1158,58 +1243,198 @@ tbody tr {
   font-size: 13px;
   font-weight: 600;
 }
+.footer-links a {
+  color: #c9c5bd;
+  transition: color 0.2s;
+}
+.footer-meta {
+  display: grid;
+  gap: 4px;
+}
+.footer-meta .footer-contact {
+  margin: 0;
+  font-size: 12px;
+  color: #c6c6c6;
+}
+.footer-contact a {
+  color: #d9d5cd;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.footer-contact a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .footer-links a:hover {
+  color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 6px;
 }
-.footer .footer-copy {
-  display: block;
-  margin-top: 8px;
-  font-size: 11px;
+.footer .footer-tagline {
+  margin: 10px 0 0;
+  max-width: 300px;
+  font-size: 12px;
+  line-height: 1.6;
   color: #c6c6c6;
 }
-
-/* Legal pages (privacy) */
-.legal-header {
+/* Second tier: hairline, then the contact line and the one trust claim we can stand behind */
+.footer-base {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  height: 96px;
+  gap: 12px 24px;
+  padding-block: 18px 26px;
+  border-top: 1px solid #ffffff1f;
+}
+.footer-base .footer-copy {
+  font-size: 12px;
+  color: #c6c6c6;
+}
+/* Two receipt lines in the POS's own typeface: item, dotted leader, status */
+.footer-receipt {
+  display: grid;
+  gap: 5px;
+  min-width: 250px;
+  font: 500 11px/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c6c6c6;
+}
+.footer-receipt span {
+  display: flex;
+  align-items: baseline;
+}
+.footer-receipt i {
+  flex: 1;
+  min-width: 16px;
+  margin-inline: 8px;
+  border-bottom: 1px dotted #ffffff59;
+  transition: border-color 0.2s;
+}
+.footer-receipt em {
+  font-style: normal;
+  color: #ffffff;
+}
+.footer-receipt:hover em {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-receipt:hover i {
+  border-color: #ffffff;
+}
+.footer-receipt:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 6px;
+}
+.footer-base .footer-copy a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Legal pages (privacy): set like a terms page. Inter throughout, near-black text on plain
+   white, no paper grain. Sizes follow the terms page on joinmarble.ai. */
+:root:has(.legal) {
+  background: linear-gradient(180deg, #ffffff 0 50%, var(--ink) 50% 100%) fixed;
+}
+body:has(.legal) {
+  background: #ffffff;
+}
+body:has(.legal)::after {
+  display: none;
 }
 .legal {
-  max-width: 760px;
-  padding-block: 24px 110px;
-  font-weight: 500;
-}
-.legal h1,
-.legal h2 {
-  font-family: Outfit, Manrope, sans-serif;
-  letter-spacing: -0.025em;
+  --legal-ink: #111111;
+  --legal-body: #2b2b2b;
+  --legal-muted: #7b756d;
+  --legal-line: #e5e5e5;
+  max-width: 768px;
+  padding-block: 56px 120px;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--legal-body);
 }
 .legal h1 {
-  font-weight: 700;
-  font-size: clamp(36px, 5vw, 60px);
   margin: 0 0 12px;
+  font-size: clamp(30px, 4vw, 36px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-align: center;
+  color: var(--legal-ink);
 }
-.legal-updated {
-  margin: 0 0 54px;
-  color: var(--muted);
+.legal .legal-updated {
+  margin: 0 0 40px;
+  color: var(--legal-muted);
+  font-size: 14px;
+  text-align: center;
 }
 .legal h2 {
-  font-size: clamp(20px, 2vw, 26px);
-  margin: 36px 0 8px;
+  margin: 40px 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--legal-ink);
 }
-.legal p,
-.legal li {
-  line-height: 1.8;
+.legal p {
+  margin: 0 0 14px;
 }
 .legal ul {
-  padding-inline-start: 1.5rem;
+  margin: 0 0 14px;
+  padding-inline-start: 1.4rem;
 }
+.legal li + li {
+  margin-top: 8px;
+}
+.legal strong {
+  font-weight: 600;
+  color: var(--legal-ink);
+}
+.legal a {
+  color: var(--legal-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal a:hover {
+  text-decoration-thickness: 2px;
+}
+/* Notices sit in a plain bordered box, not a decorative panel */
+.legal .legal-draft,
+.legal .legal-promise {
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--legal-line);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.legal .legal-promise {
+  background: #fafaf8;
+}
+.legal .legal-promise strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+}
+.legal .legal-promise p {
+  margin: 0;
+}
+/* Items still to be decided: a quiet inline tag */
 .legal .todo {
-  background: #f4dfcd;
-  color: #75533d;
-  padding-inline: 0.25em;
-  border-radius: 3px;
+  padding: 1px 6px;
+  border: 1px solid #d9d4cc;
+  border-radius: 4px;
+  background: #f5f3ef;
+  color: #6b5f52;
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 .skip-link {
   position: fixed;
@@ -1303,24 +1528,24 @@ tbody tr {
     gap: 4px;
   }
   .header-logo {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
   .wrap {
     width: calc(100% - 40px);
   }
   .site-header {
     --pill-top: 8px;
-    --pill-h: 56px;
+    --pill-h: 50px;
     --shift: -6px;
-    height: 85px;
+    height: 78px;
   }
   .site-header:before {
     left: -14px;
     right: -14px;
   }
   .wordmark {
-    font-size: 26px;
+    font-size: 23px;
   }
   .menu-toggle {
     display: block;
@@ -1336,11 +1561,11 @@ tbody tr {
   .navigation {
     display: none;
     position: absolute;
-    top: 74px;
+    top: 66px;
     left: 0;
     right: 0;
     padding: 24px;
-    background: #fffefa;
+    background: var(--cream);
     border: 0;
     box-shadow: var(--shadow-panel);
     border-radius: 10px;
@@ -1386,7 +1611,7 @@ tbody tr {
     --photo-width: 88%;
     --photo-left: 6%;
   }
-  .blue-shape {
+  .ink-shape {
     left: 3%;
   }
   .art-orbit {
@@ -1513,7 +1738,7 @@ tbody tr {
   .business-inner h2 .insight-shine,
   .hero h1 .insight-shine {
     background: none;
-    color: #425f96;
+    color: var(--shine-base, #b3653a);
   }
   .insights-group[aria-hidden='true'] {
     display: none;
@@ -1543,4 +1768,298 @@ tbody tr {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* =====================================================================================
+   DARK THEME (prototype, landing page only): charcoal-black page, cream as the text color,
+   the same glass and glare. Everything is scoped under .theme-dark, so removing that class
+   from the wrapper in Landing.tsx puts the light page back.
+   ===================================================================================== */
+:root:has(.theme-dark) {
+  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed;
+}
+body:has(.theme-dark) {
+  background: #14161b;
+}
+body:has(.theme-dark)::after {
+  mix-blend-mode: screen;
+  opacity: 0.035;
+}
+.theme-dark {
+  --ink: #f4e9d8;
+  --ink-soft: #b9b1a4;
+  --muted: #9a9489;
+  --line: #2b2f37;
+  color: var(--ink);
+}
+/* Header: a dark frosted pill, dark glass link pills, a cream glass Login button */
+.theme-dark .site-header {
+  border-bottom: 1px solid rgb(255 255 255 / calc(0.07 * (1 - var(--p))));
+}
+.theme-dark .site-header:before {
+  background: linear-gradient(180deg, #2b2f38e6 0%, #1f2229cc 100%);
+  border: 1px solid #ffffff1f;
+  box-shadow:
+    inset 0 1px 0 #ffffff26,
+    0 14px 30px -14px #000000b3;
+}
+.theme-dark .header-brand .wordmark {
+  text-shadow: none;
+}
+.theme-dark .navigation > a:not(.button) {
+  background: linear-gradient(180deg, #ffffff1f 0%, #ffffff0d 100%);
+  border: 1px solid #ffffff24;
+  box-shadow:
+    inset 0 1px 0 #ffffff29,
+    0 6px 14px -10px #000000b3;
+}
+.theme-dark .navigation > a:not(.button):before {
+  background: linear-gradient(180deg, #ffffff26 0%, #ffffff00 100%);
+}
+.theme-dark .navigation > a:not(.button):hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #ffffff2e 0%, #ffffff14 100%);
+}
+/* Buttons turn to cream glass with dark text, keeping the bright top edge and glint */
+.theme-dark .button {
+  color: #1b1f27;
+  background-image: linear-gradient(180deg, #fffaf0 0%, #f2e6d2 55%, #e4d4b8 100%);
+  border-color: #bfae8c;
+  text-shadow: 0 1px 0 #ffffff80;
+  box-shadow:
+    inset 0 1px 0 #ffffffcc,
+    inset 0 -1px 0 #8c583933,
+    0 1px 2px #00000066,
+    0 8px 18px -8px #000000b3;
+}
+.theme-dark .button:before {
+  background:
+    linear-gradient(105deg, transparent 0%, #ffffff99 42%, #ffffff26 72%, transparent 100%) 16% 0 / 110px 100% no-repeat,
+    linear-gradient(180deg, #ffffffb3 0%, #ffffff1a 100%);
+}
+.theme-dark .button:hover {
+  filter: brightness(1.04);
+}
+/* Hero */
+.theme-dark .hero h1 em {
+  --shine-base: #e6b98f;
+  --shine-mid: #efcca6;
+  --shine-light: #fff0dc;
+}
+.theme-dark .ink-shape {
+  background-color: #343943;
+  background-image: linear-gradient(135deg, #ffffff33, transparent 45%, #00000059);
+  box-shadow:
+    inset 2px 3px 3px #ffffff29,
+    12px 22px 32px -18px #000000cc;
+}
+.theme-dark .peach-shape {
+  box-shadow:
+    inset 2px 3px 3px #ffffff40,
+    10px 18px 28px -18px #000000b3;
+}
+/* Insights strip and its glass cards */
+.theme-dark .business-strip {
+  background:
+    radial-gradient(55% 140% at 12% 0%, #ffffff10 0%, transparent 70%),
+    radial-gradient(45% 120% at 88% 100%, #efc7ad24 0%, transparent 70%),
+    linear-gradient(180deg, #1d2027 0%, #171a20 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    inset 0 -1px 0 #00000066;
+}
+.theme-dark .business-inner h2 span,
+.theme-dark .insight-quote-mark {
+  color: #e6b98f;
+}
+.theme-dark .insights-group li {
+  background: linear-gradient(180deg, #ffffff1c 0%, #ffffff0d 100%);
+  border: 1px solid #ffffff1f;
+  box-shadow:
+    inset 0 1px 0 #ffffff29,
+    inset 0 0 0 1px #ffffff08,
+    0 14px 28px -16px #000000b3;
+}
+.theme-dark .insights-group li:before {
+  background: linear-gradient(180deg, #ffffff24 0%, #ffffff00 100%);
+}
+/* FAQ */
+.theme-dark .faq-list {
+  background: linear-gradient(180deg, #23272f 0%, #1c1f26 100%);
+  border-color: #ffffff1f;
+  box-shadow:
+    inset 0 1px 0 #ffffff1f,
+    0 14px 28px -16px #000000b3;
+}
+.theme-dark .faq-item button:hover,
+.theme-dark .faq-item.open button {
+  color: #e6b98f;
+}
+.theme-dark .faq-item button:focus-visible {
+  outline-color: #e6b98f;
+}
+.theme-dark .plus {
+  background: linear-gradient(180deg, #ffffff24 0%, #ffffff0f 100%);
+  box-shadow:
+    inset 0 0 0 1px #ffffff2e,
+    inset 0 1px 0 #ffffff29;
+}
+.theme-dark .plus:before,
+.theme-dark .plus:after {
+  background: #e6b98f;
+}
+.theme-dark .faq-item.open .plus {
+  background: linear-gradient(180deg, #f0cfa8 0%, #d9a574 100%);
+  box-shadow:
+    inset 0 0 0 1px #b8834f,
+    inset 0 1px 0 #ffffff66,
+    0 1px 2px #00000066;
+}
+.theme-dark .faq-item.open .plus:before,
+.theme-dark .faq-item.open .plus:after {
+  background: #1b1f27;
+}
+/* Closing card stays peach, so its text and button go back to dark */
+.theme-dark .closing {
+  color: #1b1f27;
+}
+.theme-dark .closing .button {
+  color: #f6ebda;
+  background-image: linear-gradient(180deg, #3a3f4a 0%, #252932 55%, #1b1f27 100%);
+  border-color: #0b0d11;
+  text-shadow: 0 1px 1px #0a122066;
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    inset 0 -1px 0 #0b0d1133,
+    0 1px 2px #05060840,
+    0 6px 14px -8px #05060880;
+}
+.theme-dark .closing .button:before {
+  background:
+    linear-gradient(105deg, transparent 0%, #ffffff33 42%, #ffffff0d 72%, transparent 100%) 16% 0 / 110px 100% no-repeat,
+    linear-gradient(180deg, #ffffff3d 0%, #ffffff0a 100%);
+}
+.theme-dark .closing .button:hover {
+  filter: brightness(1.25);
+}
+/* Footer sits a shade below the page so the edge still reads */
+.theme-dark .site-footer {
+  background: #0e1013;
+  box-shadow: inset 0 1px 0 #ffffff12;
+}
+@media (max-width: 760px) {
+  .theme-dark .navigation {
+    background: #1c1f26;
+    box-shadow: 0 20px 40px -10px #000000b3;
+  }
+  .theme-dark .menu-toggle {
+    border-color: #ffffff2e;
+  }
+}
+
+/* =====================================================================================
+   LIGHT / DARK SWITCH (in the footer). A glass pill in two colors: cream track with a matte
+   black knob for light, matte black track with a cream knob for dark. The knob slides across
+   with a little overshoot. It sits on the dark footer in both themes.
+   ===================================================================================== */
+.theme-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 58px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #ffffff33;
+  border-radius: 999px;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #fbf1df 0%, #ecdcc0 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffffcc,
+    inset 0 -1px 0 #8c583933,
+    inset 0 2px 6px #8c58391f,
+    0 1px 2px #00000066,
+    0 6px 14px -8px #000000b3;
+  transition:
+    background 0.6s ease,
+    border-color 0.6s ease;
+}
+.theme-toggle[data-theme='dark'] {
+  background: linear-gradient(180deg, #23262d 0%, #0f1115 100%);
+  border-color: #ffffff2e;
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    inset 0 -1px 0 #00000080,
+    inset 0 2px 8px #00000066,
+    0 1px 2px #00000066,
+    0 6px 14px -8px #000000b3;
+}
+/* Glass glare over the track: a sheen across the top half and a short glint */
+.theme-toggle:after {
+  content: '';
+  position: absolute;
+  inset: 1px 2px auto;
+  height: 46%;
+  z-index: 1;
+  border-radius: 999px 999px 40% 40% / 999px 999px 10px 10px;
+  background:
+    linear-gradient(105deg, transparent 0%, #ffffff59 42%, #ffffff0f 72%, transparent 100%) 18% 0 / 16px 100% no-repeat,
+    linear-gradient(180deg, #ffffff40 0%, #ffffff0a 100%);
+  pointer-events: none;
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 4px;
+}
+/* The knob is flat and matte: a solid color with a soft shadow, no gloss */
+.theme-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #15171c;
+  box-shadow:
+    inset 0 -2px 3px #00000066,
+    0 2px 5px #00000059;
+  transition:
+    transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1),
+    background-color 0.6s ease;
+}
+.theme-toggle[data-theme='dark'] .theme-knob {
+  transform: translateX(28px);
+  background: #f6ebda;
+  box-shadow:
+    inset 0 -2px 3px #8c583940,
+    0 2px 5px #00000066;
+}
+.theme-toggle:active .theme-knob {
+  transform: scaleX(1.12);
+}
+.theme-toggle[data-theme='dark']:active .theme-knob {
+  transform: translateX(26px) scaleX(1.12);
+}
+/* The page changes theme in a circle that grows from the switch (see useTheme.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-knob {
+    transition: none;
+  }
+}
+
+.footer-base {
+  align-items: center;
 }

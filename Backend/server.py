@@ -1,12 +1,184 @@
-from fastapi import FastAPI
+import os
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from dotenv import load_dotenv
+from supabase import create_client, AuthApiError
+
+load_dotenv()
+
+# API Key secrets
+SUPABASE_SECRET = os.environ.get("SUPABASE_SECRET")
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+
+app = FastAPI() # create application object
+SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET) # create client for supabase
+
+TRUSTED_ORIGINS = ["https://www.trystocksavvy.com", "http://localhost:5173"]
+SESSION_COOKIE = "stocksavvy_session"
+COOKIE_SECURE = os.getenv("STOCKSAVVY_ENV", "production") != "development"
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=TRUSTED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Stocksavvy-Request"],
+)
+
+@app.middleware("http") # every time there is a call to the backend this gets run
+async def protect_cookie_requests(request: Request, call_next):
+    # request is the actual request that is gotten from post
+    # call_next is a function that will receive request and send it to corresponding path like /login, etc
+
+    origin = request.headers.get("origin") # get the origin 
+
+    # check if we can trust this api request
+    if request.method == "POST" and ((not origin) or (origin not in TRUSTED_ORIGINS) or (request.headers.get("X-Stocksavvy-Request") != "1")):
+        return JSONResponse({"detail": "Untrusted request."}, status_code=403) # We cannot trust this post
+    
+    response = await call_next(request) # sends it to the path operater like /login, etc
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+def auto_logout():
+    """
+    This is where I will check if the cookie
+    to see if it has expired. If it has then
+    log the person out.
+    """
+    pass
+
+@app.get("/session")
+async def session(request: Request):
+    # This checks if the person's cookie has expired or exists
+    access_token = request.cookies.get("session_id") # cookie does not exist
+    if not access_token:
+        raise HTTPException(status_code=401, detail="Please log in.")
+    
+    try:
+        access_token = request.cookies.get("session_id")
+        response = SupabaseClient.auth.get_user(access_token)
+
+        email_verified = response.user.email_confirmed_at is not None
+
+        return {"email_verified": email_verified}
+
+    except AuthApiError:
+        raise HTTPException(status_code=401, detail="Error")
+
+class AccessToken(BaseModel):
+    access_token: str
+
+@app.post("/session")
+# Creates cookie for an google sign in / up user
+async def create_cookie(cred: AccessToken, response: Response):
+    try:
+        result = SupabaseClient.auth.get_user(cred.access_token)
+        
+        if result.user.email_confirmed_at is not None:
+            raise HTTPException(status_code=401, detail="Error cannot access user.")
+        
+        response.set_cookie(key="session_id", value=cred.access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+        return {"email_verified": result.user.email_confirmed_at is not None}
+    except AuthApiError:
+        raise HTTPException(status_code=401, detail="Error cannot access user.")
+
+class Credentials(BaseModel):
+    email: str
+    password: str
+
+@app.post("/signup")
+async def signup(cred: Credentials):
+    # This is the sign up form backend api
+    email = cred.email
+    password = cred.password
+
+    try:
+        credential_response = SupabaseClient.auth.sign_up(
+            {
+                "email": email,
+                "password": password,
+            }
+        )
+        email_verified = credential_response.user.email_confirmed_at is not None
+
+        return {"email_verified": email_verified}
+
+    except AuthApiError:
+        raise HTTPException(status_code=401, detail="Account already exists.")
+
+@app.post("/login")
+async def login(cred: Credentials , response: Response):
+    # This is the login form backend api. Also creates a cookie for the frontend
+    email = cred.email
+    password = cred.password
+
+    try:
+        credential_response = SupabaseClient.auth.sign_in_with_password(
+            {
+                "email": email,
+                "password": password,
+            }
+        )   
+
+        # next get the session_token
+        access_token = credential_response.session.access_token
+
+        # secure means https only, samesite means cors is used
+        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+
+        return {"email_verified": credential_response.user.email_confirmed_at is not None}
+
+    except AuthApiError:
+        raise HTTPException(status_code=401, detail="Incorrect email or password.")
+
+class EmailVerify(BaseModel):
+    email: str
+    code: str
+
+@app.post("/email/verify")
+async def verify_email(verify: EmailVerify, response: Response):
+    # This backend api verifies a user's email with an OTP code (6 digits in supabase)
+    try:
+        emailResponse = SupabaseClient.auth.verify_otp({
+            'email': verify.email,
+            'token': verify.code,
+            'type': 'email',
+        })
+        access_token = emailResponse.session.access_token
+        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+        return {"email_verified": True}
+    except AuthApiError:
+        raise HTTPException(status_code=401, detail="Incorrect code, try again.")
+
+class Email(BaseModel):
+    email: str
+
+@app.post("/email/resend")
+async def resend_email(body: Email):
+    email = body.email
+    try:
+        SupabaseClient.auth.resend({
+            "type": "signup",
+            "email": email
+        })
+    except:
+        raise HTTPException(status_code=401, detail="Could not resend code at this time.")
 
 
-app = FastAPI()
-
-@app.get("/")
-def root():
-    return "hello"
+@app.post("/logout", status_code=204)
+async def logout(request: Request, response: Response):
+    # When a user logs out it deletes their cookie from the frontend
+    if request.cookies.get("session_id"):
+        response.delete_cookie(
+            key="session_id",
+            secure=True, 
+            samesite="strict"
+        )
+    return
 
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("app.main:app", reload=True)
+    uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)
