@@ -2063,3 +2063,21 @@ body:has(.theme-dark)::after {
 .footer-base {
   align-items: center;
 }
+
+.theme-dark .business-picker button {
+  border-color: var(--line);
+}
+
+.theme-dark .business-picker button[aria-pressed='true'] {
+  background: #efc7ad;
+  color: #1b1f27;
+}
+
+.theme-dark .business-picker button:hover:not([aria-pressed='true']) {
+  background: #343039;
+} 
+
+.theme-dark .how-heading h2 span,
+.theme-dark #preview h2 span {
+  color: #e6b98f;
+}
