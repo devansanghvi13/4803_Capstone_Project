@@ -1,4 +1,5 @@
 import os
+import requests
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -77,7 +78,7 @@ class AccessToken(BaseModel):
 async def create_cookie(cred: AccessToken, response: Response):
     try:
         result = SupabaseClient.auth.get_user(cred.access_token)
-        
+
         if result.user.email_confirmed_at is not None:
             raise HTTPException(status_code=401, detail="Error cannot access user.")
         
@@ -178,6 +179,41 @@ async def logout(request: Request, response: Response):
             secure=True, 
             samesite="strict"
         )
+    return
+
+@app.post("/clover/start")
+async def clover_begin():
+    print("Hello")
+    # This is where the merchant ID will be received
+
+    # TODO: MAKE SURE USER IS SIGNED IN WITH THEIR CURRENT SESSION.
+
+    CLOVER_APP_ID = os.environ.get("CLOVER_APP_ID")
+    CLIENT_REDIRECT_URL = os.environ.get("CLIENT_REDIRECT_URL")
+
+    # Change this url from sandbox later
+    redirect = f"https://sandbox.dev.clover.com/oauth/v2/authorize?client_id={CLOVER_APP_ID}&redirect_uri={CLIENT_REDIRECT_URL}"
+    return {"authorization_url" : redirect}
+
+
+@app.get("/clover/launch")
+async def clover_launch(merchant_id: str, client_id: str):
+    print(merchant_id, client_id)
+    print("Hello")
+    pass
+
+@app.get("/clover/callback")
+async def clover_connected(merchant_id: str, client_id: str):
+    print(merchant_id, client_id)
+
+    response = requests.request(
+        "GET", 
+        f"https://sandbox.dev.clover.com/oauth/v2/authorize?merchant_id={merchant_id}&client_id={client_id}"
+    )
+    data = response.json()
+    print("Hello")
+    print(data)
+
     return
 
 if __name__ == "__main__":

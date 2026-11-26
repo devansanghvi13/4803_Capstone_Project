@@ -1,3 +1,4 @@
+import Spinner from '../components/Spinner';
 import { startEmailCooldown } from '../helpers/emailCooldown';
 import PasswordField from '../components/PasswordField';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -22,6 +23,7 @@ export default function Login() {
     if (el) setGoogleWidth(Math.min(400, el.clientWidth));
   }, []);
   const [submitting, setSubmitting] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   const [notice, setNotice] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -32,8 +34,15 @@ export default function Login() {
       setNotice('Google sign-in could not be completed. Please try again.');
       return;
     }
-    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
-    if (error) setNotice(error.message);
+    setGooglePending(true);
+    try {
+      const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
+      if (error) setNotice(error.message);
+    } catch {
+      setNotice('Google sign-in could not be completed. Please try again.');
+    } finally {
+      setGooglePending(false);
+    }
   }
 
   useEffect(() => {
@@ -97,7 +106,7 @@ export default function Login() {
       <h1 ref={heading} tabIndex={-1}>
         {signup ? 'Create account.' : 'Welcome back.'}
       </h1>
-      {!sessionReady ? <p role="status">Checking your session…</p> : (
+      {(!sessionReady || googlePending) ? <div className="session-loading"><Spinner label={googlePending ? "Signing in with Google" : "Checking your session"} /></div> : (
         <>
           <p>{signup ? 'Verify your email to get started.' : state?.verifiedEmail ? 'Your email is verified. Log in to continue.' : 'Log in to your Stocksavvy account.'}</p>
           {googleClientId ? (
@@ -122,7 +131,7 @@ export default function Login() {
             </label>
             <PasswordField label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'}
               error={errors.password} onChange={() => errors.password && setErrors(e => ({ ...e, password: undefined }))} />
-            <button className="button button-glow" type="submit" disabled={submitting}>{submitting ? 'Please wait…' : signup ? 'Sign up with email' : 'Log in'}</button>
+            <button className="button button-glow" type="submit" disabled={submitting}>{submitting ? <Spinner label={signup ? "Creating account" : "Logging in"} /> : signup ? 'Sign up with email' : 'Log in'}</button>
           </form>
           {notice && <div className="auth-error auth-form-error" role="alert">{notice}</div>}
           {!signup && <button type="button" className="auth-link" onClick={() => setResetOpen(true)}>Forgot password?</button>}

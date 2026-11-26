@@ -1,3 +1,4 @@
+import Spinner from './Spinner';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getEmailCooldown, startEmailCooldown } from '../helpers/emailCooldown';
 import { IncorrectEmailCode, postEmailAuth } from '../helpers/emailAuth';
@@ -9,7 +10,8 @@ export default function EmailVerification({ email, onVerified, onClose }: Props)
   const codeInput = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState(0);
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'verify' | 'resend' | null>(null);
+  const busy = pending !== null;
   const [invalidCode, setInvalidCode] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -37,7 +39,7 @@ export default function EmailVerification({ email, onVerified, onClose }: Props)
   async function verify(event: FormEvent) {
     event.preventDefault();
     if (busy || !/^[0-9]{6}$/.test(code)) return;
-    setBusy(true);
+    setPending('verify');
     setError('');
     setInvalidCode(false);
     setMessage('');
@@ -53,13 +55,13 @@ export default function EmailVerification({ email, onVerified, onClose }: Props)
       }
       setError(cause instanceof Error ? cause.message : 'Could not verify the code.');
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
 
   async function resend() {
     if (busy || Date.now() < resendAt) return;
-    setBusy(true);
+    setPending('resend');
     setError('');
     setInvalidCode(false);
     setMessage('');
@@ -74,7 +76,7 @@ export default function EmailVerification({ email, onVerified, onClose }: Props)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not send a new code.');
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
 
@@ -108,12 +110,12 @@ export default function EmailVerification({ email, onVerified, onClose }: Props)
           ))}
         </div>
         {error && <div id="email-code-error" className="auth-error email-code-error" role="alert">{error}</div>}
-        <button className="button" disabled={busy || code.length !== 6}>Verify and continue</button>
+        <button className="button" disabled={busy || code.length !== 6}>{pending === 'verify' ? <Spinner label="Verifying email" /> : 'Verify and continue'}</button>
       </form>
       <div role="status">{message}</div>
       <div className="phone-actions">
         <button type="button" className="auth-link" disabled={busy || secondsLeft > 0} onClick={resend}>
-          {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : 'Resend code'}
+          {pending === 'resend' ? <Spinner label="Sending code" /> : secondsLeft > 0 ? `Resend in ${secondsLeft}s` : 'Resend code'}
         </button>
         <button type="button" className="auth-link" disabled={busy} onClick={onClose}>Back</button>
       </div>

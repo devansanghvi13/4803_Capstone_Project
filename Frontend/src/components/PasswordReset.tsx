@@ -1,3 +1,4 @@
+import Spinner from './Spinner';
 import PasswordField from './PasswordField';
 import VerificationSteps from './VerificationSteps';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
@@ -82,7 +83,7 @@ export default function PasswordReset({ client, onClose }: { client: SupabaseCli
             inputMode={step === 'code' ? 'numeric' : undefined} />
           {message && <span className="auth-error" id="reset-field-error" role="alert">{message}</span>}
         </label>}
-        <button className="button" disabled={busy}>{busy ? 'Please wait…' : current.action}</button>
+        <button className="button" disabled={busy}>{busy ? <Spinner label={current.action} /> : current.action}</button>
       </form>
       <div className="phone-actions">
         {step === 'code' && <button className="auth-link" disabled={busy} onClick={() => { setMessage(''); setStep('phone'); }}>Request another code</button>}
