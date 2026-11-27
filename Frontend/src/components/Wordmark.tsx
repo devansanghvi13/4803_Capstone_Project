@@ -2,7 +2,7 @@
 export default function Wordmark({ label }: { label?: string }) {
   return (
     <span className="wordmark" aria-label={label}>
-      Stocksavvy<span>.</span>
+      StockSavvy<span>.</span>
     </span>
   );
 }

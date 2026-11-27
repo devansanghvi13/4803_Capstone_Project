@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlencode
 import requests
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -7,6 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from supabase import create_client, AuthApiError
+from fastapi.responses import RedirectResponse
 
 load_dotenv()
 
@@ -181,7 +183,7 @@ async def logout(request: Request, response: Response):
         )
     return
 
-@app.post("/clover/start")
+@app.post("/clover/start") # Step 1
 async def clover_begin():
     print("Hello")
     # This is where the merchant ID will be received
@@ -189,32 +191,45 @@ async def clover_begin():
     # TODO: MAKE SURE USER IS SIGNED IN WITH THEIR CURRENT SESSION.
 
     CLOVER_APP_ID = os.environ.get("CLOVER_APP_ID")
-    CLIENT_REDIRECT_URL = os.environ.get("CLIENT_REDIRECT_URL")
+    BACKEND_URL = os.environ.get("BACKEND_URL")
 
     # Change this url from sandbox later
-    redirect = f"https://sandbox.dev.clover.com/oauth/v2/authorize?client_id={CLOVER_APP_ID}&redirect_uri={CLIENT_REDIRECT_URL}"
+    redirect = f"https://sandbox.dev.clover.com/oauth/v2/authorize?client_id={CLOVER_APP_ID}&redirect_uri={BACKEND_URL}/clover/callback"
     return {"authorization_url" : redirect}
 
 
-@app.get("/clover/launch")
-async def clover_launch(merchant_id: str, client_id: str):
-    print(merchant_id, client_id)
-    print("Hello")
-    pass
-
-@app.get("/clover/callback")
-async def clover_connected(merchant_id: str, client_id: str):
+@app.get("/clover/launch") # Step 2
+async def clover_launch(merchant_id: str, client_id: str, response: Response, request: Request):
     print(merchant_id, client_id)
 
-    response = requests.request(
-        "GET", 
-        f"https://sandbox.dev.clover.com/oauth/v2/authorize?merchant_id={merchant_id}&client_id={client_id}"
-    )
-    data = response.json()
-    print("Hello")
-    print(data)
+    print()
+    # TODO: save merchant_id and client_id in supabase by the user
 
-    return
+    # Change this url from sandbox later
+    return RedirectResponse(f"https://sandbox.dev.clover.com/oauth/v2/authorize?client_id={os.environ["CLOVER_APP_ID"]}&merchant_id={merchant_id}&redirect_uri={f"{os.environ["BACKEND_URL"]}/clover/callback"}")
+
+@app.get("/clover/callback") # Step 3
+async def clover_connected(merchant_id: str, employee_id: str, client_id: str, code: str, response: Response):
+    print(merchant_id, employee_id, client_id, code)
+
+    try:
+        response = requests.post(
+            "https://apisandbox.dev.clover.com/oauth/v2/token",
+            json={
+                "client_id": client_id,
+                "client_secret": os.environ.get("CLOVER_APP_SECRET"),
+                "code": code
+            }
+        )
+        tokens = response.json()
+
+        bearer = tokens["access_token"]
+
+        print(tokens)
+
+        return RedirectResponse(f"{os.environ.get("FRONTEND_URL")}/home")
+    except:
+        raise 400
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)

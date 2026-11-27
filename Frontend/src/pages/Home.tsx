@@ -1,3 +1,7 @@
+// Adonai - Implement this
+
 export default function Home() {
-  return null;
+  return(
+    <p>Hello</p>
+  );
 }

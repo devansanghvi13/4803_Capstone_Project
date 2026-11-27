@@ -58,12 +58,12 @@ export default function SiteHeader({ onLanding = false }: { onLanding?: boolean 
       >
         {onLanding ? (
           <>
-            <a className="glow-pastel" {...glowPointer} href="#approach" onClick={close}>Why Stocksavvy</a>
+            <a className="glow-pastel" {...glowPointer} href="#approach" onClick={close}>Why StockSavvy</a>
             <a className="glow-pastel" {...glowPointer} href="#questions" onClick={close}>FAQs</a>
           </>
         ) : (
           <>
-            <Link className="glow-pastel" {...glowPointer} to="/#approach" onClick={close}>Why Stocksavvy</Link>
+            <Link className="glow-pastel" {...glowPointer} to="/#approach" onClick={close}>Why StockSavvy</Link>
             <Link className="glow-pastel" {...glowPointer} to="/#questions" onClick={close}>FAQs</Link>
           </>
         )}

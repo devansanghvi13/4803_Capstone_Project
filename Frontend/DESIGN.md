@@ -123,7 +123,7 @@ Login, signup, and POS selection share a tan panel (`#F9EDE1`) with evenly round
 
 ## Interaction and accessibility
 
-Primary buttons lift 1px on hover and settle 1px on press. Controls with `.button-glow` or `.glow-pastel` add a thin peach arc that circles once in four seconds, pauses, and fades. On hover it lands on the border nearest the pointer. Keyboard focus uses a fixed angle. Keep the focus outline visible independently of that effect.
+Primary buttons lift 1px on hover and settle 1px on press. Controls with `.button-glow` or `.glow-pastel` show a thin peach arc on hover or keyboard focus. It travels once around the perimeter in four seconds and finishes on the edge facing the cursor, then pauses briefly and fades. Keyboard focus uses a fixed stopping point. Reduced motion keeps the arc stationary. Keep the focus outline visible independently of that effect.
 
 During an action, replace the pending control’s label or arrow with the shared spinner and disable repeat submissions. The spinner is a 1.1rem ring with a two-pixel stroke and an accessible status label. It uses ink on light surfaces and inherits the text color inside primary buttons. A full turn takes 720ms. Reduced motion keeps the ring static and preserves the status text for assistive technology. [Spinner](src/components/Spinner.tsx) · [Motion styles](src/css/styles.css)
 

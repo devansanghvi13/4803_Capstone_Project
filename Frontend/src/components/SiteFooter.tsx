@@ -25,7 +25,7 @@ export default function SiteFooter({ onLanding = false, theme, onToggleTheme }: 
         <nav className="footer-links" aria-label="Footer">
           {onLanding ? (
             <>
-              <a href="#approach">Why Stocksavvy</a>
+              <a href="#approach">Why StockSavvy</a>
               <a href="#questions">FAQs</a>
             </>
           ) : (
@@ -40,7 +40,7 @@ export default function SiteFooter({ onLanding = false, theme, onToggleTheme }: 
           <p className="footer-contact">
             Contact: <a href="mailto:support@trystocksavvy.com">support@trystocksavvy.com</a>
           </p>
-          <span className="footer-copy">© 2026 Stocksavvy</span>
+          <span className="footer-copy">© 2026 StockSavvy</span>
         </div>
         {theme && onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} />}
         {/* A POS-receipt line item for each half of the promise: item ..... status */}

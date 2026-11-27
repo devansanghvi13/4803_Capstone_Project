@@ -174,9 +174,9 @@
 .next-card h3 { margin: 0; font: 600 18px/1.3 Outfit, Manrope, sans-serif; letter-spacing: -0.01em; }
 .next-card p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
 /* Each choice's glow stops in a different spot */
+.auth-content h1.pos-title { font-size: clamp(30px, 2.8vw, 40px); text-wrap: balance; }
 .pos-list > :nth-child(1) { --glow-rest: 40deg; }
 .pos-list > :nth-child(2) { --glow-rest: 150deg; }
-.auth-content h1.pos-title { font-size: clamp(30px, 2.8vw, 40px); text-wrap: balance; }
 .auth-content p.pos-privacy {
   margin: 22px 0 0; padding-top: 14px;
   border-top: 1px solid #8c583933;

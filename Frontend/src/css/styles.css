@@ -378,8 +378,8 @@ summary:focus-visible,
 /* --glow-rest is where the middle of the arc stops (0deg = top, clockwise).
    The arc's middle sits 70deg past its start, so shift back by 70. One full turn. */
 @keyframes glow-sweep {
-  from { --glow-angle: -1turn; }
-  to { --glow-angle: 0turn; }
+  from { --glow-angle: calc(var(--pointer-angle, var(--glow-rest, 0deg)) - 430deg); }
+  to { --glow-angle: calc(var(--pointer-angle, var(--glow-rest, 0deg)) - 70deg); }
 }
 /* Each button stops in a different spot */
 .hero .button-glow { --glow-rest: 60deg; }
