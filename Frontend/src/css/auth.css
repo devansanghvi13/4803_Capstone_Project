@@ -240,6 +240,7 @@ html:has(.auth-page) {
 body:has(.auth-page) { overflow: hidden; }
 .auth-page {
   height: 100dvh;
+  overflow-x: visible;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
