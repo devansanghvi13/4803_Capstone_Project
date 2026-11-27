@@ -1,3 +1,4 @@
+import { glowPointer } from '../helpers/glowPointer';
 import Spinner from '../components/Spinner';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
@@ -71,7 +72,7 @@ export default function ConnectPOS() {
       <p>Choose where you record sales to build a prep forecast for your shop.</p>
       <div className="pos-list">
         {providers.map(({ name, logo }) => (
-          <button className="auth-choice pos-choice glow-pastel" key={name} disabled={pending !== null} onClick={name === 'Clover' ? handleCloverClick : () => handleToastClick()}>
+          <button className="auth-choice pos-choice glow-pastel" {...glowPointer} key={name} disabled={pending !== null} onClick={name === 'Clover' ? handleCloverClick : () => handleToastClick()}>
             <span className="pos-provider">
               <span className="pos-logo"><img src={logo} alt="" width="28" height="28" /></span>
               {name}

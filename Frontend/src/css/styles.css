@@ -334,7 +334,7 @@ summary:focus-visible,
   border-radius: 10px;
   pointer-events: none;
   background: conic-gradient(
-    from var(--glow-angle),
+    from calc(var(--pointer-angle, var(--glow-rest, 0deg)) + var(--glow-angle) - 70deg),
     transparent 0deg,
     var(--glow-1) 40deg,
     var(--glow-2) 70deg,
@@ -372,14 +372,14 @@ summary:focus-visible,
 .glow-pastel:focus-visible:after {
   opacity: 1;
   animation:
-    glow-sweep 2s cubic-bezier(0.3, 0.6, 0.3, 1) forwards,
-    glow-fade 0.6s ease-out 2.5s forwards; /* 2s sweep, 0.5s rest, then fade */
+    glow-sweep 4s cubic-bezier(0.3, 0.6, 0.3, 1) forwards,
+    glow-fade 0.6s ease-out 4.5s forwards; /* 4s sweep, 0.5s rest, then fade */
 }
 /* --glow-rest is where the middle of the arc stops (0deg = top, clockwise).
    The arc's middle sits 70deg past its start, so shift back by 70. One full turn. */
 @keyframes glow-sweep {
-  from { --glow-angle: calc(var(--glow-rest, 0deg) - 430deg); }
-  to { --glow-angle: calc(var(--glow-rest, 0deg) - 70deg); }
+  from { --glow-angle: -1turn; }
+  to { --glow-angle: 0turn; }
 }
 /* Each button stops in a different spot */
 .hero .button-glow { --glow-rest: 60deg; }
@@ -397,7 +397,7 @@ summary:focus-visible,
   .glow-pastel:hover:after,
   .glow-pastel:focus-visible:after {
     animation: none;
-    --glow-angle: calc(var(--glow-rest, 0deg) - 70deg);
+    --pointer-angle: var(--glow-rest, 0deg);
   }
 }
 .button-small {

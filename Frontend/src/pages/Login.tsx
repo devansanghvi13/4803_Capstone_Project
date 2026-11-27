@@ -1,3 +1,4 @@
+import { glowPointer } from '../helpers/glowPointer';
 import Spinner from '../components/Spinner';
 import { startEmailCooldown } from '../helpers/emailCooldown';
 import PasswordField from '../components/PasswordField';
@@ -131,7 +132,7 @@ export default function Login() {
             </label>
             <PasswordField label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'}
               error={errors.password} onChange={() => errors.password && setErrors(e => ({ ...e, password: undefined }))} />
-            <button className="button button-glow" type="submit" disabled={submitting}>{submitting ? <Spinner label={signup ? "Creating account" : "Logging in"} /> : signup ? 'Sign up with email' : 'Log in'}</button>
+            <button className="button button-glow" {...glowPointer} type="submit" disabled={submitting}>{submitting ? <Spinner label={signup ? "Creating account" : "Logging in"} /> : signup ? 'Sign up with email' : 'Log in'}</button>
           </form>
           {notice && <div className="auth-error auth-form-error" role="alert">{notice}</div>}
           {!signup && <button type="button" className="auth-link" onClick={() => setResetOpen(true)}>Forgot password?</button>}

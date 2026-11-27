@@ -1,3 +1,4 @@
+import { glowPointer } from '../helpers/glowPointer';
 import { useSlideshow } from '../helpers/useSlideshow';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -155,7 +156,7 @@ export default function Landing() {
               so you can protect your margins and focus on your <br></br>
               <b>customers</b>.
             </p>
-            <Link to='/signup' className="button button-glow">
+            <Link to='/signup' className="button button-glow" {...glowPointer}>
               Join the pilot! <Arrow />
             </Link>
             <span className="hero-note">
