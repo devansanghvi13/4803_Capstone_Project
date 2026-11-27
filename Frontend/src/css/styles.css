@@ -316,7 +316,7 @@ summary:focus-visible,
     inset 0 1px 3px #05060880,
     0 1px 1px #05060840;
 }
-/* Laser glow: a thin arc sweeps once around the border on hover, then fades.
+/* A thin arc completes a lap, catches the pointer, then fades in place.
    Opt in per element: "button-glow" (blue, for navy buttons) or "glow-pastel"
    (peach, for the white glass pills). Upgrade path: move to .button if we like it. */
 @property --glow-angle {
@@ -326,6 +326,7 @@ summary:focus-visible,
 }
 .button-glow:after,
 .glow-pastel:after {
+  --glow-angle: var(--orbit-angle, var(--glow-rest, 0deg));
   content: '';
   position: absolute;
   inset: -1px;
@@ -334,7 +335,7 @@ summary:focus-visible,
   border-radius: 10px;
   pointer-events: none;
   background: conic-gradient(
-    from calc(var(--pointer-angle, var(--glow-rest, 0deg)) + var(--glow-angle) - 70deg),
+    from calc(var(--glow-angle) - 70deg),
     transparent 0deg,
     var(--glow-1) 40deg,
     var(--glow-2) 70deg,
@@ -366,20 +367,18 @@ summary:focus-visible,
   --glow-3: #efc7ad;
   --glow-shadow: #efa77ccc;
 }
-.button-glow:hover:after,
-.button-glow:focus-visible:after,
-.glow-pastel:hover:after,
-.glow-pastel:focus-visible:after {
+:is(.button-glow, .glow-pastel)[data-orbit='running']::after {
   opacity: 1;
-  animation:
-    glow-sweep 4s cubic-bezier(0.3, 0.6, 0.3, 1) forwards,
-    glow-fade 0.6s ease-out 4.5s forwards; /* 4s sweep, 0.5s rest, then fade */
+}
+:is(.button-glow, .glow-pastel):not([data-orbit]):focus-visible::after {
+  opacity: 1;
+  animation: glow-sweep 4s cubic-bezier(0.3, 0.6, 0.3, 1);
 }
 /* --glow-rest is where the middle of the arc stops (0deg = top, clockwise).
    The arc's middle sits 70deg past its start, so shift back by 70. One full turn. */
 @keyframes glow-sweep {
-  from { --glow-angle: calc(var(--pointer-angle, var(--glow-rest, 0deg)) - 430deg); }
-  to { --glow-angle: calc(var(--pointer-angle, var(--glow-rest, 0deg)) - 70deg); }
+  from { --glow-angle: calc(var(--glow-rest, 0deg) - 1turn); }
+  to { --glow-angle: var(--glow-rest, 0deg); }
 }
 /* Each button stops in a different spot */
 .hero .button-glow { --glow-rest: 60deg; }
@@ -387,17 +386,14 @@ summary:focus-visible,
 .auth-content .button-glow { --glow-rest: 150deg; }
 .glow-pastel[href='#approach'] { --glow-rest: 320deg; }
 .glow-pastel[href='#questions'] { --glow-rest: 30deg; }
-@keyframes glow-fade {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   .button-glow:hover:after,
   .button-glow:focus-visible:after,
   .glow-pastel:hover:after,
   .glow-pastel:focus-visible:after {
     animation: none;
-    --pointer-angle: var(--glow-rest, 0deg);
+    --glow-angle: var(--glow-rest, 0deg);
+    opacity: 1;
   }
 }
 .button-small {

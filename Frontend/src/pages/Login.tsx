@@ -12,7 +12,7 @@ import { getEmailSession, postEmailAuth } from '../helpers/emailAuth';
 import { passwordLengthError } from '../helpers/password';
 
 export default function Login() {
-  const { pathname, state } = useLocation();
+  const { pathname, state, search } = useLocation();
   const navigate = useNavigate();
   const signup = pathname === '/signup';
   const { sessionReady, emailConfirmed, setEmailAccount } = useAuthSession();
@@ -26,7 +26,8 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(
+  new URLSearchParams(search).get('reason') === 'session_expired' ? 'Your session has expired. Please log in again.' : '');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const heading = useRef<HTMLHeadingElement>(null);
   async function continueWithGoogle(token?: string) {
@@ -37,10 +38,16 @@ export default function Login() {
     }
     setGooglePending(true);
     try {
-      const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
-      if (error) setNotice(error.message);
-    } catch {
-      setNotice('Google sign-in could not be completed. Please try again.');
+      const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
+      if (error) throw error;
+      if (!data.session) throw new Error('Google sign-in did not create a session.');
+
+      await postEmailAuth('session', { access_token: data.session.access_token });
+      const account = await getEmailSession();
+      if (!account?.email_verified) throw new Error('Could not restore your session. Please log in again.');
+      setEmailAccount(account);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Google sign-in could not be completed. Please try again.');
     } finally {
       setGooglePending(false);
     }
@@ -143,9 +150,14 @@ export default function Login() {
       )}
     {resetOpen && <ForgotPassword onClose={() => setResetOpen(false)} />}
     {pendingEmail && <EmailVerification email={pendingEmail} onClose={() => setPendingEmail('')}
-      onVerified={() => {
-        setEmailAccount({ email_verified: true });
+      onVerified={async () => {
+        const account = await getEmailSession().catch(() => null);
         setPendingEmail('');
+        if (account?.email_verified) {
+          setEmailAccount(account);
+        } else {
+          navigate('/login', { replace: true, state: { verifiedEmail: pendingEmail } });
+        }
       }} />}
     </>
   );

@@ -54,6 +54,7 @@ export default function ConnectPOS() {
       console.log("Hello")
     } catch {
       setPending(null);
+      console.log("Login failed")
       setNotice('Could not start the Clover connection. Please try again.');
     }
   }

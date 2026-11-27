@@ -21,7 +21,6 @@ SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET) # create client fo
 
 TRUSTED_ORIGINS = ["https://www.trystocksavvy.com", "http://localhost:5173"]
 SESSION_COOKIE = "stocksavvy_session"
-COOKIE_SECURE = os.getenv("STOCKSAVVY_ENV", "production") != "development"
 
 app.add_middleware(
     CORSMiddleware,
@@ -81,10 +80,10 @@ async def create_cookie(cred: AccessToken, response: Response):
     try:
         result = SupabaseClient.auth.get_user(cred.access_token)
 
-        if result.user.email_confirmed_at is not None:
+        if not result or not result.user or result.user.email_confirmed_at is None:
             raise HTTPException(status_code=401, detail="Error cannot access user.")
         
-        response.set_cookie(key="session_id", value=cred.access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+        response.set_cookie(key="session_id", value=cred.access_token, httponly=True, secure=True, samesite="lax", max_age=1800) # 30 minutes (1800 seconds)
         return {"email_verified": result.user.email_confirmed_at is not None}
     except AuthApiError:
         raise HTTPException(status_code=401, detail="Error cannot access user.")
@@ -94,7 +93,7 @@ class Credentials(BaseModel):
     password: str
 
 @app.post("/signup")
-async def signup(cred: Credentials):
+async def signup(cred: Credentials, response: Response):
     # This is the sign up form backend api
     email = cred.email
     password = cred.password
@@ -107,7 +106,6 @@ async def signup(cred: Credentials):
             }
         )
         email_verified = credential_response.user.email_confirmed_at is not None
-
         return {"email_verified": email_verified}
 
     except AuthApiError:
@@ -131,7 +129,7 @@ async def login(cred: Credentials , response: Response):
         access_token = credential_response.session.access_token
 
         # secure means https only, samesite means cors is used
-        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="lax", max_age=1800) # 30 minutes (1800 seconds)
 
         return {"email_verified": credential_response.user.email_confirmed_at is not None}
 
@@ -152,8 +150,9 @@ async def verify_email(verify: EmailVerify, response: Response):
             'type': 'email',
         })
         access_token = emailResponse.session.access_token
-        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="lax", max_age=1800) # 30 minutes (1800 seconds)
         return {"email_verified": True}
+    
     except AuthApiError:
         raise HTTPException(status_code=401, detail="Incorrect code, try again.")
 
@@ -173,23 +172,19 @@ async def resend_email(body: Email):
 
 
 @app.post("/logout", status_code=204)
-async def logout(request: Request, response: Response):
+def logout(request: Request, response: Response):
     # When a user logs out it deletes their cookie from the frontend
     if request.cookies.get("session_id"):
         response.delete_cookie(
             key="session_id",
             secure=True, 
-            samesite="strict"
+            samesite="lax"
         )
     return
 
 @app.post("/clover/start") # Step 1
 async def clover_begin():
-    print("Hello")
     # This is where the merchant ID will be received
-
-    # TODO: MAKE SURE USER IS SIGNED IN WITH THEIR CURRENT SESSION.
-
     CLOVER_APP_ID = os.environ.get("CLOVER_APP_ID")
     BACKEND_URL = os.environ.get("BACKEND_URL")
 
@@ -199,37 +194,50 @@ async def clover_begin():
 
 
 @app.get("/clover/launch") # Step 2
-async def clover_launch(merchant_id: str, client_id: str, response: Response, request: Request):
-    print(merchant_id, client_id)
-
-    print()
-    # TODO: save merchant_id and client_id in supabase by the user
-
+async def clover_launch(merchant_id: str):
     # Change this url from sandbox later
     return RedirectResponse(f"https://sandbox.dev.clover.com/oauth/v2/authorize?client_id={os.environ["CLOVER_APP_ID"]}&merchant_id={merchant_id}&redirect_uri={f"{os.environ["BACKEND_URL"]}/clover/callback"}")
 
 @app.get("/clover/callback") # Step 3
-async def clover_connected(merchant_id: str, employee_id: str, client_id: str, code: str, response: Response):
-    print(merchant_id, employee_id, client_id, code)
+async def clover_connected(merchant_id: str, employee_id: str, client_id: str, code: str, request: Request):
+    token = request.cookies.get("session_id")
+    if not token:
+        return RedirectResponse(f"{os.environ.get("FRONTEND_URL")}/login?reason=session_expired", status_code=303)
+    
+    try:
+        user_response = SupabaseClient.auth.get_user(token)
+    except AuthApiError as exc:
+        raise HTTPException(status_code=401, detail="Please log in again.") from exc
+    if not user_response or not user_response.user:
+        raise HTTPException(status_code=401, detail="Please log in again.")
 
     try:
-        response = requests.post(
+        data = requests.post(
             "https://apisandbox.dev.clover.com/oauth/v2/token",
             json={
-                "client_id": client_id,
-                "client_secret": os.environ.get("CLOVER_APP_SECRET"),
-                "code": code
+                "client_id": os.environ["CLOVER_APP_ID"],
+                "client_secret": os.environ["CLOVER_APP_SECRET"],
+                "code": code,
             }
         )
-        tokens = response.json()
 
-        bearer = tokens["access_token"]
+        print("GOT AFTER THE POST REQUEST")
 
-        print(tokens)
+        token = data.json()["access_token"] # This + merchant_id is how I will get the data
 
-        return RedirectResponse(f"{os.environ.get("FRONTEND_URL")}/home")
+        SupabaseClient.table("pos_information").upsert({
+            "UUID": user_response.user.id,
+            "merchant_id": merchant_id, # needed also called mId
+            "pos_type": "Clover",
+            "token": token # needed also called bearer
+        }).execute()
+
     except:
-        raise 400
+        raise HTTPException(status_code=502, detail="Clover did not return an access token.")
+
+    return RedirectResponse(f"{os.environ.get('FRONTEND_URL')}/home")
+
+
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)

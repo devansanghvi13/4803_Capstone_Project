@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getEmailCooldown, startEmailCooldown } from '../helpers/emailCooldown';
 import { IncorrectEmailCode, postEmailAuth } from '../helpers/emailAuth';
 
-type Props = { email: string; onVerified: () => void; onClose: () => void };
+type Props = { email: string; onVerified: () => Promise<void>; onClose: () => void };
 
 export default function EmailVerification({ email, onVerified, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -46,7 +46,7 @@ export default function EmailVerification({ email, onVerified, onClose }: Props)
     try {
       const account = await postEmailAuth('email/verify', { email, code });
       if (account?.email_verified !== true) throw new Error('Email verification did not complete.');
-      onVerified();
+      await onVerified();
     } catch (cause) {
       if (cause instanceof IncorrectEmailCode) {
         setInvalidCode(true);

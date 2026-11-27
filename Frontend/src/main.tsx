@@ -3,6 +3,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
+import Calendar from './pages/Calendar';
+import Settings from './pages/Settings';
 import Login from './pages/Login';
 import AuthLayout from './components/AuthLayout';
 import ConnectPOS from './pages/ConnectPOS';
@@ -16,6 +18,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/settings" element={<Settings />} />
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login key="login" />} />
           <Route path="/signup" element={<Login key="signup" />} />

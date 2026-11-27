@@ -13,12 +13,9 @@ export function useRestoreAuthSession() {
   const { emailAccount: cookieAccount, setEmailAccount, emailReady } = useEmailSession();
   const { user, googleReady } = useGoogleSession();
 
-  // A restored email cookie may belong to someone other than the browser's Supabase user.
-  const emailAccount = user ? null : cookieAccount;
+  const emailAccount = cookieAccount;
   const sessionReady = emailReady && googleReady;
-  const emailConfirmed = emailAccount
-    ? emailAccount.email_verified === true
-    : Boolean(user?.email && user.email_confirmed_at);
+  const emailConfirmed = emailAccount?.email_verified === true;
 
   async function signOut() {
     if (cookieAccount) {
