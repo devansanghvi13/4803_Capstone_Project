@@ -9,6 +9,7 @@ import Calendar from './pages/Calendar';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
 import AuthLayout from './components/AuthLayout';
+import AppLayout from './components/AppLayout';
 import ConnectPOS from './pages/ConnectPOS';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
