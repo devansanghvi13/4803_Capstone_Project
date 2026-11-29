@@ -131,6 +131,14 @@ export default function Landing() {
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const { firstSlide: heroStart, activeSlide: heroIndex } = useSlideshow(heroSlides.length);
   const [theme, toggleTheme] = useTheme();
+  // The preview loops on its own, except for visitors who ask for less motion: they get the still poster.
+  const previewVideo = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = previewVideo.current;
+    if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    video.muted = true; // React does not always render the muted attribute, and autoplay needs it
+    video.play().catch(() => {});
+  }, []);
   // Arriving from another page with a link like /#questions: scroll to that section
   const { hash } = useLocation();
   useEffect(() => {
@@ -232,9 +240,11 @@ export default function Landing() {
               More room for the business you love.
             </p>
           </div>
-          <a href="#preview" className="button">
-            Explore a daily plan<br/>(Coming soon...) <Arrow diagonal />
-          </a>
+          {/* Placeholder: a muted 15 second loop of the real product (brag-output/). Swap for the live preview when it ships. */}
+          <figure className="closing-video">
+            <video ref={previewVideo} src="/video/daily-plan-preview.mp4" poster="/video/daily-plan-preview.jpg" muted loop playsInline preload="auto"
+              aria-label="A preview of the Stocksavvy daily plan: pick an item, see how its number was made, check it against what sold" />
+          </figure>
         </section>
       </main>
       <SiteFooter onLanding theme={theme} onToggleTheme={toggleTheme} />

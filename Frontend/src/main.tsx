@@ -3,6 +3,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
+import ItemDetail from './pages/ItemDetail';
+import { PlanProvider } from './helpers/PlanContext';
 import Calendar from './pages/Calendar';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
@@ -15,9 +17,11 @@ import './css/styles.css';
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
+      <PlanProvider>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/home/:item" element={<ItemDetail />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/settings" element={<Settings />} />
         <Route element={<AuthLayout />}>
@@ -28,6 +32,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
       </Routes>
+      </PlanProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

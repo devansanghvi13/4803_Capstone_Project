@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9db5de"/>
+      <stop offset="0.32" stop-color="#c3cfea"/>
+      <stop offset="0.6" stop-color="#e2d6e8"/>
+      <stop offset="0.85" stop-color="#f3d8d2"/>
+      <stop offset="1" stop-color="#f7e6cf"/>
+    </linearGradient>
+    <!-- Brushy edges: noise pushes the shapes around, then a slight blur melts them like wet paint -->
+    <filter id="paint" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.010 0.016" numOctaves="4" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="5"/>
+    </filter>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="3" seed="21" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="60" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="14"/>
+    </filter>
+    <!-- Paint relief: noise treated as a height map and lit from the upper left, so strokes catch light -->
+    <filter id="relief" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.05" numOctaves="5" seed="11" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="5" diffuseConstant="1.05" lighting-color="#ffffff">
+        <feDistantLight azimuth="225" elevation="58"/>
+      </feDiffuseLighting>
+    </filter>
+    <!-- Canvas grain and horizontal brush streaks -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7 0.035" numOctaves="2" seed="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1200" fill="url(#sky)"/>
+
+  <!-- distant haze behind everything -->
+  <g filter="url(#soft)">
+    <ellipse cx="520" cy="470" rx="420" ry="110" fill="#d3c3e2" opacity="0.8"/>
+    <ellipse cx="1500" cy="150" rx="320" ry="80" fill="#e9c9d6" opacity="0.7"/>
+    <ellipse cx="260" cy="150" rx="260" ry="70" fill="#c9b6dc" opacity="0.7"/>
+  </g>
+
+  <!-- lavender and pink banks -->
+  <g filter="url(#paint)">
+    <ellipse cx="300" cy="640" rx="420" ry="120" fill="#c4b1d9"/>
+    <ellipse cx="760" cy="760" rx="520" ry="130" fill="#ddb7c8"/>
+    <ellipse cx="1480" cy="470" rx="400" ry="125" fill="#f0bbb8"/>
+    <ellipse cx="1260" cy="760" rx="560" ry="140" fill="#eeb1b0"/>
+    <ellipse cx="1700" cy="700" rx="340" ry="110" fill="#d6b4cf"/>
+    <ellipse cx="940" cy="930" rx="980" ry="130" fill="#f3c5bd"/>
+    <ellipse cx="520" cy="900" rx="520" ry="100" fill="#cbb6dc"/>
+  </g>
+
+  <!-- shadows under the big cumulus -->
+  <g filter="url(#paint)" opacity="0.9">
+    <ellipse cx="1140" cy="420" rx="360" ry="90" fill="#d7bfd6"/>
+    <ellipse cx="760" cy="440" rx="260" ry="70" fill="#d3c2dd"/>
+  </g>
+
+  <!-- the cream cumulus, lit from the upper left -->
+  <g filter="url(#paint)">
+    <circle cx="760" cy="330" r="120" fill="#f3e6cf"/>
+    <circle cx="900" cy="250" r="150" fill="#f6ead3"/>
+    <circle cx="1060" cy="210" r="170" fill="#f8eed7"/>
+    <circle cx="1240" cy="270" r="150" fill="#f6ead3"/>
+    <circle cx="1380" cy="340" r="115" fill="#f1e2cd"/>
+    <circle cx="1020" cy="340" r="150" fill="#f4e7d0"/>
+    <circle cx="1180" cy="370" r="120" fill="#efe0cd"/>
+  </g>
+  <g filter="url(#paint)">
+    <circle cx="880" cy="220" r="95" fill="#fdf6e6"/>
+    <circle cx="1040" cy="170" r="115" fill="#fffaf0"/>
+    <circle cx="1220" cy="230" r="90" fill="#fdf6e6"/>
+    <circle cx="960" cy="300" r="70" fill="#fbf2dc"/>
+  </g>
+  <g filter="url(#paint)" opacity="0.65">
+    <circle cx="1180" cy="400" r="85" fill="#e6d3d8"/>
+    <circle cx="1340" cy="390" r="70" fill="#e2cfd9"/>
+  </g>
+
+  <!-- smaller drifting clouds -->
+  <g filter="url(#paint)">
+    <ellipse cx="330" cy="210" rx="170" ry="52" fill="#f1c8c8"/>
+    <ellipse cx="420" cy="170" rx="110" ry="40" fill="#f7e1d6"/>
+    <ellipse cx="1720" cy="250" rx="190" ry="55" fill="#f2c3c0"/>
+    <ellipse cx="1650" cy="215" rx="110" ry="38" fill="#f8e3d6"/>
+    <ellipse cx="140" cy="520" rx="220" ry="60" fill="#f4d3c5"/>
+  </g>
+
+  <!-- low warm glow and the far shoreline -->
+  <g filter="url(#soft)">
+    <ellipse cx="960" cy="1085" rx="1100" ry="70" fill="#f9ecd2"/>
+  </g>
+  <g filter="url(#paint)">
+    <path d="M0 1120 C200 1095 380 1112 560 1098 C760 1082 900 1110 1100 1096 C1300 1082 1500 1108 1700 1094 C1800 1088 1870 1096 1920 1100 L1920 1200 L0 1200 Z" fill="#9a90bb"/>
+    <path d="M0 1150 C260 1136 520 1152 780 1140 C1040 1128 1300 1150 1560 1138 C1700 1132 1820 1138 1920 1142 L1920 1200 L0 1200 Z" fill="#c9bdd6"/>
+  </g>
+
+  <!-- paint relief and grain on top -->
+  <rect width="1920" height="1200" filter="url(#relief)" opacity="0.5" style="mix-blend-mode: soft-light"/>
+  <rect width="1920" height="1200" filter="url(#grain)" opacity="0.22" style="mix-blend-mode: soft-light"/>
+</svg>
