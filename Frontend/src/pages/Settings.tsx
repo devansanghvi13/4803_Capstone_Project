@@ -6,9 +6,13 @@ import { glowPointer } from '../helpers/glowPointer';
 import {
   applyBackground,
   backgrounds,
+  homeThemes,
   loadBackground,
+  loadHomeTheme,
   saveBackground,
+  saveHomeTheme,
   type BackgroundId,
+  type HomeTheme,
 } from '../helpers/background';
 import { useStoreProfile } from '../helpers/storeProfile';
 
@@ -19,6 +23,8 @@ export default function Settings() {
   const business = useStoreProfile().name.trim();
   const [saved, setSaved] = useState<BackgroundId>(loadBackground);
   const [background, setBackground] = useState<BackgroundId>(saved);
+  const [savedTheme, setSavedTheme] = useState(loadHomeTheme);
+  const [theme, setTheme] = useState(savedTheme);
   const [signingOut, setSigningOut] = useState(false);
   const [status, setStatus] = useState('');
 
@@ -29,7 +35,7 @@ export default function Settings() {
   // A choice previews right away but is only kept on Save; leaving the page unsaved puts the old one back.
   useEffect(() => () => applyBackground(loadBackground()), []);
 
-  const dirty = background !== saved;
+  const dirty = background !== saved || theme !== savedTheme;
 
   function chooseBackground(id: BackgroundId) {
     setBackground(id);
@@ -39,12 +45,13 @@ export default function Settings() {
 
   function handleSave() {
     if (!dirty) return;
-    if (saveBackground(background)) {
-      setSaved(background);
-      setStatus('Changes saved.');
-    } else {
-      setStatus('Could not save. Your browser may be blocking site storage.');
-    }
+    const backgroundSaved = background === saved || saveBackground(background);
+    const themeSaved = theme === savedTheme || saveHomeTheme(theme);
+    if (backgroundSaved) setSaved(background);
+    if (themeSaved) setSavedTheme(theme);
+    setStatus(backgroundSaved && themeSaved
+      ? 'Changes saved.'
+      : 'Some changes could not be saved. Your browser may be blocking site storage.');
   }
 
   async function handleSignOut() {
@@ -97,6 +104,31 @@ export default function Settings() {
           >
             {signingOut ? <Spinner label="Signing out" /> : 'Sign out'}
           </button>
+        </div>
+
+        <div className="setting setting-stack">
+          <div>
+            <h2 id="home-theme-title">Workspace theme</h2>
+            <p>Choose the appearance for Home, Predictions, and Events Calendar. Dark pairs a charcoal backdrop with a cream prep sheet on Home.</p>
+          </div>
+          <div className="background-options" role="radiogroup" aria-labelledby="home-theme-title">
+            {homeThemes.map(option => (
+              <label key={option} className="background-option">
+                <input
+                  type="radio"
+                  name="home-theme"
+                  value={option}
+                  checked={theme === option}
+                  onChange={() => {
+                    setTheme(option);
+                    setStatus('');
+                  }}
+                />
+                <span className="background-swatch home-theme-swatch" data-theme={option} aria-hidden="true" />
+                <span>{option === 'dark' ? 'Dark (default)' : 'Light'}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="setting setting-stack">

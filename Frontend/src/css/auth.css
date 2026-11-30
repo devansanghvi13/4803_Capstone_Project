@@ -233,11 +233,22 @@ button.auth-link {
   .auth-page { padding-block: 24px; }
 }
 
-html:has(.auth-page) {
+:root:has(.auth-page) {
+  background: #14161b;
   overflow-x: clip;
   overscroll-behavior-x: none;
 }
-body:has(.auth-page) { overflow: hidden; }
+body:has(.auth-page) {
+  background: #14161b;
+  overflow: hidden;
+}
+.auth-page > .header-brand .wordmark { color: #f4e9d8; }
+.auth-page > .header-brand:hover .wordmark { color: var(--cream); }
+.auth-page > .header-brand:focus-visible { outline-color: var(--cream); }
+.auth-layout .ink-shape {
+  background-color: #343943;
+  box-shadow: inset 2px 3px 3px #ffffff29, 12px 22px 32px -18px #000000cc;
+}
 .auth-page {
   height: 100dvh;
   overflow-x: visible;

@@ -236,7 +236,10 @@ async def clover_connected(merchant_id: str, employee_id: str, client_id: str, c
 
     return RedirectResponse(f"{os.environ.get('FRONTEND_URL')}/home")
 
-
+@app.get("/mockData")
+def get_mockData():
+    # 
+    pass
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)

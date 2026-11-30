@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/Arrow';
 import ChatAssistant from '../components/ChatAssistant';
 import PlanSidebar from '../components/PlanSidebar';
+import { loadHomeTheme } from '../helpers/background';
 import { glowPointer } from '../helpers/glowPointer';
 import { dateKey, fromKey } from '../helpers/holidays';
 import { usePlans } from '../helpers/PlanContext';
@@ -19,8 +20,9 @@ const signed = (value: number) => (value < 0 ? '−' : '+') + Math.abs(value);
 type HistoryTab = 'chart' | 'table' | 'similar';
 
 function Shell({ children }: { children: ReactNode }) {
+  const [theme] = useState(loadHomeTheme);
   return (
-    <div className="plan-page">
+    <div className={theme === 'dark' ? 'plan-page item-detail-page workspace-dark' : 'plan-page item-detail-page'}>
       <PlanSidebar />
       <main className="plan-main item-main">{children}</main>
       <ChatAssistant />

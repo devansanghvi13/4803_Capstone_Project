@@ -1,5 +1,11 @@
 /* Predictions: the owner's controls over the model, with the weekly item forecast reacting as they change. */
 .predictions { display: grid; gap: clamp(8px, 1.6dvh, 16px); grid-template-rows: minmax(0, 1fr); }
+.predictions .app-card {
+  --glass-body: var(--app-glass);
+  --glass-cap: linear-gradient(180deg, #ffffff99, transparent);
+  --glass-lit: inset 0 1px 0 #ffffffcc, 0 3px 8px -5px #8c583970;
+  --glass-lit-hover: inset 0 1px 0 #ffffff, 0 5px 10px -4px #8c583970;
+}
 .predictions .app-intro {
   margin: 0 0 18px;
   padding-bottom: 16px;
@@ -19,7 +25,7 @@
   position: relative;
   isolation: isolate;
   color: var(--ink);
-  border: 1px solid #ffffff24;
+  border: 1px solid var(--app-glass-edge);
   border-radius: 10px;
   background: var(--glass-body);
   -webkit-backdrop-filter: blur(10px) saturate(1.25);
@@ -45,8 +51,8 @@
 .pred-week button:hover:enabled,
 .pred-actions .app-secondary:hover:enabled {
   transform: translateY(-1px);
-  border-color: #ffffff3d;
-  background: linear-gradient(180deg, #ffffff2e 0%, #ffffff14 100%);
+  border-color: var(--app-accent);
+  background: var(--app-glass-hover);
   box-shadow: var(--glass-lit-hover);
 }
 .pred-week button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -76,9 +82,10 @@
 .pred-conf { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
 .pred-spark { display: flex; align-items: flex-end; gap: 3px; width: 92px; height: 24px; }
 .pred-spark i { flex: 1; border-radius: 2px 2px 0 0; background: #7f8591; }
-.pred-spark i[data-peak='true'] { background: #e6b98f; }
+.pred-spark i[data-peak='true'] { background: var(--app-accent); }
+.pred-conf .prep-meter { --meter-track: #d5c5b5; }
 .pred-delta { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pred-delta[data-changed='true'] { font-weight: 700; color: var(--peach); }
+.pred-delta[data-changed='true'] { font-weight: 700; color: var(--app-accent); }
 
 /* Controls */
 .pred-controls { display: grid; gap: clamp(8px, 1.8dvh, 18px); align-content: start; min-width: 0; }
@@ -91,7 +98,7 @@
   position: relative;
   width: 38px;
   height: 22px;
-  border: 1px solid #ffffff24;
+  border: 1px solid var(--app-glass-edge);
   border-radius: 11px;
   background: var(--glass-body);
   box-shadow: inset 0 1px 0 #ffffff24, 0 4px 10px -6px #000000b3;
@@ -110,8 +117,8 @@
   transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
 }
 .pred-switch input:checked + i {
-  background: linear-gradient(180deg, #e6b98f4d 0%, #e6b98f24 100%);
-  border-color: #e6b98f80;
+  background: linear-gradient(180deg, #a76b46, #884c2a);
+  border-color: var(--app-accent);
   box-shadow: inset 0 1px 0 #ffffff33, 0 4px 12px -6px #000000b3;
 }
 .pred-switch input:checked + i::after {
@@ -125,12 +132,21 @@
 .pred-switch small { font-size: 12px; font-weight: 500; color: var(--muted); }
 .pred-slider { display: grid; gap: 6px; }
 .app-page .pred-slider label { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
-.pred-slider output { font: 700 15px Outfit, Manrope, sans-serif; color: var(--peach); }
-.pred-slider input[type='range'] { min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; accent-color: #e6b98f; }
+.pred-slider output { font: 700 15px Outfit, Manrope, sans-serif; color: var(--app-accent); }
+.pred-slider input[type='range'] { min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; accent-color: var(--app-accent); }
 .pred-slider small { font-size: 12px; color: var(--muted); }
 .pred-slider input:disabled { opacity: 0.4; }
 .pred-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .pred-actions .app-status { flex-basis: 100%; }
+.predictions .pred-actions .button {
+  color: var(--cream);
+  background-image: linear-gradient(180deg, var(--ink-top), var(--ink-mid) 55%, var(--ink));
+  border-color: var(--ink-edge);
+  text-shadow: 0 1px 1px #0b0d1166;
+}
+.predictions .pred-actions .button::before {
+  background: linear-gradient(180deg, #ffffff40, #ffffff0a);
+}
 
 /* No page scroll on a laptop or tablet: the forecast card takes the height that is left */
 @media (min-width: 851px) {

@@ -1,17 +1,12 @@
 import { Link } from 'react-router-dom';
 import Wordmark from './Wordmark';
-import ThemeToggle from './ThemeToggle';
-import type { Theme } from '../helpers/useTheme';
 
 // Shared dark footer. The landing page links to its own sections; other pages link home.
 type Props = {
   onLanding?: boolean;
-  // Only pages that have a dark version pass these, and only they show the switch.
-  theme?: Theme;
-  onToggleTheme?: (origin: HTMLElement | null) => void;
 };
 
-export default function SiteFooter({ onLanding = false, theme, onToggleTheme }: Props) {
+export default function SiteFooter({ onLanding = false }: Props) {
   return (
     <footer className="site-footer">
       <div className="wrap footer">
@@ -42,7 +37,6 @@ export default function SiteFooter({ onLanding = false, theme, onToggleTheme }: 
           </p>
           <span className="footer-copy">© 2026 StockSavvy</span>
         </div>
-        {theme && onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} />}
         {/* A POS-receipt line item for each half of the promise: item ..... status */}
         <Link className="footer-receipt" to="/privacy">
           <span>

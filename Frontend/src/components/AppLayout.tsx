@@ -1,23 +1,25 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useMatch } from 'react-router-dom';
 import ChatAssistant from './ChatAssistant';
 import PlanSidebar from './PlanSidebar';
+import { loadHomeTheme } from '../helpers/background';
 import { useSession } from '../helpers/SessionContext';
 import { useTabLoading } from '../helpers/tabLoading';
 import '../css/home.css';
 import '../css/item.css';
 import '../css/app.css';
 
-// Shell for the signed-in pages that are not the Daily plan (Calendar, Settings): the same sidebar,
-// painted sky and dark panels as the Daily plan. It restores the session once and shares it with its
-// pages through the outlet, the same way AuthLayout does for login and POS.
+// Shared workspace shell for Predictions, Calendar, and Settings.
 export default function AppLayout() {
   const session = useSession();
+  const predictions = useMatch('/predictions');
+  const calendar = useMatch('/calendar');
+  const darkWorkspace = (predictions || calendar) && loadHomeTheme() === 'dark';
   useTabLoading(!session.sessionReady); // the load shows on the tab; the page waits quietly
 
   if (session.sessionReady && !session.emailConfirmed && !session.user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="plan-page">
+    <div className={darkWorkspace ? 'plan-page workspace-dark' : 'plan-page'}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>

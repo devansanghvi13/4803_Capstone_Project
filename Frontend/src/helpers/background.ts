@@ -19,6 +19,17 @@ export function applyBackground(id: BackgroundId) {
 }
 
 export function saveBackground(id: BackgroundId) {
+  if (!writeLocal(key, id)) return false;
   applyBackground(id);
-  return writeLocal(key, id);
+  return true;
 }
+
+export const homeThemes = ['dark', 'light'] as const;
+export type HomeTheme = (typeof homeThemes)[number];
+
+const homeThemeKey = 'stocksavvy:home-theme';
+
+export const loadHomeTheme = () =>
+  readLocal<HomeTheme>(homeThemeKey, value => value === 'light' ? 'light' : 'dark');
+
+export const saveHomeTheme = (theme: HomeTheme) => writeLocal(homeThemeKey, theme);

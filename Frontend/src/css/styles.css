@@ -424,6 +424,24 @@ summary:focus-visible,
   color: var(--ink);
   text-shadow: none;
 }
+.hero .hero-art::before {
+  content: '';
+  position: absolute;
+  inset: -8% -12% -6% -16%;
+  z-index: -3;
+  background: radial-gradient(ellipse at 58% 38%, #efc7ad55, transparent 68%);
+  pointer-events: none;
+}
+.hero .hero-photo {
+  box-shadow:
+    2px 7px 12px -5px #0b0d1166,
+    14px 27px 38px -14px #1b1f2773,
+    28px 48px 58px -30px #1b1f274d;
+}
+.hero .hero-art::after {
+  background: linear-gradient(145deg, #fffefa36 0%, transparent 37%, transparent 62%, #0b0d1129);
+  box-shadow: inset 1px 2px 2px #fffefa66, inset -1px -2px 3px #0b0d1140;
+}
 .hero h1 em {
   color: var(--shine-base, #b3653a);
   font-style: italic;
@@ -640,15 +658,14 @@ summary:focus-visible,
   border-radius: 50%;
 }
 .business-strip {
+  --ink: #f4e9d8;
+  --ink-soft: #c8bfb1;
+  --shine-base: #e6b98f;
+  --shine-mid: #efcca6;
+  --shine-light: #fff0dc;
   padding-block: 36px 20px;
-  /* Soft pools of light behind the cards so the glass has something to refract */
-  background:
-    radial-gradient(55% 140% at 12% 0%, #ffffffb3 0%, transparent 70%),
-    radial-gradient(45% 120% at 88% 100%, #efc7ad66 0%, transparent 70%),
-    linear-gradient(180deg, #f7ede2 0%, #efe0cf 100%);
-  box-shadow:
-    inset 0 1px 0 #ffffffb3,
-    inset 0 -1px 0 #8c583933;
+  background: #1b1f27;
+  color: var(--ink);
 }
 .business-inner {
   display: flex;
@@ -662,7 +679,7 @@ summary:focus-visible,
   letter-spacing: -0.025em;
 }
 .business-inner h2 span {
-  color: #b3653a;
+  color: var(--shine-base);
 }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .business-inner h2 .insight-shine,
@@ -754,21 +771,18 @@ p {
   gap: 12px;
   width: 350px;
   padding: 24px;
-  /* Frosted glass card: translucent white, blurred backdrop, faint top highlight */
-  background: linear-gradient(180deg, #ffffffcc 0%, #ffffff8c 100%);
-  -webkit-backdrop-filter: blur(10px) saturate(1.25);
-  backdrop-filter: blur(10px) saturate(1.25);
-  border: 1px solid #ffffffb3;
+  background: linear-gradient(145deg, #30343d 0%, #252830 58%, #20232a 100%);
+  border: 1px solid #ffffff1f;
   color: var(--ink);
   font-size: 16px;
   font-weight: 550;
   line-height: 1.7;
   border-radius: 10px;
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 0 0 1px #8c58391f,
-    0 1px 2px #1b1f2712,
-    0 14px 28px -16px #1b1f2759;
+    inset 0 1px 0 #ffffff29,
+    inset 0 0 0 1px #ffffff08,
+    0 3px 7px -2px #00000073,
+    0 16px 26px -13px #000000b3;
 }
 .insight-quote {
   margin: 0;
@@ -783,7 +797,7 @@ p {
   white-space: nowrap;
 }
 .insight-quote-mark {
-  color: #d98c5f;
+  color: var(--shine-base);
   font: bold 1.55em/0 Georgia, serif;
   vertical-align: -0.12em;
   margin-inline: 0.04em;
@@ -797,7 +811,7 @@ p {
   right: 2px;
   height: 42%;
   border-radius: 9px 9px 40% 40% / 9px 9px 10px 10px;
-  background: linear-gradient(180deg, #ffffff99 0%, #ffffff00 100%);
+  background: linear-gradient(180deg, #ffffff24 0%, #ffffff00 100%);
   pointer-events: none;
 }
 @keyframes scroll-insights {
@@ -1812,8 +1826,7 @@ body:has(.legal)::after {
 
 /* =====================================================================================
    DARK THEME (prototype, landing page only): charcoal-black page, cream as the text color,
-   the same glass and glare. Everything is scoped under .theme-dark, so removing that class
-   from the wrapper in Landing.tsx puts the light page back.
+   the same glass and glare. The dark palette is scoped to the landing page.
    ===================================================================================== */
 :root:has(.theme-dark) {
   background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed;
@@ -1886,6 +1899,15 @@ body:has(.theme-dark)::after {
   --shine-mid: #efcca6;
   --shine-light: #fff0dc;
 }
+.theme-dark .hero .hero-art::before {
+  background: radial-gradient(ellipse at 58% 38%, #efc7ad2e, #efc7ad0b 42%, transparent 70%);
+}
+.theme-dark .hero .hero-photo {
+  box-shadow:
+    2px 8px 14px -6px #000000bb,
+    15px 32px 45px -16px #000000d9,
+    28px 48px 64px -28px #000000a6;
+}
 .theme-dark .ink-shape {
   background-color: #343943;
   background-image: linear-gradient(135deg, #ffffff33, transparent 45%, #00000059);
@@ -1898,38 +1920,14 @@ body:has(.theme-dark)::after {
     inset 2px 3px 3px #ffffff40,
     10px 18px 28px -18px #000000b3;
 }
-/* Insights strip and its glass cards */
-.theme-dark .business-strip {
-  background:
-    radial-gradient(55% 140% at 12% 0%, #ffffff10 0%, transparent 70%),
-    radial-gradient(45% 120% at 88% 100%, #efc7ad24 0%, transparent 70%),
-    linear-gradient(180deg, #1d2027 0%, #171a20 100%);
-  box-shadow:
-    inset 0 1px 0 #ffffff14,
-    inset 0 -1px 0 #00000066;
-}
-.theme-dark .business-inner h2 span,
-.theme-dark .insight-quote-mark {
-  color: #e6b98f;
-}
-.theme-dark .insights-group li {
-  background: linear-gradient(180deg, #ffffff1c 0%, #ffffff0d 100%);
-  border: 1px solid #ffffff1f;
-  box-shadow:
-    inset 0 1px 0 #ffffff29,
-    inset 0 0 0 1px #ffffff08,
-    0 14px 28px -16px #000000b3;
-}
-.theme-dark .insights-group li:before {
-  background: linear-gradient(180deg, #ffffff24 0%, #ffffff00 100%);
-}
 /* FAQ */
 .theme-dark .faq-list {
-  background: linear-gradient(180deg, #23272f 0%, #1c1f26 100%);
+  background: linear-gradient(145deg, #292d35 0%, #20242c 55%, #191c23 100%);
   border-color: #ffffff1f;
   box-shadow:
     inset 0 1px 0 #ffffff1f,
-    0 14px 28px -16px #000000b3;
+    0 4px 8px -3px #00000066,
+    0 21px 38px -16px #000000b3;
 }
 .theme-dark .faq-item button:hover,
 .theme-dark .faq-item.open button {
@@ -1994,109 +1992,6 @@ body:has(.theme-dark)::after {
   }
   .theme-dark .menu-toggle {
     border-color: #ffffff2e;
-  }
-}
-
-/* =====================================================================================
-   LIGHT / DARK SWITCH (in the footer). A glass pill in two colors: cream track with a matte
-   black knob for light, matte black track with a cream knob for dark. The knob slides across
-   with a little overshoot. It sits on the dark footer in both themes.
-   ===================================================================================== */
-.theme-toggle {
-  position: relative;
-  flex-shrink: 0;
-  width: 58px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid #ffffff33;
-  border-radius: 999px;
-  cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
-  background: linear-gradient(180deg, #fbf1df 0%, #ecdcc0 100%);
-  box-shadow:
-    inset 0 1px 0 #ffffffcc,
-    inset 0 -1px 0 #8c583933,
-    inset 0 2px 6px #8c58391f,
-    0 1px 2px #00000066,
-    0 6px 14px -8px #000000b3;
-  transition:
-    background 0.6s ease,
-    border-color 0.6s ease;
-}
-.theme-toggle[data-theme='dark'] {
-  background: linear-gradient(180deg, #23262d 0%, #0f1115 100%);
-  border-color: #ffffff2e;
-  box-shadow:
-    inset 0 1px 0 #ffffff33,
-    inset 0 -1px 0 #00000080,
-    inset 0 2px 8px #00000066,
-    0 1px 2px #00000066,
-    0 6px 14px -8px #000000b3;
-}
-/* Glass glare over the track: a sheen across the top half and a short glint */
-.theme-toggle:after {
-  content: '';
-  position: absolute;
-  inset: 1px 2px auto;
-  height: 46%;
-  z-index: 1;
-  border-radius: 999px 999px 40% 40% / 999px 999px 10px 10px;
-  background:
-    linear-gradient(105deg, transparent 0%, #ffffff59 42%, #ffffff0f 72%, transparent 100%) 18% 0 / 16px 100% no-repeat,
-    linear-gradient(180deg, #ffffff40 0%, #ffffff0a 100%);
-  pointer-events: none;
-}
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: 4px;
-}
-/* The knob is flat and matte: a solid color with a soft shadow, no gloss */
-.theme-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  z-index: 2;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #15171c;
-  box-shadow:
-    inset 0 -2px 3px #00000066,
-    0 2px 5px #00000059;
-  transition:
-    transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1),
-    background-color 0.6s ease;
-}
-.theme-toggle[data-theme='dark'] .theme-knob {
-  transform: translateX(28px);
-  background: #f6ebda;
-  box-shadow:
-    inset 0 -2px 3px #8c583940,
-    0 2px 5px #00000066;
-}
-.theme-toggle:active .theme-knob {
-  transform: scaleX(1.12);
-}
-.theme-toggle[data-theme='dark']:active .theme-knob {
-  transform: translateX(26px) scaleX(1.12);
-}
-/* The page changes theme in a circle that grows from the switch (see useTheme.ts) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-old(root) {
-  z-index: 1;
-}
-::view-transition-new(root) {
-  z-index: 2;
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle,
-  .theme-knob {
-    transition: none;
   }
 }
 

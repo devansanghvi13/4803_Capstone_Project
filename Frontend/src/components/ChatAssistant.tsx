@@ -23,11 +23,11 @@ export default function ChatAssistant() {
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (open) input.current?.focus();
+    if (open) heading.current?.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {
@@ -58,14 +58,17 @@ export default function ChatAssistant() {
 
   return (
     <>
-      <section id="assistant" className="chat" data-open={open} role="dialog" aria-label="Stocksavvy assistant" inert={!open}
-        onKeyDown={event => { if (event.key === 'Escape') close(); }}>
+      <section id="assistant" className="chat" data-open={open} role="dialog" aria-labelledby="assistant-title" inert={!open}
+        onKeyDown={event => {
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            close();
+          }
+        }}>
         <header className="chat-head">
           <img src="/images/stocksavvy-glass.png" alt="" width="30" height="30" />
-          <div>
-            <h2>{business ? `Ask about ${business}` : 'Assistant'}</h2>
-          </div>
-          <button className="chat-close" aria-label="Close assistant" onClick={close}>
+          <h2 id="assistant-title" ref={heading} tabIndex={-1}>{business ? `Ask about ${business}` : 'Assistant'}</h2>
+          <button type="button" className="chat-close" aria-label="Close assistant" onClick={close}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
         </header>
@@ -80,7 +83,7 @@ export default function ChatAssistant() {
         </div>
 
         <form className="chat-form" onSubmit={submit}>
-          <input ref={input} value={draft} onChange={event => setDraft(event.target.value)} aria-label="Message" placeholder="Ask about today’s plan" />
+          <input value={draft} onChange={event => setDraft(event.target.value)} aria-label="Message" placeholder="Ask about today’s plan" />
           <button className="chat-send" aria-label="Send message" disabled={!draft.trim() || thinking}><Arrow /></button>
         </form>
       </section>

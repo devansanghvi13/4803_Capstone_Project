@@ -5,7 +5,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { heroSlides } from '../helpers/heroSlides';
 import SiteFooter from '../components/SiteFooter';
 import SiteHeader from '../components/SiteHeader';
-import { useTheme } from '../helpers/useTheme';
 import Arrow from '../components/Arrow';
 
 const questions = [
@@ -147,7 +146,6 @@ function DiscoveryInsights() {
 export default function Landing() {
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const { firstSlide: heroStart, activeSlide: heroIndex } = useSlideshow(heroSlides.length);
-  const [theme, toggleTheme] = useTheme();
   // The preview loops on its own, except for visitors who ask for less motion: they get the still poster.
   const previewVideo = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -162,7 +160,7 @@ export default function Landing() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
   return (
-    <div className={theme === 'dark' ? 'theme-dark' : undefined}>
+    <div className="theme-dark">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -264,7 +262,7 @@ export default function Landing() {
           </figure>
         </section>
       </main>
-      <SiteFooter onLanding theme={theme} onToggleTheme={toggleTheme} />
+      <SiteFooter onLanding />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/Arrow';
 import ChatAssistant from '../components/ChatAssistant';
 import PlanSidebar from '../components/PlanSidebar';
+import { loadHomeTheme } from '../helpers/background';
 import { dateKey } from '../helpers/holidays';
 import { usePlans } from '../helpers/PlanContext';
 import { confidenceLevel, emptyPlan, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays, whyText } from '../helpers/planData';
@@ -19,6 +20,8 @@ const factors = [
 ];
 
 export default function Home() {
+  const [theme] = useState(loadHomeTheme);
+  const [showAiIntro, setShowAiIntro] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [weekAnchor, setWeekAnchor] = useState(() => new Date());
   const { plans, settings } = usePlans();
@@ -63,6 +66,11 @@ export default function Home() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowAiIntro(false), 5600);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   function changeWeek(offset: number) {
     if (offset < 0 && !canGoPrev) return;
     if (offset > 0 && !canGoNext) return;
@@ -74,7 +82,7 @@ export default function Home() {
   }
 
   return (
-    <div className="plan-page">
+    <div className={theme === 'dark' ? 'plan-page home-page workspace-dark' : 'plan-page home-page'} data-theme={theme}>
       <PlanSidebar />
 
       <main className="plan-main">
@@ -127,7 +135,7 @@ export default function Home() {
         <section aria-labelledby="prep-heading" className="prep-section">
           <div className="prep-heading">
             <div>
-              <h2 id="prep-heading">{week ? 'What to prepare this week' : <span className="prep-ai">AI Recommendations</span>}</h2>
+              <h2 id="prep-heading">{week ? 'What to prepare this week' : <span className="prep-ai" data-intro={showAiIntro}>AI Recommendations</span>}</h2>
             </div>
             <input type="search" aria-label="Search items" placeholder="Search items" value={search} onChange={event => setSearch(event.target.value)} />
           </div>

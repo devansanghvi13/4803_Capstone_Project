@@ -2,6 +2,7 @@
    matte surfaces (paper, tan panel) carry the data; glass controls sit on top of them
    with a bright top edge, a glare streak on the upper half, a hairline and a short shadow. */
 .plan-page {
+  --plan-paper: linear-gradient(135deg, #fffefa, #f7ede1);
   --tan: var(--panel-tan, #f9ede1);
   --sheen: var(--panel-sheen, linear-gradient(135deg, #ffffffb3, #ffffff00 55%, #a8704814));
   --tan-line: #8c583926;
@@ -23,7 +24,7 @@
 
 /* The owner's chosen background (Settings). The default is the painted sky above. */
 :root[data-background='cream'] .plan-page { background-image: none; }
-:root[data-background='cream'] .plan-sidebar { border-color: #8c583933; }
+:root[data-background='cream'] .plan-page:not(.workspace-dark) > .plan-sidebar { border-color: #8c583933; }
 
 /* Sidebar: plain paper like the landing header. Inactive links stay flat; hover and the current page turn to glass. */
 .plan-sidebar {
@@ -359,10 +360,10 @@
 .prep-heading { justify-content: space-between; margin-bottom: 16px; }
 .prep-heading h2 { font-weight: 600; font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.035em; }
 .prep-preview { margin: 5px 0 0; font-size: 12px; color: var(--s-soft); }
-.prep-ai { font-weight: 700; }
+.prep-ai { color: var(--s-text); font-weight: 700; }
 @media screen and (forced-colors: none) {
-  .prep-ai {
-    --spectrum-width: 30em;
+  .prep-ai[data-intro='true'] {
+    --spectrum-width: 20em;
     background: linear-gradient(90deg, #93baff, #cfacff, #ffa8bc, #ffdc93, #88e1bc, #93baff)
       0 center / var(--spectrum-width) 100% repeat-x;
     background-clip: text;
@@ -370,10 +371,15 @@
   }
 }
 @media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
-  .prep-ai { animation: prep-ai-spectrum 4s linear infinite; }
+  .prep-ai[data-intro='true'] {
+    animation: prep-ai-spectrum 5800ms linear, prep-ai-fade 400ms ease-out 5s forwards;
+  }
 }
 @keyframes prep-ai-spectrum {
   to { background-position-x: var(--spectrum-width); }
+}
+@keyframes prep-ai-fade {
+  to { color: var(--s-text); }
 }
 
 /* Fields: the glass recipe from the login form */
@@ -422,7 +428,7 @@
 .prep-table .prep-number, .prep-table td strong { font: 600 18px Outfit, sans-serif; }
 .prep-table .prep-confidence { font-size: 13px; font-weight: 600; color: var(--s-soft); white-space: nowrap; }
 .prep-meter { display: inline-flex; gap: 3px; margin-right: 8px; vertical-align: -1px; }
-.prep-meter i { width: 9px; height: 9px; border-radius: 2px; background: #ffffff26; }
+.prep-meter i { width: 9px; height: 9px; border-radius: 2px; background: var(--meter-track, #ffffff26); }
 .prep-meter[data-level='1'] i:nth-child(-n + 1),
 .prep-meter[data-level='2'] i:nth-child(-n + 2),
 .prep-meter[data-level='3'] i { background: var(--s-text); }
@@ -660,6 +666,81 @@ th[data-selected='true'] .week-day {
 }
 @media screen and (min-width: 851px) {
   .prep-sheet[data-daily='true'] .prep-row > * { padding-block: clamp(6px, calc(5dvh - 27px), 18px); }
+}
+@media screen {
+  .workspace-dark {
+    --ink: #f4e9d8;
+    --ink-soft: #c8bfb1;
+    --muted: #b9b1a4;
+    --tan-line: #ffffff24;
+    --glass-edge: #ffffff26;
+    --glass-body: linear-gradient(180deg, #353a44, #252932);
+    --glass-cap: linear-gradient(180deg, #ffffff26, transparent);
+    --glass-lit: inset 0 1px 0 #ffffff29, 0 4px 10px -5px #000000b3;
+    --glass-lit-hover: inset 0 1px 0 #ffffff40, 0 6px 12px -5px #000000b3;
+    background: #14161b;
+    color: var(--ink);
+    color-scheme: dark;
+  }
+  .workspace-dark .plan-sidebar {
+    background: #1b1f27;
+    border-color: var(--tan-line);
+  }
+  .workspace-dark .plan-name { text-shadow: none; }
+  .workspace-dark .plan-account-error { color: #ffb8a1; }
+  .workspace-dark .plan-sidebar :is(nav a:hover, nav [aria-current], .plan-secondary) {
+    border-color: var(--glass-edge);
+  }
+  .workspace-dark .plan-sidebar :is(nav a:hover, .plan-secondary:hover:enabled) {
+    background: linear-gradient(180deg, #414650, #2b3039);
+  }
+  .home-page[data-theme='dark'] .prep-sheet {
+    --s-text: #1b1f27;
+    --s-soft: #4b5058;
+    --s-muted: #5b6068;
+    --s-line: #9b765a38;
+    --s-wash: #8c583913;
+    --sheet-head: #f1e4d4;
+    --ink: var(--s-text);
+    --muted: var(--s-muted);
+    --glass-body: linear-gradient(180deg, #fffefa, #f3e8da);
+    --glass-cap: linear-gradient(180deg, #ffffff99, transparent);
+    --glass-lit: inset 0 1px 0 #ffffffcc, 0 3px 8px -5px #8c583970;
+    --glass-lit-hover: inset 0 1px 0 #ffffff, 0 5px 10px -4px #8c583970;
+    background: var(--plan-paper);
+    border-color: #ffffffa6;
+    box-shadow: inset 0 1px 0 #fff, 0 8px 14px -6px #00000080, 0 24px 38px -16px #000000b3;
+    color-scheme: light;
+  }
+  .home-page[data-theme='dark'] .prep-sheet :is(.plan-date button, .plan-view button[aria-pressed='true']) {
+    border-color: var(--s-line);
+  }
+  .home-page[data-theme='dark'] .prep-sheet .plan-date button:hover:enabled { background: #fffefa; }
+  .home-page[data-theme='dark'] .prep-sheet .plan-status { border-color: var(--s-line); }
+  .home-page[data-theme='dark'] .prep-sheet :is(.plan-status, .plan-day-emphasis, .prep-adjusted, .prep-item-link:hover, .prep-why:hover, .prep-why[aria-expanded='true']) {
+    color: var(--copper-ink);
+  }
+  .home-page[data-theme='dark'] .factor {
+    background: linear-gradient(145deg, #fff9f0, #f2e4d4);
+    border-color: var(--s-line);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 12px -8px #8c583970;
+  }
+  .home-page[data-theme='dark'] .factor-icon { color: var(--copper-ink); background: #ebd5bf; }
+  .home-page[data-theme='dark'] .prep-week tbody th { background: #f7ede1; }
+  .home-page[data-theme='dark'] .prep-week tbody th:hover { background: #f1e4d4; }
+  .home-page[data-theme='dark'] .prep-meter i { background: #d5c5b5; }
+  .home-page[data-theme='dark'] .prep-meter[data-level='1'] i:first-child,
+  .home-page[data-theme='dark'] .prep-meter[data-level='2'] i:nth-child(-n + 2),
+  .home-page[data-theme='dark'] .prep-meter[data-level='3'] i { background: var(--s-text); }
+  .home-page[data-theme='dark'] .prep-detail-body > div {
+    background: #f0e4d6;
+    box-shadow: inset 0 4px 8px -4px #8c58394d;
+  }
+  @media (forced-colors: none) {
+    .home-page[data-theme='dark'] .prep-ai[data-intro='true'] {
+      background-image: linear-gradient(90deg, #1264ca, #813ad1, #c41d58, #935500, #16764d, #1264ca);
+    }
+  }
 }
 @media print {
   .prep-sheet { --s-text: #1b1f27; --s-soft: #4b5058; --s-muted: #5b6068; --s-line: #d9d4ca; --s-wash: transparent; padding: 0; background: white; border: 0; box-shadow: none; }

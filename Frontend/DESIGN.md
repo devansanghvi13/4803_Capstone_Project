@@ -102,7 +102,7 @@ All three families are served locally. The discovery quotes use Georgia for the 
 - **Light surfaces.** Warm paper (`--cream`, `#FFFEFA`) is the page canvas. Ink (`#1B1F27`) carries headings and primary actions. Use soft ink (`#4B5058`) for supporting copy. Peach (`#EFC7AD`) marks text selections and copper (`#B3653A`) accents the headline and expanded FAQs.
 - **Glass controls.** Primary buttons shade from charcoal to ink, with a light top edge, a shallow reflection across the upper half, and a 10px radius. Navigation pills, input fields, and provider choices use light glass. Use a hairline border and a short shadow for controls, with a broader shadow for panels and photography.
 - **Photography.** Light comes from the upper left. Layer a warm tan shape and a charcoal shape behind the organic photo crop, and cast its shadow down and to the right. Use the same pale tan (`#F4DFCD`) and diagonal light on the closing banner.
-- **Dark landing page.** The canvas becomes `#14161B`, reading text becomes warm cream (`#F4E9D8`), and primary actions on dark surfaces become cream glass. The peach closing banner keeps its dark button. The landing footer switch remembers the visitor’s choice and otherwise follows the device preference. Account and legal pages use their own light layouts. [Theme behavior](src/helpers/useTheme.ts)
+- **Dark landing page.** The canvas is `#14161B`, reading text is warm cream (`#F4E9D8`), and primary actions on dark surfaces use cream glass. The peach closing banner uses a dark button.
 
 ## Landing page
 
@@ -111,7 +111,7 @@ The centered wrapper is at most 1240px wide. Side gutters narrow to 32px at 1050
 - **Header and hero.** The sticky header develops a frosted background over the first 80px of scroll. On desktop the hero pairs “Less guesswork.” and the italic copper “More certainty.” with rotating photos of finished food. The primary action reads “Join the pilot!”.
 - **Discovery insights.** Four observations from customer discovery move horizontally across a cream-to-tan band. Each frosted tile holds one statement between copper quotation marks. The track pauses when the strip leaves the viewport or the browser tab is hidden. With reduced motion, the four statements form a single static list.
 - **FAQ.** Center the introduction vertically beside a single divided accordion. The open question uses copper emphasis, its plus turns into a minus, and only one answer opens at a time. Keep the background clear so the questions have room to breathe.
-- **Closing and footer.** The peach banner labels the daily-plan preview as coming soon. The dark footer groups the glass mark, navigation, Privacy and Terms, support email, and a receipt-style summary linking to Privacy. The theme switch appears on the landing page. [Shared footer](src/components/SiteFooter.tsx)
+- **Closing and footer.** The peach banner labels the daily-plan preview as coming soon. The dark footer groups the glass mark, navigation, Privacy and Terms, support email, and a receipt-style summary linking to Privacy. [Shared footer](src/components/SiteFooter.tsx)
 
 ## Account and POS screens
 
@@ -135,7 +135,7 @@ Primary buttons lift 1px on hover and settle 1px on press. Controls with `.butto
 
 During an action, replace the pending control’s label or arrow with the shared spinner and disable repeat submissions. The spinner is a 1.1rem ring with a two-pixel stroke and an accessible status label. It uses ink on light surfaces and inherits the text color inside primary buttons. A full turn takes 720ms. Reduced motion keeps the ring static and preserves the status text for assistive technology. [Spinner](src/components/Spinner.tsx) · [Motion styles](src/css/styles.css)
 
-Use the reduced-motion behaviors already present for the slideshow, text sheen, insight track, dialogs, and theme switch. Give informative photos an accessible description, hide decorative shapes and repeated marquee content from assistive technology, and expose accordion and mobile navigation state through `aria-expanded`.
+Use the reduced-motion behaviors already present for the slideshow, text sheen, insight track, and dialogs. Give informative photos an accessible description, hide decorative shapes and repeated marquee content from assistive technology, and expose accordion and mobile navigation state through `aria-expanded`.
 
 ## Legal pages
 
