@@ -1,76 +1,33 @@
-/* Signed-in screens (Calendar, Settings). AppLayout wraps them in .theme-dark, so they share
-   the landing page's dark canvas (#14161b), cream text, cream glass primary buttons, and footer.
-   Cards and fields reuse the dark glass recipe from the landing FAQ panel and nav pills. */
-.app-shell {
-  color-scheme: dark; /* native select menus, time pickers, and scrollbars follow the canvas */
+/* Signed-in screens (Calendar, Settings). AppLayout gives them the Daily plan's shell: the frosted
+   sidebar over the painted sky. Their panels are dark glass (see .app-card below), so the fields and
+   buttons inside keep the landing page's dark-theme glass; the heading and notes on the sky use the
+   ordinary dark ink. */
+.app-page {
   --app-accent: #e6b98f;
   --app-glass: linear-gradient(180deg, #ffffff14 0%, #ffffff08 100%);
   --app-glass-hover: linear-gradient(180deg, #ffffff24 0%, #ffffff12 100%);
   --app-glass-edge: #ffffff24;
   --app-divider: #ffffff14;
 }
-.app-loading {
-  min-height: 60vh;
-}
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding-block: 22px;
-}
-.app-nav {
-  display: flex;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.app-nav a {
-  position: relative;
-  isolation: isolate;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ffffff1f 0%, #ffffff0d 100%);
-  border: 1px solid var(--app-glass-edge);
-  box-shadow:
-    inset 0 1px 0 #ffffff29,
-    0 6px 14px -10px #000000b3;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s,
-    background 0.2s;
-}
-.app-nav a:hover {
-  transform: translateY(-1px);
-  color: #ffffff;
-  background: linear-gradient(180deg, #ffffff2e 0%, #ffffff14 100%);
-}
-.app-nav a:active {
-  transform: translateY(1px);
-}
-/* The current page takes the cream glass of the landing page's dark-theme buttons */
-.app-nav a[aria-current='page'] {
-  color: #1b1f27;
-  background: linear-gradient(180deg, #fffaf0 0%, #f2e6d2 55%, #e4d4b8 100%);
-  border-color: #bfae8c;
-  box-shadow:
-    inset 0 1px 0 #ffffffcc,
-    0 6px 14px -8px #000000b3;
-}
-.app-nav a:first-child {
-  --glow-rest: 200deg;
-}
-.app-nav a:last-child {
-  --glow-rest: 150deg;
+.plan-main.app-page {
+  padding-top: clamp(20px, 4dvh, 44px);
+  padding-bottom: clamp(16px, 3dvh, 32px);
 }
 
-.app-page {
-  padding-block: 24px 96px;
-}
 .app-intro {
-  grid-column: 1 / -1;
   max-width: 640px;
   margin-bottom: 8px;
+}
+/* When the intro lives inside a dark card, pick up the card's palette */
+.app-card .app-intro {
+  grid-column: auto;
+  margin-bottom: 18px;
+}
+.app-card .app-intro h1 {
+  color: var(--ink);
+}
+.app-card .app-intro p {
+  color: var(--ink-soft);
 }
 .app-intro h1 {
   margin: 0;
@@ -87,14 +44,15 @@
   color: var(--ink-soft);
 }
 
+/* Panels share the Daily plan's matte-black material (home.css lists .app-card with .prep-sheet and
+   .item-card) and flip the colors the controls inside use to the dark-theme values. */
 .app-card {
-  background: linear-gradient(180deg, #23272f 0%, #1c1f26 100%);
-  border: 1px solid #ffffff1f;
-  border-radius: 14px;
-  padding: 24px 26px;
-  box-shadow:
-    inset 0 1px 0 #ffffff1f,
-    0 14px 28px -16px #000000b3;
+  --ink: #f4e9d8;
+  --ink-soft: #b9b1a4;
+  --muted: #9a9489;
+  color-scheme: dark; /* native select menus and time pickers follow the panel */
+  padding: 28px 28px;
+  border-radius: 22px;
 }
 .card-heading {
   margin-bottom: 18px;
@@ -278,151 +236,159 @@ a.app-secondary:hover,
   transform: none;
 }
 
-/* Settings */
+/* Settings: one panel, a row per setting. Each has a heading and a line of context, with its action at the right. */
 .settings {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  gap: 20px clamp(20px, 3vw, 32px);
-  align-items: start;
+  gap: clamp(10px, 2dvh, 18px);
+  width: 100%;
 }
-.settings-form,
-.settings-side {
-  display: grid;
-  gap: 20px;
+.settings .app-intro {
+  margin: 0 0 10px;
 }
-.field-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
 }
-.field-wide {
-  grid-column: 1 / -1;
-}
-.hours-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.hours-list li {
-  display: grid;
-  grid-template-columns: 150px 1fr;
+.setting {
+  display: flex;
   align-items: center;
-  gap: 6px 16px;
-  min-height: 60px;
-  padding-block: 8px;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: clamp(12px, 2.2dvh, 20px);
   border-top: 1px solid var(--app-divider);
 }
-.hours-list li:first-child {
+.setting:first-child {
   border-top: 0;
 }
-.app-page .hours-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.setting h2 {
+  margin: 0;
 }
-.hours-times {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.app-page .hours-times input {
-  width: 130px;
-  min-height: 40px;
-  padding-block: 6px;
-}
-.hours-closed {
+.setting p {
+  margin: 4px 0 0;
   font-size: 14px;
-  color: var(--muted);
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
-.hours-list .field-error {
-  grid-column: 2;
-}
-.menu-add {
-  display: flex;
-  gap: 10px;
-}
-.menu-add .app-secondary {
-  min-height: 46px;
-  padding-inline: 18px;
-}
-.menu-add + .field-error {
-  margin-top: 8px;
-}
-.menu-chips {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0 0;
-  padding: 0;
-}
-.menu-chips li {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 4px 4px 12px;
-  border: 1px solid #e6b98f40;
-  border-radius: 7px;
-  background: #e6b98f1a;
-  font-size: 14px;
-  font-weight: 600;
-  color: #f0cfa8;
-}
-.menu-chips button {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: inherit;
-  font-size: 17px;
-  line-height: 1;
-}
-.menu-chips button:hover {
-  background: #e6b98f33;
-}
-.menu-add + .menu-chips,
-.menu-add + .empty-note {
-  margin-top: 14px;
+.setting .app-secondary {
+  flex-shrink: 0;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .settings-save {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--app-divider);
 }
 .settings-save .storage-note {
-  flex-basis: 100%;
+  margin-left: auto;
+}
+.setting-stack {
+  display: grid;
+  justify-content: stretch;
+  gap: 14px;
+}
+.background-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.app-page label.background-option {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.background-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.background-swatch {
+  display: block;
+  height: clamp(44px, 9dvh, 72px);
+  border: 1px solid var(--app-glass-edge);
+  border-radius: 10px;
+  background: var(--cream) center / cover no-repeat;
+  box-shadow: inset 0 1px 0 #ffffff29;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.background-option:hover .background-swatch {
+  border-color: #ffffff4d;
+}
+.background-option input:checked + .background-swatch {
+  border-color: var(--peach);
+  box-shadow: 0 0 0 2px var(--peach);
+}
+.background-option input:focus-visible + .background-swatch {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* Calendar */
 .calendar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-  gap: 20px clamp(20px, 3vw, 32px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px 20px;
   align-items: start;
+}
+/* The calendar takes the whole width beside the sidebar and the height of the screen, so the days are big */
+.plan-main.app-page:has(.calendar) {
+  width: 100%;
+  padding: clamp(18px, 3dvh, 32px) 24px 24px;
+}
+.calendar-month {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-height: 0;
+}
+.calendar .app-intro {
+  max-width: none;
+  margin: 0 0 16px;
+}
+.calendar .app-intro h1 {
+  font-size: clamp(30px, 3vw, 40px);
+}
+.calendar .app-intro p {
+  margin-top: 6px;
+}
+.calendar-title-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.month-wrap {
+  flex: 1;
+  min-height: 0;
 }
 .calendar-side {
   display: grid;
-  gap: 20px;
+  gap: 16px;
+  align-content: start;
 }
 .month-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 14px;
 }
 .app-page .month-bar h2 {
+  margin: 0;
   font:
-    700 24px / 1.2 Outfit,
+    600 clamp(18px, 1.8vw, 24px) / 1.2 Outfit,
     Manrope,
     sans-serif;
   letter-spacing: -0.02em;
+  color: var(--ink-soft);
 }
 .month-controls {
   display: flex;
@@ -435,6 +401,7 @@ a.app-secondary:hover,
   border-spacing: 4px;
   margin-inline: -4px;
   width: calc(100% + 8px);
+  height: calc(100% + 4px);
 }
 .month-grid th,
 .month-grid td,
@@ -464,8 +431,8 @@ a.app-secondary:hover,
   gap: 4px;
   width: 100%;
   height: 100%;
-  min-height: 96px;
-  padding: 8px;
+  min-height: 40px;
+  padding: 10px 12px;
   border: 1px solid var(--app-divider);
   border-radius: 10px;
   background: #ffffff08;
@@ -509,6 +476,13 @@ a.app-secondary:hover,
   );
   color: var(--muted);
 }
+.day[data-past='true'] {
+  color: var(--muted);
+  opacity: 0.45;
+}
+.day[data-past='true']:is(:hover, [aria-pressed='true']) {
+  opacity: 0.75;
+}
 .day[aria-pressed='true'] {
   border-color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--ink);
@@ -532,14 +506,6 @@ a.app-secondary:hover,
   background: #e6b98f26;
   color: #f0cfa8;
 }
-.mark.entry {
-  background: #8ea3cc2e;
-  color: #c9d4ea;
-}
-.mark.entry.closed {
-  background: #ffffff14;
-  color: var(--ink-soft);
-}
 .month-legend {
   list-style: none;
   display: flex;
@@ -562,9 +528,6 @@ a.app-secondary:hover,
 }
 .month-legend i.holiday {
   background: #e6b98f80;
-}
-.month-legend i.entry {
-  background: #8ea3cc80;
 }
 .month-legend i.closed {
   background: repeating-linear-gradient(
@@ -592,22 +555,10 @@ a.app-secondary:hover,
   padding: 0;
 }
 .day-items li {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
   padding: 10px 12px;
-  border-left: 3px solid #8ea3cc;
+  border-left: 3px solid var(--app-accent);
   border-radius: 4px 10px 10px 4px;
-  background: #8ea3cc14;
-}
-.day-items li.holiday {
-  border-left-color: var(--app-accent);
   background: #e6b98f12;
-}
-.day-items li.closed {
-  border-left-color: #7d776e;
-  background: #ffffff0a;
 }
 .day-items div {
   display: grid;
@@ -621,64 +572,6 @@ a.app-secondary:hover,
 .day-items span {
   font-size: 12px;
   color: var(--muted);
-}
-.day-items p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  overflow-wrap: anywhere;
-}
-.day-form {
-  display: grid;
-  gap: 14px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--app-divider);
-}
-.day-form h3 {
-  margin: 0;
-  font:
-    600 16px Manrope,
-    sans-serif;
-}
-.day-form fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.day-form legend {
-  margin-bottom: 8px;
-  padding: 0;
-  font-size: 14px;
-  font-weight: 650;
-}
-.effect-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.app-page .effect-options label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--app-glass-edge);
-  border-radius: 10px;
-  background: #ffffff08;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.app-page .effect-options label:has(input:checked) {
-  border-color: var(--ink);
-  background: #ffffff14;
-}
-.day-form .button {
-  justify-self: start;
-}
-.day-detail .app-status:not(:empty) {
-  margin-top: 12px;
 }
 .upcoming {
   list-style: none;
@@ -715,8 +608,61 @@ a.app-secondary:hover,
   color: var(--app-accent);
 }
 
-@media (max-width: 1050px) {
-  .settings,
+/* No page scrolls on a laptop or tablet: the signed-in screens size themselves to the window. Where the
+   sidebar moves to the top (850px and under), the page stacks and may scroll like any phone page. */
+@media (min-width: 851px) {
+  .plan-main.app-page:has(.calendar) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .calendar {
+    flex: 1;
+    min-height: 0;
+  }
+  .plan-main.app-page:has(.settings) {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: clamp(18px, 3dvh, 32px) 24px 24px;
+    overflow: hidden;
+  }
+  .settings {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .calendar-side .upcoming-card {
+    display: none;
+  }
+}
+@media (min-width: 851px) and (max-height: 820px) {
+  .plan-main.app-page {
+    padding-bottom: 16px;
+  }
+  .app-card,
+  .prep-sheet {
+    padding: 18px 20px;
+  }
+  .card-heading {
+    margin-bottom: 10px;
+  }
+  .app-intro p {
+    display: none;
+  }
+  .setting {
+    padding-block: 10px;
+  }
+  .background-swatch {
+    height: 40px;
+  }
+  .plan-main.app-page .app-intro h1 {
+    font-size: clamp(28px, 4dvh, 36px);
+  }
+}
+@media (max-width: 850px) {
   .calendar {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -729,19 +675,15 @@ a.app-secondary:hover,
     padding-block: 16px;
   }
   .app-card {
-    padding: 20px 18px;
+    padding: 22px 20px;
   }
-  .field-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .setting {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
-  .hours-list li {
-    grid-template-columns: 1fr;
-  }
-  .hours-list .field-error {
-    grid-column: 1;
-  }
-  .app-page .hours-times input {
-    width: 100%;
+  .background-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   /* Small cells show a dot per mark instead of the label */
   .month-grid {
@@ -776,12 +718,6 @@ a.app-secondary:hover,
   }
   .mark.holiday {
     background: var(--app-accent);
-  }
-  .mark.entry {
-    background: #8ea3cc;
-  }
-  .mark.entry.closed {
-    background: #7d776e;
   }
 }
 @media (max-width: 380px) {

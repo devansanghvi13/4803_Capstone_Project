@@ -1,3 +1,4 @@
+import { useStoreProfile } from '../helpers/storeProfile';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import Arrow from './Arrow';
@@ -16,6 +17,7 @@ const reply = 'I can’t answer questions yet. The assistant arrives in a later 
 type Message = { from: 'you' | 'assistant'; text: string };
 
 export default function ChatAssistant() {
+  const business = useStoreProfile().name.trim();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
@@ -61,8 +63,7 @@ export default function ChatAssistant() {
         <header className="chat-head">
           <img src="/images/stocksavvy-glass.png" alt="" width="30" height="30" />
           <div>
-            <h2>Assistant</h2>
-            <span className="chat-tag">Preview</span>
+            <h2>{business ? `Ask about ${business}` : 'Assistant'}</h2>
           </div>
           <button className="chat-close" aria-label="Close assistant" onClick={close}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>

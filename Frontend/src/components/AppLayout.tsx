@@ -1,57 +1,31 @@
-import { Link, Navigate, NavLink, Outlet } from 'react-router-dom';
-import { useRestoreAuthSession } from '../helpers/auth';
-import { glowPointer } from '../helpers/glowPointer';
-import SiteFooter from './SiteFooter';
-import Spinner from './Spinner';
-import Wordmark from './Wordmark';
+import { Navigate, Outlet } from 'react-router-dom';
+import ChatAssistant from './ChatAssistant';
+import PlanSidebar from './PlanSidebar';
+import { useSession } from '../helpers/SessionContext';
+import { useTabLoading } from '../helpers/tabLoading';
+import '../css/home.css';
+import '../css/item.css';
 import '../css/app.css';
 
-// Shell for signed-in screens (Calendar, Settings). It restores the session once and shares
-// it with its pages through the outlet, the same way AuthLayout does for login and POS.
-// These screens always use the landing page's dark theme.
+// Shell for the signed-in pages that are not the Daily plan (Calendar, Settings): the same sidebar,
+// painted sky and dark panels as the Daily plan. It restores the session once and shares it with its
+// pages through the outlet, the same way AuthLayout does for login and POS.
 export default function AppLayout() {
-  const session = useRestoreAuthSession();
+  const session = useSession();
+  useTabLoading(!session.sessionReady); // the load shows on the tab; the page waits quietly
 
-  if (!session.sessionReady) {
-    return (
-      <div className="theme-dark app-shell">
-        <div className="session-loading app-loading">
-          <Spinner label="Checking your session" />
-        </div>
-      </div>
-    );
-  }
-  if (!session.emailConfirmed) return <Navigate to="/login" replace />;
+  if (session.sessionReady && !session.emailConfirmed && !session.user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="theme-dark app-shell">
+    <div className="plan-page">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="app-header wrap">
-        <Link className="header-brand" to="/" aria-label="Stocksavvy home">
-          <img
-            className="header-logo"
-            src="/images/stocksavvy-glass.png"
-            alt=""
-            width="34"
-            height="34"
-          />
-          <Wordmark />
-        </Link>
-        <nav className="app-nav" aria-label="Your store">
-          <NavLink className="glow-pastel" {...glowPointer} to="/calendar">
-            Calendar
-          </NavLink>
-          <NavLink className="glow-pastel" {...glowPointer} to="/settings">
-            Settings
-          </NavLink>
-        </nav>
-      </header>
-      <main className="app-page wrap" id="main">
-        <Outlet context={session} />
+      <PlanSidebar />
+      <main className="plan-main item-main app-page" id="main">
+        {session.sessionReady && <Outlet context={session} />}
       </main>
-      <SiteFooter />
+      <ChatAssistant />
     </div>
   );
 }

@@ -2,7 +2,8 @@ import { Link, Outlet, useMatch } from 'react-router-dom';
 import Wordmark from './Wordmark';
 import { loginSlides } from '../helpers/heroSlides';
 import SiteFooter from './SiteFooter';
-import { useRestoreAuthSession } from '../helpers/auth';
+import { useSession } from '../helpers/SessionContext';
+import { useTabLoading } from '../helpers/tabLoading';
 import { useSlideshow } from '../helpers/useSlideshow';
 import '../css/auth.css';
 
@@ -11,7 +12,8 @@ export default function AuthLayout() {
   const signupMatch = useMatch('/signup');
   const connectMatch = useMatch('/connectPOS');
   const accountRoute = loginMatch ?? signupMatch ?? connectMatch;
-  const session = useRestoreAuthSession();
+  const session = useSession();
+  useTabLoading(!session.sessionReady);
   const { firstSlide, activeSlide } = useSlideshow(loginSlides.length);
 
   return (

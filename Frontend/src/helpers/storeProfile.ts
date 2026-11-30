@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { readLocal, writeLocal } from './localStore';
 
-// The store details the Privacy page says we keep: name, menu items, address, and hours.
+// The store details the Privacy page says we keep: name, menu items, address, and hours. Menu and hours
+// are no longer edited in Settings; they will come from the POS, so these fields keep their defaults for now.
 export type DayHours = { open: boolean; from: string; to: string };
 export type StoreKind = '' | 'restaurant' | 'cafe' | 'doughnut' | 'other';
 export type StoreProfile = {
@@ -78,6 +80,37 @@ export function loadProfile() {
   return readLocal(key, normalizeProfile);
 }
 
+// The store as the signed-in pages show it; it follows saves made in Settings.
+const changed = 'stocksavvy:store-changed';
+export function useStoreProfile() {
+  const [profile, setProfile] = useState(loadProfile);
+  useEffect(() => {
+    const sync = () => setProfile(loadProfile());
+    window.addEventListener(changed, sync);
+    return () => window.removeEventListener(changed, sync);
+  }, []);
+  return profile;
+}
+
+// Where the store is in its day, from the hours saved in Settings.
+export function openStatus(profile: StoreProfile, now: Date) {
+  const hours = profile.hours[now.getDay()];
+  if (!hours.open) return 'Closed today';
+  const at = (time: string) => {
+    const [hour, minute] = time.split(':').map(Number);
+    const date = new Date(now);
+    date.setHours(hour, minute, 0, 0);
+    return date;
+  };
+  const opens = at(hours.from);
+  const minutesLeft = Math.round((at(hours.to).getTime() - now.getTime()) / 60000);
+  if (now < opens) return `Opens at ${opens.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  if (minutesLeft <= 0) return 'Closed for the day';
+  return `Closes in ${minutesLeft >= 60 ? Math.floor(minutesLeft / 60) + ' h ' : ''}${minutesLeft % 60} min`;
+}
+
 export function saveProfile(profile: StoreProfile) {
-  return writeLocal(key, profile);
+  const saved = writeLocal(key, profile);
+  if (saved) window.dispatchEvent(new Event(changed)); // the sidebar and titles pick up the new name
+  return saved;
 }

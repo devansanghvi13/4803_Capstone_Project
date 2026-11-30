@@ -10,6 +10,7 @@ import ForgotPassword from '../components/ForgotPassword';
 import EmailVerification from '../components/EmailVerification';
 import { getEmailSession, postEmailAuth } from '../helpers/emailAuth';
 import { passwordLengthError } from '../helpers/password';
+import { useTabLoading } from '../helpers/tabLoading';
 
 export default function Login() {
   const { pathname, state, search } = useLocation();
@@ -25,6 +26,7 @@ export default function Login() {
   }, []);
   const [submitting, setSubmitting] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
+  useTabLoading(googlePending);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   const [notice, setNotice] = useState(
   new URLSearchParams(search).get('reason') === 'session_expired' ? 'Your session has expired. Please log in again.' : '');
@@ -114,7 +116,7 @@ export default function Login() {
       <h1 ref={heading} tabIndex={-1}>
         {signup ? 'Create account.' : 'Welcome back.'}
       </h1>
-      {(!sessionReady || googlePending) ? <div className="session-loading"><Spinner label={googlePending ? "Signing in with Google" : "Checking your session"} /></div> : (
+      {!sessionReady ? <div className="session-loading" aria-hidden="true" /> : googlePending ? <div className="session-loading"><Spinner label="Signing in with Google" /></div> : (
         <>
           <p>{signup ? 'Verify your email to get started.' : state?.verifiedEmail ? 'Your email is verified. Log in to continue.' : 'Log in to your Stocksavvy account.'}</p>
           {googleClientId ? (

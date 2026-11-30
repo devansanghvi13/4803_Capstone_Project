@@ -748,6 +748,10 @@ p {
 .insights-group li {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
   width: 350px;
   padding: 24px;
   /* Frosted glass card: translucent white, blurred backdrop, faint top highlight */
@@ -765,6 +769,18 @@ p {
     inset 0 0 0 1px #8c58391f,
     0 1px 2px #1b1f2712,
     0 14px 28px -16px #1b1f2759;
+}
+.insight-quote {
+  margin: 0;
+  line-height: 1.7;
+}
+.insight-source {
+  font-size: 13px;
+  font-weight: 600;
+  font-style: italic;
+  font-synthesis: style;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 .insight-quote-mark {
   color: #d98c5f;

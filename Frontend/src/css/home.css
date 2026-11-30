@@ -21,6 +21,10 @@
   background: url('/images/cloud-sky.svg') center / cover no-repeat, var(--cream);
 }
 
+/* The owner's chosen background (Settings). The default is the painted sky above. */
+:root[data-background='cream'] .plan-page { background-image: none; }
+:root[data-background='cream'] .plan-sidebar { border-color: #8c583933; }
+
 /* Sidebar: plain paper like the landing header. Inactive links stay flat; hover and the current page turn to glass. */
 .plan-sidebar {
   padding: 40px clamp(18px, 2vw, 32px);
@@ -31,11 +35,41 @@
   border-right: 1px solid #ffffffb3;
 }
 .plan-sidebar { display: flex; flex-direction: column; }
-.plan-brand { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; }
-.plan-brand .wordmark {
-  text-shadow: 0 2px 2px #1b1f2716, 0 5px 10px #1b1f2714;
+.sidebar-divider { display: none; }
+.sidebar-toggle {
+  margin: auto auto 8px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: var(--ink-soft);
+  background: var(--glass-body);
+  border: 1px solid var(--glass-edge);
+  border-radius: 8px;
+  box-shadow: var(--glass-lit);
 }
-.plan-store { margin: 4px 0 0 42px; font-size: 12px; line-height: 1.4; color: var(--muted); } /* sits under the wordmark, past the 34px logo and 8px gap */
+.sidebar-toggle[aria-expanded='true'] { width: 100%; }
+.plan-sidebar[data-collapsed='true'] :is(nav a, .plan-logout) { padding-inline: 11.5px; gap: 0; }
+.plan-sidebar[data-collapsed='true'] nav a { width: 42px; margin-left: 25px; }
+.plan-sidebar[data-collapsed='true'] .plan-mark { margin-left: 25px; }
+
+.plan-brand { display: flex; align-items: center; gap: 12px; }
+/* The business comes first: its initial in the same dark glass as the product mark, and its name in the display face */
+.plan-mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff3d, transparent 45%, #00000040), var(--ink-mid);
+  box-shadow: inset 0 1px 0 #ffffff40, 0 8px 16px -8px #1b1f2799;
+  font: 700 20px Outfit, Manrope, sans-serif;
+  color: var(--cream);
+}
+.plan-name { min-width: 0; font: 700 clamp(18px, 1.5vw, 22px)/1.15 Outfit, Manrope, sans-serif; letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere; text-shadow: 0 1px 0 #ffffff80; }
 .plan-sidebar nav { display: grid; gap: 6px; margin-top: 36px; }
 .plan-sidebar nav a {
   --glow-rest: 200deg;
@@ -44,6 +78,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
   padding: 12px 14px;
   font-weight: 600;
   font-size: 13px;
@@ -54,8 +91,6 @@
 }
 .plan-sidebar nav a svg { width: 17px; height: 17px; flex-shrink: 0; }
 .plan-sidebar nav [aria-current] { color: var(--ink); }
-/* The current page keeps a peach arc lit at rest; the others get it on hover (the shared .glow-pastel) */
-.plan-sidebar nav [aria-current]::after { opacity: 0.9; }
 
 /* Signed-in block pinned to the bottom of the sidebar */
 .plan-account { display: flex; flex-direction: column; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--tan-line); }
@@ -63,9 +98,18 @@
 .plan-account strong { display: block; color: var(--ink); font-weight: 600; }
 .plan-account .plan-account-error { margin: 8px 0 0; color: #a8452d; }
 .plan-account .plan-account-error:empty { margin: 0; }
-.plan-logout { --glow-rest: 200deg; display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; }
-.plan-logout svg { width: 18px; height: 18px; flex-shrink: 0; }
+.plan-account-actions { display: flex; gap: 8px; }
+:is(.plan-logout, .plan-settings-link) { display: flex; align-items: center; box-sizing: border-box; overflow: hidden; white-space: nowrap; }
+.plan-logout { flex: 1; min-width: 0; justify-content: flex-start; gap: 8px; padding-inline: 12px; font-size: 13px; }
+.plan-settings-link { flex: 0 0 auto; width: 42px; padding-inline: 0; justify-content: center; }
+:is(.plan-logout, .plan-settings-link) svg { width: 17px; height: 17px; flex-shrink: 0; }
 .plan-logout:disabled { opacity: .6; cursor: default; }
+/* StockSavvy steps back to a quiet credit at the foot of the sidebar */
+.plan-account .plan-powered { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.plan-powered img { width: 16px; height: 16px; }
+.plan-powered .wordmark { font-size: 13px; }
+.plan-account .plan-powered { white-space: nowrap; }
+@media (max-width: 1150px) { .plan-powered img { display: none; } }
 
 /* One glass recipe for the controls that matter: nav pills, date arrows, Kitchen view, Expand, Sign out.
    Per-row controls (Why?, quantity) stay quiet so the table is not a wall of raised objects. */
@@ -124,9 +168,11 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.plan-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.plan-heading { display: grid; gap: 6px; }
+.plan-date-label { font: 600 clamp(15px, 1.4vw, 18px) / 1.25 Outfit, Manrope, sans-serif; letter-spacing: -0.015em; color: var(--s-soft); }
+.plan-day-emphasis { font-weight: 700; color: var(--peach); }
 .plan-toolbar h1, .prep-heading h2, .factors h2 { margin: 0; line-height: 1.12; }
-.plan-toolbar h1 { font: 700 clamp(24px, 2.1vw, 30px)/1.1 Outfit, Manrope, sans-serif; letter-spacing: -.025em; color: var(--s-text); }
+.plan-toolbar h1 { font: 700 clamp(24px, 2.1vw, 30px)/1.1 Outfit, Manrope, sans-serif; letter-spacing: -.025em; color: var(--ink); }
 
 /* Status chip: tan while a draft, peach once confirmed */
 .plan-status {
@@ -142,9 +188,22 @@
 .prep-sheet .plan-status { background: var(--s-wash); color: var(--peach); border-color: #ffffff24; }
 .plan-status[data-confirmed='true'], .prep-sheet .plan-status[data-confirmed='true'] { background: var(--peach); color: var(--ink); border-color: var(--peach); }
 .plan-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
-/* The band takes the dark material from the shared rule further down */
-.plan-band { flex-shrink: 0; }
-.plan-toolbar { margin-top: 0; justify-content: space-between; }
+
+.plan-toolbar { margin-bottom: 14px; margin-top: 0; justify-content: space-between; }
+.prep-sheet .plan-toolbar {
+  --ink: var(--s-text);
+  --ink-soft: var(--s-soft);
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--s-line);
+}
+.prep-sheet .plan-toolbar :is(.plan-date button, .plan-secondary, .plan-view button[aria-pressed='true']) {
+  border-color: #ffffff24;
+}
+.prep-sheet .plan-toolbar :is(.plan-date button, .plan-secondary):hover:enabled {
+  background: linear-gradient(180deg, #ffffff2e 0%, #ffffff14 100%);
+  border-color: #ffffff3d;
+}
 .plan-nav { gap: 18px; }
 .plan-date { font-size: 15px; font-weight: 600; gap: 10px; }
 /* Day / Week: the chosen option is a white pill like the landing nav, the other is plain text */
@@ -204,7 +263,7 @@
 .plan-actions .button:disabled:hover { transform: none; filter: none; }
 
 /* Today's factors: raised frosted tiles (like the landing insight tiles) with a matte tan icon chip */
-.factors { margin-top: 12px; }
+.factors { margin-top: 0; }
 .factors h2 { font: 700 12px Manrope, sans-serif; letter-spacing: 0; color: var(--s-soft); }
 .factor-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 .factor {
@@ -244,7 +303,8 @@
 /* One panel in matte black with a soft reflection in the upper left, the same material as the hero's
    charcoal .ink-shape. Colors are variables so print can flip them back to dark on white. */
 .prep-sheet,
-.item-card {
+.item-card,
+.app-card {
   --s-text: #f4e9d8;
   --s-soft: #b9b1a4;
   --s-muted: #9a9489;
@@ -265,47 +325,56 @@
   -webkit-backdrop-filter: blur(12px) brightness(0.5) saturate(1.4);
   backdrop-filter: blur(12px) brightness(0.5) saturate(1.4);
   border: 1px solid #ffffff24;
-  border-radius: 28px;
+  border-radius: 22px;
   box-shadow: inset 2px 3px 3px #ffffff29, 6px 10px 16px -8px #1b1f2733, 18px 32px 46px -18px #1b1f2745;
 }
 .prep-sheet {
   display: flex;
   flex-direction: column;
-  padding: 18px clamp(18px, 2vw, 30px) 16px;
+  padding: 28px 28px;
 }
 .prep-section {
   display: flex;
   flex-direction: column;
-  flex: 1 1 0;
+  flex: 1;
   min-height: 0;
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--s-line);
 }
-:is(.plan-band, .prep-sheet) .plan-secondary,
-.plan-band .plan-date button { color: var(--s-text); border-color: #ffffff24; }
-:is(.plan-band, .prep-sheet) .plan-secondary:hover:enabled,
-.plan-band .plan-date button:hover:enabled { background: linear-gradient(180deg, #ffffff2e 0%, #ffffff14 100%); }
-/* Day / Week on dark */
-.plan-band .plan-view button { color: var(--s-soft); }
-.plan-band .plan-view button:hover { color: var(--s-text); }
-.plan-band .plan-view button[aria-pressed='true'] { color: var(--s-text); border-color: #ffffff24; }
 /* Primary actions on dark surfaces become cream glass (DESIGN.md; .theme-dark .button) */
-:is(.plan-band, .item-card) .button {
+:is(.item-card, .app-card) .button {
   color: #1b1f27;
   background-image: linear-gradient(180deg, #fffaf0 0%, #f2e6d2 55%, #e4d4b8 100%);
   border-color: #bfae8c;
   text-shadow: 0 1px 0 #ffffff80;
   box-shadow: inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #8c583933, 0 1px 2px #00000066, 0 8px 18px -8px #000000b3;
 }
-:is(.plan-band, .item-card) .button:before {
+:is(.item-card, .app-card) .button:before {
   background:
     linear-gradient(105deg, transparent 0%, #ffffff99 42%, #ffffff26 72%, transparent 100%) 16% 0 / 110px 100% no-repeat,
     linear-gradient(180deg, #ffffffb3 0%, #ffffff1a 100%);
 }
-:is(.plan-band, .item-card) .button:hover { filter: brightness(1.04); }
+:is(.item-card, .app-card) .button:hover { filter: brightness(1.04); }
 .prep-heading { justify-content: space-between; margin-bottom: 16px; }
 .prep-heading h2 { font-weight: 600; font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.035em; }
+.prep-preview { margin: 5px 0 0; font-size: 12px; color: var(--s-soft); }
+.prep-ai { font-weight: 700; }
+@media screen and (forced-colors: none) {
+  .prep-ai {
+    --spectrum-width: 30em;
+    background: linear-gradient(90deg, #93baff, #cfacff, #ffa8bc, #ffdc93, #88e1bc, #93baff)
+      0 center / var(--spectrum-width) 100% repeat-x;
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .prep-ai { animation: prep-ai-spectrum 4s linear infinite; }
+}
+@keyframes prep-ai-spectrum {
+  to { background-position-x: var(--spectrum-width); }
+}
 
 /* Fields: the glass recipe from the login form */
 .prep-sheet input {
@@ -396,6 +465,9 @@ th[data-selected='true'] .week-day {
   background: var(--glass-body);
   box-shadow: var(--glass-lit);
 }
+.prep-week [data-past='true'] { color: var(--s-muted); opacity: 0.45; }
+.prep-week thead th[data-past='true'] { opacity: 1; }
+.prep-week thead th[data-past='true'] .week-day { opacity: 0.45; }
 .prep-quantity {
   box-sizing: border-box;
   width: 68px;
@@ -461,47 +533,33 @@ th[data-selected='true'] .week-day {
 @media (prefers-reduced-motion: reduce) {
   .prep-detail-body, .prep-detail-body p, .prep-chevron { transition: none; }
 }
-.prep-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.prep-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; }
 .prep-foot .plan-note { margin: 0; color: var(--s-muted); }
 .prep-foot time { color: var(--s-soft); font-weight: 600; }
-.prep-expand { --glow-rest: 20deg; display: inline-flex; align-items: center; gap: 8px; }
-.prep-expand svg { width: 16px; height: 16px; }
-
-/* Expand and collapse morph the sheet between its card and the full screen (View Transitions API;
-   Home.tsx falls back to an instant swap where it is missing or motion is reduced) */
-.prep-sheet { view-transition-name: prep-sheet; }
-::view-transition-group(prep-sheet) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-::view-transition-old(prep-sheet), ::view-transition-new(prep-sheet) { height: 100%; mix-blend-mode: normal; }
-/* The old layout stays opaque underneath while the new one fades in on top, so the card never goes see-through */
-::view-transition-old(prep-sheet) { animation: none; }
-::view-transition-new(prep-sheet) { animation: sheet-in 0.22s ease-out both; }
-@keyframes sheet-in { from { opacity: 0; } }
-
-/* Expanded: the sheet fills the screen, the page behind is locked, and only the table scrolls if it must */
-.prep-sheet[data-full='true'] {
-  --sheet-base: var(--ink-mid); /* full screen: opaque, so the page behind does not show through */
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  padding: clamp(18px, 3vh, 32px) max(clamp(16px, 4vw, 56px), calc((100% - 1280px) / 2)) clamp(14px, 2.4vh, 24px);
-}
-.prep-sheet[data-full='true'] .prep-body { flex: 1; min-height: 0; overflow: auto; }
-.prep-sheet[data-full='true'] tbody th, .prep-sheet[data-full='true'] tbody td { padding-block: clamp(10px, 2.6vh, 24px); }
-.prep-sheet[data-full='true'] thead th { position: sticky; top: 0; z-index: 2; background: var(--sheet-head); }
 
 /* Desktop and tablet: the page is exactly one screen tall. Header and factors keep their height,
-   the prep sheet takes what is left, and only its table scrolls (header row stays put). */
+   the prep sheet fits its rows, and a long table scrolls (header row stays put). */
 @media (min-width: 851px) {
   .plan-page { height: 100dvh; min-height: 0; overflow: hidden; }
-  .plan-sidebar { overflow-y: auto; }
+  .plan-sidebar {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--sidebar-width, clamp(195px, 18vw, 252px));
+    overflow: hidden auto;
+  }
+  .plan-page { grid-template-columns: auto minmax(0, 1fr); }
+  .sidebar-divider {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 0 auto;
+    width: 12px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .sidebar-divider:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -2px; }
+  .plan-sidebar[data-dragging='true'] { user-select: none; }
   .plan-main {
     display: flex;
     flex-direction: column;
@@ -510,8 +568,10 @@ th[data-selected='true'] .week-day {
     padding-block: clamp(14px, 3dvh, 40px);
     padding-inline: max(clamp(30px, 4vw, 66px), 76px); /* leaves room for the assistant launcher */
   }
+  .plan-sidebar[data-collapsed='true'] { --sidebar-width: 118px; padding-inline: 13px; }
+  .plan-main:has(> .prep-sheet) { width: 100%; padding: clamp(18px, 3dvh, 32px) 24px 24px; overflow: hidden; }
   .plan-main > * { flex-shrink: 0; }
-  .plan-main > .prep-sheet { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .plan-main > .prep-sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .prep-sheet .prep-body { flex: 1; min-height: 0; overflow: auto; }
   .prep-scroll { overflow: visible; margin: 0; padding: 0; }
   .prep-sheet thead th { position: sticky; top: 0; z-index: 2; background: var(--sheet-head); }
@@ -519,10 +579,51 @@ th[data-selected='true'] .week-day {
 @media (max-width: 1279px) {
   .prep-drivers { display: none; }
 }
+@media screen and (min-width: 851px) and (prefers-reduced-motion: no-preference) {
+  .plan-sidebar { transition: width 560ms ease-in-out, padding-inline 560ms ease-in-out; }
+  .plan-sidebar .plan-mark { transition: margin-left 560ms ease-in-out; }
+  .plan-sidebar :is(nav a, .plan-logout, .plan-settings-link) {
+    transition: width 560ms ease-in-out, margin-left 560ms ease-in-out, padding-inline 560ms ease-in-out, gap 560ms ease-in-out, transform 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .plan-sidebar :is(.sidebar-label, .plan-name) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 280ms ease-in-out;
+  }
+  .plan-sidebar :is(.plan-powered, .plan-account p:not([role])) {
+    max-height: 48px;
+    overflow: hidden;
+    transition: opacity 280ms ease-in-out, max-height 420ms ease-in-out, margin 420ms ease-in-out;
+  }
+  .plan-sidebar .plan-account strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .plan-sidebar[data-collapsed='true'] :is(.sidebar-label, .plan-name) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .plan-sidebar[data-collapsed='true'] :is(.plan-powered, .plan-account p:not([role])) {
+    max-height: 0;
+    opacity: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+}
+@media (max-width: 850px), (prefers-reduced-motion: reduce) {
+  .plan-sidebar[data-collapsed='true'] :is(.sidebar-label, .plan-name, .plan-powered, .plan-account p:not([role])) { display: none; }
+}
 @media (max-width: 850px) {
   .plan-page { display: block; }
   .plan-sidebar { display: block; }
-  .plan-account { margin-top: 12px; padding-top: 12px; }
+  .plan-sidebar[data-collapsed='true'] { display: flex; flex-flow: row wrap; gap: 6px; align-items: center; }
+  .plan-sidebar[data-collapsed='true'] nav { margin: 0; gap: 2px; }
+  .plan-sidebar[data-collapsed='true'] .plan-account { padding: 0; margin: 0; border: 0; }
+  .sidebar-toggle { margin: 10px auto 6px; }
+  .plan-sidebar[data-collapsed='true'] .sidebar-toggle { margin: 0 0 0 auto; }
+  .plan-account { padding-top: 12px; }
   .prep-week tbody th { position: sticky; left: 0; z-index: 1; background: var(--ink-mid); }
   .prep-week thead th:first-child { position: sticky; left: 0; z-index: 1; }
   .plan-logout { width: auto; align-self: flex-start; }
@@ -544,13 +645,11 @@ th[data-selected='true'] .week-day {
 }
 @media screen and (max-height: 900px) {
   .plan-main { padding-block: clamp(10px, 1.8dvh, 16px); }
-  .plan-toolbar { margin-top: 12px; }
   .factors { margin-top: 10px; }
-  .prep-sheet { padding-top: 12px; }
   .prep-section { margin-top: 10px; padding-top: 10px; }
   .prep-heading { margin-bottom: 10px; }
   .prep-table th, .prep-table td { padding-block: clamp(2px, calc(5dvh - 33px), 8px); }
-  .prep-foot { margin-top: 10px; }
+  .prep-foot { padding-top: 10px; }
 }
 @media screen and (max-width: 850px) and (max-height: 900px) {
   .plan-sidebar { padding-block: 10px; }
@@ -559,10 +658,13 @@ th[data-selected='true'] .week-day {
   .prep-heading input { width: min(38%, 165px); }
   .plan-toolbar { gap: 8px; }
 }
+@media screen and (min-width: 851px) {
+  .prep-sheet[data-daily='true'] .prep-row > * { padding-block: clamp(6px, calc(5dvh - 27px), 18px); }
+}
 @media print {
-  .plan-band, .prep-sheet { --s-text: #1b1f27; --s-soft: #4b5058; --s-muted: #5b6068; --s-line: #d9d4ca; --s-wash: transparent; padding: 0; background: white; border: 0; box-shadow: none; }
+  .prep-sheet { --s-text: #1b1f27; --s-soft: #4b5058; --s-muted: #5b6068; --s-line: #d9d4ca; --s-wash: transparent; padding: 0; background: white; border: 0; box-shadow: none; }
   .plan-page { display: block; background: none; }
-  .plan-sidebar, .plan-actions, .plan-date button, .plan-view, .prep-heading input, .prep-expand, body:after { display: none; }
+  .plan-sidebar, .plan-actions, .plan-date button, .plan-view, .prep-heading input, body:after { display: none; }
   .prep-scroll { overflow: visible; margin: 0; padding: 0; }
   .prep-week [data-selected='true'], .prep-week .prep-total { background: none; }
   .plan-main { padding: 0; width: 100%; }

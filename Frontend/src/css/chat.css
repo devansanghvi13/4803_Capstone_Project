@@ -2,8 +2,8 @@
    the POS "What happens next" card for the window, and the login form's glass field. */
 .button.chat-launcher { /* .button.* so it outranks styles.css, which loads after this file */
   position: fixed;
-  right: 14px;
-  bottom: 14px;
+  right: 30px;
+  bottom: 26px;
   z-index: 30;
   width: 52px;
   height: 52px;
@@ -19,8 +19,8 @@
 
 .chat {
   position: fixed;
-  right: 14px;
-  bottom: 76px;
+  right: 30px;
+  bottom: 88px;
   z-index: 30;
   box-sizing: border-box;
   display: flex;

@@ -20,7 +20,6 @@ app = FastAPI() # create application object
 SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET) # create client for supabase
 
 TRUSTED_ORIGINS = ["https://www.trystocksavvy.com", "http://localhost:5173"]
-SESSION_COOKIE = "stocksavvy_session"
 
 app.add_middleware(
     CORSMiddleware,

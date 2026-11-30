@@ -28,10 +28,22 @@ const questions = [
 ];
 
 const discoveryInsights = [
-  'Local events can change demand after food orders have already been placed.',
-  'Sales data is available, but turning it into a preparation plan is often manual.',
-  'Different managers can make different production decisions from the same data.',
-  'Some owners prefer selling out. Others would rather have extra on hand.',
+  {
+    quote: 'Local events can change demand after food orders have already been placed.',
+    source: 'Midtown Bakery Owner',
+  },
+  {
+    quote: 'Sales data is available, but turning it into a preparation plan is often manual.',
+    source: 'North Metro Atlanta Cafe Owner',
+  },
+  {
+    quote: 'Different managers can make different production decisions from the same data.',
+    source: 'Coffee Shop Shift Manager',
+  },
+  {
+    quote: 'Some owners prefer selling out. Others would rather have extra on hand.',
+    source: 'Buckhead Cafe Owner',
+  },
 ];
 
 function FaqItem({
@@ -115,8 +127,13 @@ function DiscoveryInsights() {
               aria-hidden={copy === 1 ? true : undefined}
             >
               {discoveryInsights.map((insight) => (
-                <li key={insight}>
-                  <span className="insight-quote-mark" aria-hidden="true">“</span>{insight}<span className="insight-quote-mark" aria-hidden="true">”</span>
+                <li key={insight.quote}>
+                  <p className="insight-quote">
+                    <span className="insight-quote-mark" aria-hidden="true">“</span>
+                    {insight.quote}
+                    <span className="insight-quote-mark" aria-hidden="true">”</span>{' '}
+                    <span className="insight-source">— {insight.source}</span>
+                  </p>
                 </li>
               ))}
             </ul>
