@@ -330,10 +330,25 @@ a.app-secondary:hover,
   outline-offset: 2px;
 }
 .home-theme-swatch {
-  background: linear-gradient(90deg, #eee3d2 22%, #fffaf0 22% 32%, #252932 32% 90%, #fffaf0 90%);
+  background: linear-gradient(90deg, #eee3d2 22%, #fffefa 22% 32%, #f7ede1 32% 90%, #fffefa 90%);
 }
 .home-theme-swatch[data-theme='dark'] {
   background: linear-gradient(90deg, #252932 22%, #14161b 22% 32%, #fffaf0 32% 90%, #14161b 90%);
+}
+.settings .background-option:hover .background-swatch { border-color: var(--app-accent); }
+.settings .background-option input:checked + .background-swatch {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 1px var(--app-accent);
+}
+.settings .app-secondary:is(:hover:enabled, a:hover) { border-color: var(--app-accent); }
+.settings .settings-save .button {
+  color: var(--cream);
+  background-image: linear-gradient(180deg, var(--ink-top), var(--ink-mid) 55%, var(--ink));
+  border-color: var(--ink-edge);
+  text-shadow: 0 1px 1px #0b0d1166;
+}
+.settings .settings-save .button::before {
+  background: linear-gradient(180deg, #ffffff40, #ffffff0a);
 }
 
 /* Calendar */
@@ -614,7 +629,7 @@ a.app-secondary:hover,
   color: var(--app-accent);
 }
 
-:is(.calendar .app-card, .predictions .app-card, .item-card) {
+:is(.calendar .app-card, .predictions .app-card, .settings-list, .item-card) {
   --ink: #1b1f27;
   --s-text: var(--ink);
   --ink-soft: #4b5058;

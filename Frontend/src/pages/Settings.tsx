@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
+import type { AppLayoutContext } from '../components/AppLayout';
 import Spinner from '../components/Spinner';
-import { useSession } from '../helpers/SessionContext';
 import { glowPointer } from '../helpers/glowPointer';
 import {
   applyBackground,
@@ -19,7 +19,7 @@ import { useStoreProfile } from '../helpers/storeProfile';
 const supportEmail = 'support@trystocksavvy.com';
 
 export default function Settings() {
-  const { user, signOut } = useSession();
+  const { user, signOut, setWorkspaceTheme } = useOutletContext<AppLayoutContext>();
   const business = useStoreProfile().name.trim();
   const [saved, setSaved] = useState<BackgroundId>(loadBackground);
   const [background, setBackground] = useState<BackgroundId>(saved);
@@ -48,7 +48,10 @@ export default function Settings() {
     const backgroundSaved = background === saved || saveBackground(background);
     const themeSaved = theme === savedTheme || saveHomeTheme(theme);
     if (backgroundSaved) setSaved(background);
-    if (themeSaved) setSavedTheme(theme);
+    if (themeSaved) {
+      setSavedTheme(theme);
+      setWorkspaceTheme(theme);
+    }
     setStatus(backgroundSaved && themeSaved
       ? 'Changes saved.'
       : 'Some changes could not be saved. Your browser may be blocking site storage.');
@@ -109,7 +112,7 @@ export default function Settings() {
         <div className="setting setting-stack">
           <div>
             <h2 id="home-theme-title">Workspace theme</h2>
-            <p>Choose the appearance for Home, Predictions, and Events Calendar. Dark pairs a charcoal backdrop with a cream prep sheet on Home.</p>
+            <p>Dark uses a charcoal backdrop. Light uses your background choice below.</p>
           </div>
           <div className="background-options" role="radiogroup" aria-labelledby="home-theme-title">
             {homeThemes.map(option => (
@@ -134,7 +137,7 @@ export default function Settings() {
         <div className="setting setting-stack">
           <div>
             <h2 id="background-title">Background theme</h2>
-            <p>Choose the backdrop behind your plan. It previews here until you save.</p>
+            <p>Choose the backdrop used in Light theme.</p>
           </div>
           <div
             className="background-options"
