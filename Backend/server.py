@@ -12,7 +12,7 @@ from fastapi.responses import RedirectResponse
 
 load_dotenv()
 
-# API Key secrets
+# API Key secrets - Might want to move this lowkey to a different file for prod
 SUPABASE_SECRET = os.environ.get("SUPABASE_SECRET")
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 
