@@ -1,5 +1,5 @@
-import { breakdown, defaultSettings, effectInfo, planSummary, whyText } from './planData';
-import type { Item } from './planData';
+import { breakdown, defaultSettings, effectInfo, planSummary, whyText } from '../home/planData';
+import type { Item } from '../home/planData';
 
 // What the landing demo's assistant says. These are not a model's answers: they are built from the same sample
 // numbers as the plan on screen, so they always agree with it. The real assistant is a later phase.

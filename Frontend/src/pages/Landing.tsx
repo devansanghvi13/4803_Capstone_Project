@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import SiteFooter from '../components/SiteFooter';
-import SiteHeader from '../components/SiteHeader';
-import DailyPlanDemo from '../components/DailyPlanDemo';
-import { ContextSnippet, ControlSnippet, QuantitiesSnippet } from '../components/LandingSnippets';
-import Arrow from '../components/Arrow';
+import SiteFooter from '../components/shared/SiteFooter';
+import SiteHeader from '../components/shared/SiteHeader';
+import DailyPlanDemo from '../components/landing/DailyPlanDemo';
+import { ContextSnippet, ControlSnippet, QuantitiesSnippet } from '../components/landing/LandingSnippets';
+import Arrow from '../components/shared/Arrow';
 import '../css/landing.css';
 
 // Three things the plan gives you. They restate the FAQ: an informed starting point, the reasons

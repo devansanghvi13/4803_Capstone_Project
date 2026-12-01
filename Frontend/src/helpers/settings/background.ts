@@ -1,4 +1,4 @@
-import { readLocal, writeLocal } from './localStore';
+import { readLocal, writeLocal } from '../shared/localStore';
 
 // The signed-in pages are dark by default. The owner can switch the workspace to light (white).
 // It is kept in this browser for now; upgrade path: save it with the account's preferences.

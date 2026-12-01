@@ -1,7 +1,7 @@
-import Spinner from './Spinner';
+import Spinner from '../shared/Spinner';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { getEmailCooldown, startEmailCooldown } from '../helpers/emailCooldown';
-import { IncorrectEmailCode, postEmailAuth } from '../helpers/emailAuth';
+import { getEmailCooldown, startEmailCooldown } from '../../helpers/login/emailCooldown';
+import { IncorrectEmailCode, postEmailAuth } from '../../helpers/login/emailAuth';
 
 type Props = { email: string; onVerified: () => Promise<void>; onClose: () => void };
 

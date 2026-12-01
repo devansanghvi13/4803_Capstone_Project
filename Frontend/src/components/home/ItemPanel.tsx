@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { usePlans } from '../helpers/PlanContext';
-import { breakdown, emptyPlan, likelyRange, recommended, whyText } from '../helpers/planData';
-import type { Item } from '../helpers/planData';
-import '../css/item.css';
+import { usePlans } from '../../helpers/home/PlanContext';
+import { breakdown, emptyPlan, likelyRange, recommended, whyText } from '../../helpers/home/planData';
+import type { Item } from '../../helpers/home/planData';
+import '../../css/item.css';
 
 const reasons = ['Large pickup order', 'Weather changed', 'Event changed', 'Ran out last time', 'Staffing', 'Something else'];
 const signed = (value: number) => (value < 0 ? '\u2212' : '+') + Math.abs(value);

@@ -1,10 +1,10 @@
-import Spinner from '../components/Spinner';
+import Spinner from '../components/shared/Spinner';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { useAuthSession } from '../helpers/auth';
+import { useAuthSession } from '../helpers/login/auth';
 import cloverLogo from '../images/clover.svg';
 import toastLogo from '../images/toast.svg';
-import Arrow from '../components/Arrow';
+import Arrow from '../components/shared/Arrow';
 
 const isProd = String(import.meta.env.VITE_PROD).trim().toLowerCase() === 'true'; // 'true', 'True' and 'TRUE' all count
 

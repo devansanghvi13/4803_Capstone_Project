@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
-import { readLocal, writeLocal } from './localStore';
+import { readLocal, writeLocal } from '../shared/localStore';
 import { defaultSettings } from './planData';
 import type { Plan, Settings } from './planData';
 

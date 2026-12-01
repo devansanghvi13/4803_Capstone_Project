@@ -1,5 +1,5 @@
-import cloverLogo from '../images/clover.svg';
-import toastLogo from '../images/toast.svg';
+import cloverLogo from '../../images/clover.svg';
+import toastLogo from '../../images/toast.svg';
 
 export type Sync = { name: string | null; phase: 'idle' | 'connecting' | 'syncing' };
 

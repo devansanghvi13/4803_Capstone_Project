@@ -4,9 +4,9 @@ import DemoAssistant from './DemoAssistant';
 import DemoConnect from './DemoConnect';
 import type { DemoMessage } from './DemoAssistant';
 import type { Sync } from './DemoConnect';
-import { replyTo } from '../helpers/demoReplies';
-import { breakdown, confidenceLevel, defaultSettings, planSummary, recommended, sampleItems, whyText } from '../helpers/planData';
-import '../css/dailyPlanDemo.css';
+import { replyTo } from '../../helpers/landing/demoReplies';
+import { breakdown, confidenceLevel, defaultSettings, planSummary, recommended, sampleItems, whyText } from '../../helpers/home/planData';
+import '../../css/dailyPlanDemo.css';
 
 export const saturday = new Date(2026, 10, 7);
 export const demoItems = sampleItems.filter(item =>

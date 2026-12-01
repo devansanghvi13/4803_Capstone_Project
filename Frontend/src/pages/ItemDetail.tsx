@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import Arrow from '../components/Arrow';
-import ChatAssistant from '../components/ChatAssistant';
-import ItemPanel from '../components/ItemPanel';
-import WorkspaceNav from '../components/WorkspaceNav';
-import { loadHomeTheme } from '../helpers/background';
-import { dateKey, fromKey } from '../helpers/holidays';
-import { usePlans } from '../helpers/PlanContext';
-import { confidenceLevel, history, itemFromSlug, similarDays, whyText } from '../helpers/planData';
-import type { Item } from '../helpers/planData';
-import { useStoreProfile } from '../helpers/storeProfile';
+import Arrow from '../components/shared/Arrow';
+import ChatAssistant from '../components/workspace/ChatAssistant';
+import ItemPanel from '../components/home/ItemPanel';
+import WorkspaceNav from '../components/workspace/WorkspaceNav';
+import { loadHomeTheme } from '../helpers/settings/background';
+import { dateKey, fromKey } from '../helpers/calendar/holidays';
+import { usePlans } from '../helpers/home/PlanContext';
+import { confidenceLevel, history, itemFromSlug, similarDays, whyText } from '../helpers/home/planData';
+import type { Item } from '../helpers/home/planData';
+import { useStoreProfile } from '../helpers/settings/storeProfile';
 import '../css/home.css';
 import '../css/item.css';
 

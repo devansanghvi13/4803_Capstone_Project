@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import ChatAssistant from './ChatAssistant';
 import WorkspaceNav from './WorkspaceNav';
-import { loadHomeTheme, type HomeTheme } from '../helpers/background';
-import { useSession } from '../helpers/SessionContext';
-import { useTabLoading } from '../helpers/tabLoading';
-import '../css/home.css';
-import '../css/item.css';
-import '../css/app.css';
+import { loadHomeTheme, type HomeTheme } from '../../helpers/settings/background';
+import { useSession } from '../../helpers/login/SessionContext';
+import { useTabLoading } from '../../helpers/shared/tabLoading';
+import '../../css/home.css';
+import '../../css/item.css';
+import '../../css/app.css';
 
 // Shared workspace shell for Predictions, Calendar, and Settings.
 export type AppLayoutContext = ReturnType<typeof useSession> & {

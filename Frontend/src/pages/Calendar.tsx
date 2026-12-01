@@ -5,15 +5,15 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import Arrow from '../components/Arrow';
-import PageBand from '../components/PageBand';
+import Arrow from '../components/shared/Arrow';
+import PageBand from '../components/workspace/PageBand';
 import {
   dateKey,
   fromKey,
   holidaysFor,
   type Holiday,
-} from '../helpers/holidays';
-import { dayNames, loadProfile, useStoreProfile } from '../helpers/storeProfile';
+} from '../helpers/calendar/holidays';
+import { dayNames, useStoreProfile } from '../helpers/settings/storeProfile';
 
 const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -39,8 +39,8 @@ export default function Calendar() {
     const today = new Date();
     return { year: today.getFullYear(), month: today.getMonth() };
   });
-  const [hours] = useState(() => loadProfile().hours); // later: the POS's hours
-  const business = useStoreProfile().name.trim();
+  const { name, hours } = useStoreProfile();
+  const business = name.trim();
   const grid = useRef<HTMLTableElement>(null);
   const moveFocus = useRef(false);
 

@@ -1,10 +1,10 @@
-import Spinner from './Spinner';
+import Spinner from '../shared/Spinner';
 import PasswordField from './PasswordField';
 import VerificationSteps from './VerificationSteps';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { normalizePhone } from '../helpers/normalizePhone';
-import { passwordLengthError } from '../helpers/password';
+import { normalizePhone } from '../../helpers/login/normalizePhone';
+import { passwordLengthError } from '../../helpers/login/password';
 
 const resetSteps = {
   phone: { number: 1, label: 'Verified phone number', action: 'Text me a code', type: 'tel', autoComplete: 'tel' },

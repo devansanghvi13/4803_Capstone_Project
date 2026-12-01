@@ -1,11 +1,11 @@
 import { Link, Outlet, useMatch } from 'react-router-dom';
-import Wordmark from './Wordmark';
-import { loginSlides } from '../helpers/heroSlides';
-import SiteFooter from './SiteFooter';
-import { useSession } from '../helpers/SessionContext';
-import { useTabLoading } from '../helpers/tabLoading';
-import { useSlideshow } from '../helpers/useSlideshow';
-import '../css/auth.css';
+import Wordmark from '../shared/Wordmark';
+import { loginSlides } from '../../helpers/login/loginSlides';
+import SiteFooter from '../shared/SiteFooter';
+import { useSession } from '../../helpers/login/SessionContext';
+import { useTabLoading } from '../../helpers/shared/tabLoading';
+import { useSlideshow } from '../../helpers/login/useSlideshow';
+import '../../css/auth.css';
 
 // The two shapes behind the pictures: a tan one and a charcoal-glass one. Each page parks them in a different corner.
 const Blobs = () => (

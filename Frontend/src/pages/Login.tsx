@@ -1,15 +1,15 @@
-import Spinner from '../components/Spinner';
-import { startEmailCooldown } from '../helpers/emailCooldown';
-import PasswordField from '../components/PasswordField';
+import Spinner from '../components/shared/Spinner';
+import { startEmailCooldown } from '../helpers/login/emailCooldown';
+import PasswordField from '../components/login/PasswordField';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { supabase, useAuthSession } from '../helpers/auth';
+import { supabase, useAuthSession } from '../helpers/login/auth';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
-import ForgotPassword from '../components/ForgotPassword';
-import EmailVerification from '../components/EmailVerification';
-import { getEmailSession, postEmailAuth } from '../helpers/emailAuth';
-import { passwordLengthError } from '../helpers/password';
-import { useTabLoading } from '../helpers/tabLoading';
+import ForgotPassword from '../components/login/ForgotPassword';
+import EmailVerification from '../components/login/EmailVerification';
+import { getEmailSession, postEmailAuth } from '../helpers/login/emailAuth';
+import { passwordLengthError } from '../helpers/login/password';
+import { useTabLoading } from '../helpers/shared/tabLoading';
 
 export default function Login() {
   const { pathname, state, search } = useLocation();

@@ -1,17 +1,20 @@
 import os
-from urllib.parse import urlencode
+from dotenv import load_dotenv
+import asyncio
+
 import requests
-import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from dotenv import load_dotenv
-from supabase import create_client, AuthApiError
 from fastapi.responses import RedirectResponse
+import uvicorn
+
+from pydantic import BaseModel
+from supabase import create_client, AuthApiError
 
 from weather.weather import get_weather
 from webscraper.location import geocode
+
 from datetime import time
 
 
@@ -239,19 +242,51 @@ async def clover_connected(merchant_id: str, employee_id: str, client_id: str, c
             "token": token # needed also called bearer
         }).execute()
 
-    # Maybe this is where the /create/store can go as well?
+        await dummy_create_store(request) # TODO: CHANGE THIS FUNCTION FROM DUMMPY DATA 
 
     except:
-        raise HTTPException(status_code=502, detail="Clover did not return an access token.")
+        raise HTTPException(status_code=502, detail="Backend error occured.")
 
     return RedirectResponse(f"{os.environ.get('FRONTEND_URL')}/home")
-
-@app.get("/has/connected/POS")
-async def check_pos_connection(request: Request):
-    # function to check if the person has connected their POS system?
+    
+@app.get("/weather")
+def weather():
     pass
 
-@app.get("/dummy/create/store")
+@app.get("/store/details")
+async def store_details(requests: Request): # get the store details from backend
+    session_id = requests.cookies.get("session_id")
+    try:
+        db_response = SupabaseClient.auth.get_user(session_id)
+        UUID = db_response.user.id
+
+        columns = [
+            "store_name",
+            "store_address",
+            "store_lat",
+            "store_lon",
+            "monday_open",
+            "monday_close",
+            "tuesday_open",
+            "tuesday_close",
+            "wednesday_open",
+            "wednesday_close",
+            "thursday_open",
+            "thursday_close",
+            "friday_open",
+            "friday_close",
+            "saturday_open",
+            "saturday_close",
+            "sunday_open",
+            "sunday_close",
+        ]
+        store_data = SupabaseDB.table("store_data").select(*columns).eq("UUID", UUID).execute().data[0]
+        return store_data
+    except:
+        raise HTTPException(status_code=502, detail="Error: Store does not exist.")
+
+# HELPER FUNCTIONS TODO: Move to different files eventually
+
 async def dummy_create_store(request: Request):
     # This is for the demo
     # If we go further with the project we can pull the data from POS
@@ -302,18 +337,8 @@ async def dummy_create_store(request: Request):
 
         }).execute()
     except:
-        raise HTTPException(status_code=502, detail="Clover did not return an access token.")
+        raise HTTPException(status_code=502, detail="Failed to add dummy store into the database.")
     
-@app.get("/weather")
-def weather():
-
-    pass
-
-
-
-
-
-# HELPER FUNCTIONS
 def has_pos(user_id: str) -> bool:
     return bool(SupabaseDB.table("pos_information").select("UUID").eq("UUID", user_id).execute().data)
 

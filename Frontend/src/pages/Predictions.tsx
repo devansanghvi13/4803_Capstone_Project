@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Arrow from '../components/Arrow';
-import PageBand from '../components/PageBand';
-import { usePlans } from '../helpers/PlanContext';
-import { confidenceLevel, defaultSettings, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays } from '../helpers/planData';
-import type { Settings } from '../helpers/planData';
-import { useStoreProfile } from '../helpers/storeProfile';
+import Arrow from '../components/shared/Arrow';
+import PageBand from '../components/workspace/PageBand';
+import { usePlans } from '../helpers/home/PlanContext';
+import { confidenceLevel, defaultSettings, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays } from '../helpers/home/planData';
+import type { Settings } from '../helpers/home/planData';
+import { useStoreProfile } from '../helpers/settings/storeProfile';
 import '../css/predictions.css';
 
 const gtMiles = 0.8; // the sample's one local event

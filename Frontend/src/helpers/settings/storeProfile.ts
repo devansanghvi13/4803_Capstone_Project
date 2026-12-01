@@ -1,14 +1,15 @@
-import { useState } from 'react';
-import { readLocal } from './localStore';
+import { useSyncExternalStore } from 'react';
+import type { StoreDetails } from '../home/storeDataAPI';
+import { readLocal, writeLocal } from '../shared/localStore';
 
-// The store details the Privacy page says we keep: name, menu items, address, and hours. Menu and hours
-// are no longer edited in Settings; they will come from the POS, so these fields keep their defaults for now.
 export type DayHours = { open: boolean; from: string; to: string };
 export type StoreKind = '' | 'restaurant' | 'cafe' | 'doughnut' | 'other';
 export type StoreProfile = {
   name: string;
   kind: StoreKind;
   address: string;
+  latitude: string | null;
+  longitude: string | null;
   hours: DayHours[]; // Indexed like Date.getDay(): 0 is Sunday.
   menu: string[];
 };
@@ -28,7 +29,7 @@ export const dayNames = [
   'Thursday',
   'Friday',
   'Saturday',
-];
+] as const;
 
 const key = 'stocksavvy:store';
 const timePattern = /^\d{2}:\d{2}$/;
@@ -37,6 +38,8 @@ export const defaultProfile: StoreProfile = {
   name: '',
   kind: '',
   address: '',
+  latitude: null,
+  longitude: null,
   hours: dayNames.map(() => ({ open: true, from: '07:00', to: '15:00' })),
   menu: [],
 };
@@ -67,6 +70,8 @@ function normalizeProfile(value: unknown): StoreProfile {
       ? (saved.kind as StoreKind)
       : '',
     address: typeof saved.address === 'string' ? saved.address : '',
+    latitude: typeof saved.latitude === 'string' ? saved.latitude : null,
+    longitude: typeof saved.longitude === 'string' ? saved.longitude : null,
     hours: defaultProfile.hours.map((fallback, i) =>
       normalizeDay(hours[i], fallback),
     ),
@@ -76,13 +81,50 @@ function normalizeProfile(value: unknown): StoreProfile {
   };
 }
 
-export function loadProfile() {
-  return readLocal(key, normalizeProfile);
+let profile = readLocal(key, normalizeProfile);
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
 
-// The store as the signed-in pages show it.
+function loadProfile() {
+  return profile;
+}
+
+export function saveStoreProfile(store: StoreDetails) {
+  const hours = dayNames.map((day): DayHours => {
+    const weekday = day.toLowerCase() as Lowercase<typeof day>;
+    const opens = store[`${weekday}_open`];
+    const closes = store[`${weekday}_close`];
+    return {
+      open: opens !== null && closes !== null,
+      from: opens?.slice(0, 5) ?? '',
+      to: closes?.slice(0, 5) ?? '',
+    };
+  });
+
+  profile = {
+    ...profile,
+    name: store.store_name,
+    address: store.store_address,
+    latitude: store.store_lat,
+    longitude: store.store_lon,
+    hours,
+  };
+  writeLocal(key, profile);
+  listeners.forEach(listener => listener());
+}
+
+export function clearStoreProfile() {
+  profile = defaultProfile;
+  writeLocal(key, null);
+  listeners.forEach(listener => listener());
+}
+
 export function useStoreProfile() {
-  return useState(loadProfile)[0];
+  return useSyncExternalStore(subscribe, loadProfile);
 }
 
 // Where the store is in its day, from the hours saved in Settings.

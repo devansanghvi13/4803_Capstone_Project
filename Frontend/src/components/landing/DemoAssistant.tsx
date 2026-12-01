@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { demoQuestions } from '../helpers/demoReplies';
+import { demoQuestions } from '../../helpers/landing/demoReplies';
 
 export type DemoMessage = { from: 'you' | 'assistant'; text: string };
 

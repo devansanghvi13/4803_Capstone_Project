@@ -1,8 +1,8 @@
-import { useStoreProfile } from '../helpers/storeProfile';
+import { useStoreProfile } from '../../helpers/settings/storeProfile';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import Arrow from './Arrow';
-import '../css/chat.css';
+import Arrow from '../shared/Arrow';
+import '../../css/chat.css';
 
 // The assistant is a later-phase feature (PRODUCT.md), so this is the interface only: it is labeled
 // Preview and says so when asked. Upgrade path: replace `reply` with a call to the assistant endpoint.

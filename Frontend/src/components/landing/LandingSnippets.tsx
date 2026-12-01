@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Count from './Count';
 import { demoItems, saturday } from './DailyPlanDemo';
-import { useGlare } from '../helpers/useGlare';
-import { breakdown, confidenceLevel, defaultSettings, factors, likelyRange, planSummary } from '../helpers/planData';
+import { useGlare } from '../../helpers/landing/useGlare';
+import { breakdown, confidenceLevel, defaultSettings, factors, likelyRange, planSummary } from '../../helpers/home/planData';
 
 // The three feature cards, each a small working piece of the real app on the same sample numbers as the big demo.
 // Each one is something the owner really does: tune what the forecast uses, read how sure it is, change a number.

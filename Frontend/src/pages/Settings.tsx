@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import type { AppLayoutContext } from '../components/AppLayout';
-import Spinner from '../components/Spinner';
-import { homeThemes, loadHomeTheme, saveHomeTheme } from '../helpers/background';
-import { useStoreProfile } from '../helpers/storeProfile';
+import type { AppLayoutContext } from '../components/workspace/AppLayout';
+import Spinner from '../components/shared/Spinner';
+import { homeThemes, loadHomeTheme, saveHomeTheme } from '../helpers/settings/background';
+import { useStoreProfile } from '../helpers/settings/storeProfile';
 
 const supportEmail = 'support@trystocksavvy.com';
 

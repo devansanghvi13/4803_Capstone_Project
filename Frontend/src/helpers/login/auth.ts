@@ -1,6 +1,7 @@
 import { createClient, type User } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { clearStoreProfile } from '../settings/storeProfile';
 import { getEmailSession, postEmailAuth, type EmailAccount } from './emailAuth';
 
 export const supabase = createClient(
@@ -28,6 +29,8 @@ export function useRestoreAuthSession() {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
     }
+
+    clearStoreProfile();
   }
 
   return { user, emailAccount, setEmailAccount, sessionReady, emailConfirmed, posConnected, signOut };

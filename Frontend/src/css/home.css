@@ -25,6 +25,7 @@
   --mark-ink: #f2f1ee;
   --app-accent: #b3653a;
   --gold-text: linear-gradient(180deg, #c8793f 0%, #8f512b 100%);
+  --recommendation-colors: #875032, #874f69, #705483, #486988, #875032;
   --shimmer-a: #704426;
   --shimmer-b: #b3653a;
   /* Controls: a plain raised pill, no glare */
@@ -294,7 +295,7 @@
 @media screen and (forced-colors: none) {
   .prep-ai[data-intro='true'] {
     --spectrum-width: 12em;
-    background: linear-gradient(90deg, var(--shimmer-a, #efc7ad), var(--shimmer-b, #fffaf0) 25%, var(--shimmer-a, #efc7ad) 50%, var(--shimmer-b, #fffaf0) 75%, var(--shimmer-a, #efc7ad))
+    background: linear-gradient(90deg, var(--recommendation-colors))
       0 center / var(--spectrum-width) 100% repeat-x;
     background-clip: text;
     color: transparent;
@@ -562,6 +563,7 @@ th[data-selected='true'] .week-day {
     --mark-ink: #fffefa;
     --accent-ink: #f0cfa8;
     --app-accent: #e6b98f;
+    --recommendation-colors: #f6d9bd, #efc4cf, #d4c7e6, #b9cdea, #f6d9bd;
     --shimmer-a: #efc7ad;
     --shimmer-b: #fffaf0;
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f4e9d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");

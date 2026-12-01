@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useStoreProfile } from '../helpers/storeProfile';
+import { useStoreProfile } from '../helpers/settings/storeProfile';
 
 const navLinks = [
   { to: '/home', label: 'Daily plan' },

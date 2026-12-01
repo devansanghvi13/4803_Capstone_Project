@@ -1,5 +1,5 @@
 import { type ComponentProps, useId, useState } from 'react';
-import { minPasswordLength } from '../helpers/password';
+import { minPasswordLength } from '../../helpers/login/password';
 
 type Props = Pick<ComponentProps<'input'>, 'autoComplete' | 'name' | 'onChange' | 'ref' | 'required'> & {
   label: string;
