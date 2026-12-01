@@ -5,7 +5,7 @@ import DemoConnect from './DemoConnect';
 import type { DemoMessage } from './DemoAssistant';
 import type { Sync } from './DemoConnect';
 import { replyTo } from '../../helpers/landing/demoReplies';
-import { breakdown, confidenceLevel, defaultSettings, planSummary, recommended, sampleItems, whyText } from '../../helpers/home/planData';
+import { breakdown, confidenceLevel, defaultSettings, planSummary, recommended, sampleItems } from '../../helpers/home/planData';
 import '../../css/dailyPlanDemo.css';
 
 export const saturday = new Date(2026, 10, 7);
@@ -31,7 +31,7 @@ function offsetWithin(el: HTMLElement, root: HTMLElement) {
 type Step = { target: string; caption: string; hold: number; zoom?: number; zoomOut?: number; act: (later: (ms: number, fn: () => void) => void) => void };
 
 // The owner's morning, in miniature and on the same numbers as the real app: connect a point of sale in one tap,
-// read the answer for today, tap Why? on a number, change a quantity with your own judgment, check tomorrow, and
+// read the answer for today, open an item to see what is behind its number, change a quantity with your own judgment, check tomorrow, and
 // ask the assistant. It plays by itself, a cursor and a caption walking through that morning, and cannot be
 // touched: it is a film of the app, not a toy.
 export default function DailyPlanDemo() {
@@ -40,7 +40,6 @@ export default function DailyPlanDemo() {
   const [pos, setPos] = useState(''); // the connected point of sale
   const [dayIndex, setDayIndex] = useState(0); // 0 is today, 1 is tomorrow
   const [selectedName, setSelectedName] = useState('Butter croissant');
-  const [open, setOpen] = useState(''); // the item whose Why? is open
   const [offset, setOffset] = useState<Record<string, number>>({}); // the owner's changes, per day and item
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<DemoMessage[]>([]);
@@ -100,7 +99,7 @@ export default function DailyPlanDemo() {
 
   function restart() {
     setScene('connect'); setSync({ name: null, phase: 'idle' }); setPos('');
-    setDayIndex(0); setSelectedName('Butter croissant'); setOpen(''); setOffset({});
+    setDayIndex(0); setSelectedName('Butter croissant'); setOffset({});
     setChatOpen(false); setMessages([]); setThinking(false); setDraft('');
   }
 
@@ -148,8 +147,8 @@ export default function DailyPlanDemo() {
       { target: 'connect-Clover', caption: 'Connecting takes one tap. The owner picks their point of sale and approves access.', hold: 3900, zoom: 1.15, zoomOut: 600, act: () => connect('Clover') },
       { target: 'headline', caption: 'The next morning, the owner reads the answer for today.', hold: 2400, act: () => {} },
       { target: 'figures', caption: 'Two numbers: how much to prep, and how that compares with a usual Saturday.', hold: 2800, zoom: 1.25, act: () => {} },
-      { target: 'why-Chocolate chip cookie', caption: 'Taps Why? on the biggest lift to see the reason.', hold: 3000, act: () => { setSelectedName('Chocolate chip cookie'); setOpen('Chocolate chip cookie'); } },
-      { target: 'row-Almond croissant', caption: 'Almond croissant is a low-confidence call, so opens it.', hold: 2400, act: () => { setSelectedName('Almond croissant'); setOpen(''); } },
+      { target: 'row-Chocolate chip cookie', caption: 'Opens the biggest lift to see what is behind the number.', hold: 3000, act: () => setSelectedName('Chocolate chip cookie') },
+      { target: 'row-Almond croissant', caption: 'Almond croissant is a low-confidence call, so opens it.', hold: 2400, act: () => setSelectedName('Almond croissant') },
       { target: 'minus', caption: 'Knows Saturday mornings run slow here. Takes two off.', hold: 1500, zoom: 1.25, act: () => setOffset(o => ({ ...o, [almond]: (o[almond] ?? 0) - 1 })) },
       { target: 'minus', caption: 'Takes two off.', hold: 2200, zoom: 1.25, act: () => setOffset(o => ({ ...o, [almond]: (o[almond] ?? 0) - 1 })) },
       { target: 'tomorrow', caption: 'Then checks what tomorrow looks like.', hold: 2500, act: () => setDayIndex(1) },
@@ -262,7 +261,6 @@ export default function DailyPlanDemo() {
                   {summary.rows.map(row => {
                     const quantity = planned(row.item.name, row.total);
                     const delta = row.total - row.baseline;
-                    const isOpen = open === row.item.name;
                     return (
                       <div className="plan-demo-item" key={row.item.name} data-selected={row.item.name === selectedName}>
                         <button type="button" className="plan-demo-row" aria-pressed={row.item.name === selectedName} aria-controls="demo-forecast" data-tour={`row-${row.item.name}`}>
@@ -277,12 +275,6 @@ export default function DailyPlanDemo() {
                           </span>
                           <span className="lp-meter" data-level={confidenceLevel[row.item.confidence]} aria-hidden="true"><i /><i /><i /></span>
                         </button>
-                        <button type="button" className="plan-demo-why" aria-expanded={isOpen} data-tour={`why-${row.item.name}`}>
-                          Why?<span aria-hidden="true" />
-                        </button>
-                        <div className="plan-demo-reason" data-open={isOpen} inert={!isOpen}>
-                          <div><p><strong>{row.item.confidence} confidence.</strong> {whyText(row.item, defaultSettings)}</p></div>
-                        </div>
                       </div>
                     );
                   })}

@@ -1,9 +1,7 @@
-import { Fragment } from 'react';
 import {
   breakdown,
   confidenceLevel,
   recommended,
-  whyText,
 } from '../../helpers/home/planData';
 import type { Item, Plan, Settings } from '../../helpers/home/planData';
 import { signedQuantity } from '../../helpers/home/signedQuantity';
@@ -16,9 +14,7 @@ type Props = {
   selectedName: string;
   biggestLift: string;
   maxRecommended: number;
-  expandedName: string;
   onSelect: (name: string) => void;
-  onToggleDetails: (name: string) => void;
 };
 
 export default function DailyPlanTable({
@@ -29,9 +25,7 @@ export default function DailyPlanTable({
   selectedName,
   biggestLift,
   maxRecommended,
-  expandedName,
   onSelect,
-  onToggleDetails,
 }: Props) {
   return (
     <table className="prep-table">
@@ -44,7 +38,6 @@ export default function DailyPlanTable({
           <th scope="col" className="prep-confidence">
             Confidence
           </th>
-          <th scope="col">Details</th>
         </tr>
       </thead>
       <tbody>
@@ -55,8 +48,8 @@ export default function DailyPlanTable({
           const change = rec - breakdown(item, day, settings).baseline;
           const isTop = item.name === biggestLift;
           return (
-            <Fragment key={item.name}>
               <tr
+                key={item.name}
                 className="prep-row"
                 data-top={isTop}
                 data-selected={item.name === selectedName}
@@ -108,37 +101,7 @@ export default function DailyPlanTable({
                   </span>
                   {item.confidence}
                 </td>
-                <td>
-                  <button
-                    className="prep-why"
-                    aria-label={'Why this quantity for ' + item.name + '?'}
-                    aria-expanded={expandedName === item.name}
-                    onClick={() => onToggleDetails(item.name)}
-                  >
-                    Why?
-                    <span className="prep-chevron" aria-hidden="true" />
-                  </button>
-                </td>
               </tr>
-              <tr
-                className="prep-detail"
-                data-open={expandedName === item.name}
-              >
-                <td colSpan={4}>
-                  <div
-                    className="prep-detail-body"
-                    inert={expandedName !== item.name}
-                  >
-                    <div>
-                      <p>
-                        <strong>{item.confidence} confidence.</strong>{' '}
-                        {whyText(item, settings)}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </Fragment>
           );
         })}
       </tbody>

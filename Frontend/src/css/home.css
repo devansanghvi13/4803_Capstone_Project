@@ -260,6 +260,11 @@
 .answer-figures dt { order: 2; font-size: 12px; font-weight: 600; color: var(--s-muted); }
 .answer-figures dd { margin: 0; font: 700 clamp(38px, 4.2vw, 60px) / 1 Outfit, Manrope, sans-serif; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--s-text); }
 .answer-figures dd[data-sign='up'] { background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* On the Daily plan the table is the main thing, so its band stays compact */
+.home-page .plan-answer { padding: 12px 24px; }
+.home-page .plan-answer .answer-headline { font-size: clamp(20px, 2vw, 28px); }
+.home-page .answer-figures { gap: 28px; }
+.home-page .answer-figures dd { font-size: clamp(28px, 2.9vw, 40px); }
 @media (max-width: 700px) {
   .plan-answer { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; }
   .answer-figures > div { justify-items: start; }
@@ -304,7 +309,7 @@
   padding: 28px 28px;
 }
 .prep-heading { justify-content: space-between; margin-bottom: 16px; }
-.prep-heading h2 { font-weight: 600; font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.035em; }
+.prep-heading h2 { font-weight: 700; font-size: clamp(26px, 2.5vw, 34px); letter-spacing: -.04em; font-family: Outfit, Manrope, sans-serif; }
 .prep-ai { color: var(--s-text); font-weight: 700; }
 @media screen and (forced-colors: none) {
   .prep-ai[data-intro='true'] {
@@ -362,7 +367,6 @@
 .prep-table tbody tr { border-top: 0; }
 .prep-table tbody td { font-size: 14px; font-weight: 500; }
 .prep-table th:last-child, .prep-table td:last-child { text-align: left; }
-.prep-table td:has(.prep-why) { text-align: right; }
 .prep-table tbody th { font-size: 15px; font-weight: 600; }
 .prep-table tbody th span { display: inline; margin: 0; font-size: 12px; font-weight: 500; }
 .prep-table small { display: block; color: var(--s-muted); font-size: 12px; font-weight: 500; }
@@ -371,7 +375,6 @@
 .prep-item-link:hover { color: var(--hover-gold); text-decoration: underline; text-underline-offset: 3px; }
 .prep-table:not(.prep-week) thead th:nth-child(2) { width: 150px; }
 .prep-table:not(.prep-week) thead th:nth-child(3) { width: 118px; }
-.prep-table:not(.prep-week) thead th:nth-child(4) { width: 76px; }
 .prep-table .prep-number, .prep-table td strong { font: 600 22px Outfit, sans-serif; letter-spacing: -0.02em; }
 .prep-bar { display: block; width: 96px; height: 4px; margin-top: 7px; border-radius: 2px; background: var(--s-wash); overflow: hidden; }
 .prep-bar i { display: block; height: 100%; border-radius: 2px; background: var(--gold-text); transform-origin: left; }
@@ -389,7 +392,7 @@
 .prep-meter[data-level='1'] i:nth-child(-n + 1),
 .prep-meter[data-level='2'] i:nth-child(-n + 2),
 .prep-meter[data-level='3'] i { background: var(--s-text); }
-.prep-table:not(.prep-week) tbody tr:not(.prep-detail):hover > * { background: color-mix(in srgb, var(--hover-gold) 9%, transparent); }
+.prep-table:not(.prep-week) tbody tr:hover > * { background: color-mix(in srgb, var(--hover-gold) 9%, transparent); }
 
 /* Week view: items down, days across, one total per item */
 .prep-scroll { overflow-x: auto; margin-inline: -6px; padding-inline: 6px; }
@@ -423,61 +426,6 @@ th[data-selected='true'] .week-day {
 .prep-week thead th[data-past='true'] { opacity: 1; }
 .prep-week thead th[data-past='true'] .week-day { opacity: 0.45; }
 .prep-adjusted { color: var(--app-accent); }
-.prep-why {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--s-soft);
-  font: 600 12px Manrope, sans-serif;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-.prep-why:hover, .prep-why[aria-expanded='true'] { color: var(--hover-gold); text-decoration: underline; text-underline-offset: 3px; }
-.prep-why:focus-visible { outline-offset: 3px; }
-.prep-chevron {
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-1px) rotate(45deg);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.prep-why[aria-expanded='true'] .prep-chevron { transform: translateY(1px) rotate(225deg); }
-/* "Why?" detail: the row stays in the table and eases open (grid rows 0fr to 1fr), the text slides in as it fades */
-.prep-table .prep-detail td { padding: 0; border-bottom: 0; background: none; }
-.prep-detail-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-}
-.prep-detail[data-open='true'] .prep-detail-body { grid-template-rows: 1fr; opacity: 1; }
-.prep-detail-body > div {
-  min-height: 0;
-  overflow: hidden;
-  /* A recessed drawer across the whole row */
-  background: var(--s-wash);
-  box-shadow: inset 0 1px 0 var(--s-line);
-}
-.prep-detail-body p {
-  margin: 0;
-  padding: 14px 10px; /* text lines up with the item name */
-  color: var(--s-soft);
-  font-size: 14px;
-  line-height: 1.6;
-  transform: translateY(-8px);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.prep-detail[data-open='true'] .prep-detail-body p { transform: translateY(0); }
-.prep-table .prep-detail strong { font: 700 14px Manrope, sans-serif; color: var(--s-text); }
-@media (prefers-reduced-motion: reduce) {
-  .prep-detail-body, .prep-detail-body p, .prep-chevron { transition: none; }
-}
 .prep-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; }
 .prep-foot .plan-note { margin: 0; color: var(--s-muted); }
 .prep-foot time { color: var(--s-soft); font-weight: 600; }
@@ -503,7 +451,18 @@ th[data-selected='true'] .week-day {
   .prep-sheet thead th { position: sticky; top: 0; z-index: 2; background: linear-gradient(var(--sheet-head), var(--sheet-head)), var(--card-solid); }
 }
 /* Table on the left, what is moving the plan on the right. The week view has no side column. */
-.plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 31vw, 410px); gap: 14px; align-items: stretch; }
+.plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 31vw, 410px); column-gap: 14px; row-gap: 14px; align-items: stretch; }
+/* Nothing selected: the table has the whole row. Picking an item opens the detail column and the table eases over. */
+.plan-grid[data-single='true'] { grid-template-columns: minmax(0, 1fr) 0px; column-gap: 0px; }
+@media (prefers-reduced-motion: no-preference) {
+  .plan-grid { transition: grid-template-columns 0.6s cubic-bezier(0.22, 1, 0.36, 1), column-gap 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .plan-detail { transition: opacity 0.3s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.6s; }
+  .plan-detail[data-open='true'] { transition: opacity 0.45s ease 0.15s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  /* Choosing a different item: the panel's content rises in again */
+  .plan-detail[data-open='true'] > .item-card { animation: detail-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+.plan-detail[data-open='false'] { opacity: 0; visibility: hidden; transform: translateX(28px); pointer-events: none; }
+@keyframes detail-in { from { opacity: 0; transform: translateY(10px); } }
 .plan-detail { min-width: 0; min-height: 0; }
 .plan-detail { align-self: start; max-height: 100%; }
 .plan-detail > .item-card { height: auto; max-height: 100%; padding: 20px 22px; overflow: auto; }
@@ -517,9 +476,10 @@ th[data-selected='true'] .week-day {
   /* The table card is as tall as its rows, up to the space available, then the rows scroll */
   .plan-grid { grid-auto-rows: minmax(0, max-content); }
 }
-.plan-grid[data-week='true'] { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1000px) {
-  .plan-grid { grid-template-columns: minmax(0, 1fr); }
+  .plan-grid, .plan-grid[data-single='true'] { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .plan-detail[data-open='false'] { display: none; transform: none; }
+  .plan-detail[data-open='true'] { animation: detail-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .home-page .plan-main { overflow-y: auto; }
 }
 @media (max-width: 850px) {

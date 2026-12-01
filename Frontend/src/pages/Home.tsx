@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/shared/Arrow';
 import Spinner from '../components/shared/Spinner';
@@ -87,7 +87,6 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
   const { plans, settings } = usePlans();
   const store = useStoreProfile();
   const [search, setSearch] = useState('');
-  const [expanded, setExpanded] = useState('');
   const [selectedName, setSelectedName] = useState('');
   const [view, setView] = useState<'day' | 'week'>('day');
   const [searchParams] = useSearchParams();
@@ -186,10 +185,11 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
         : best,
     { name: '', change: 0 },
   ).name;
-  const selected =
-    sampleItems.find((item) => item.name === selectedName) ??
-    sampleItems.find((item) => item.name === biggestLift) ??
-    sampleItems[0];
+  const selected = sampleItems.find((item) => item.name === selectedName); // nothing is open until the owner picks an item
+  // The panel stays mounted while it slides away, so it keeps showing the last item it had
+  const lastSelected = useRef(selected);
+  if (selected) lastSelected.current = selected;
+  const shown = selected ?? lastSelected.current;
   const activeFactors = factors
     .filter((factor) => !('quiet' in factor) && factor.label !== 'Weather')
     .map((factor) => ({
@@ -225,7 +225,7 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
     if (rowBox.top < view.top) box.scrollTop -= view.top - rowBox.top;
     else if (rowBox.bottom > view.bottom)
       box.scrollTop += rowBox.bottom - view.bottom;
-  }, [selected.name]);
+  }, [selectedName]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
@@ -243,7 +243,6 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
     const next = new Date(weekAnchor);
     next.setDate(next.getDate() + offset * 7);
     setWeekAnchor(next);
-    setExpanded('');
     setSearch('');
   }
 
@@ -292,13 +291,7 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
               <button aria-pressed={!week} onClick={() => setView('day')}>
                 Day
               </button>
-              <button
-                aria-pressed={week}
-                onClick={() => {
-                  setView('week');
-                  setExpanded('');
-                }}
-              >
+              <button aria-pressed={week} onClick={() => setView('week')}>
                 Week
               </button>
             </div>
@@ -343,7 +336,7 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
           />
         )}
 
-        <div className="plan-grid" data-week={week}>
+        <div className="plan-grid" data-single={week || !selected}>
           <section
             aria-labelledby="prep-heading"
             className="prep-sheet"
@@ -384,14 +377,10 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
                   day={targetDay}
                   plan={plan}
                   settings={settings}
-                  selectedName={selected.name}
+                  selectedName={selectedName}
                   biggestLift={biggestLift}
                   maxRecommended={maxRec}
-                  expandedName={expanded}
-                  onSelect={setSelectedName}
-                  onToggleDetails={(name) =>
-                    setExpanded(expanded === name ? '' : name)
-                  }
+                  onSelect={(name) => setSelectedName(selectedName === name ? '' : name)}
                 />
               )}
               {items.length === 0 && (
@@ -416,22 +405,29 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
             )}
           </section>
           {!week && (
-            <aside className="plan-detail" aria-label="Selected item">
-              <ItemPanel
-                key={selected.name + key}
-                item={selected}
-                day={targetDay}
-                headingId="detail-title"
-                footer={
-                  <Link
-                    className="plan-detail-more"
-                    to={`/home/${slugOf(selected.name)}?day=${dayParam}`}
-                  >
-                    Full history and details
-                    <Arrow />
-                  </Link>
-                }
-              />
+            <aside
+              className="plan-detail"
+              aria-label="Selected item"
+              data-open={!!selected}
+              inert={!selected}
+            >
+              {shown && (
+                <ItemPanel
+                  key={shown.name + key}
+                  item={shown}
+                  day={targetDay}
+                  headingId="detail-title"
+                  footer={
+                    <Link
+                      className="plan-detail-more"
+                      to={`/home/${slugOf(shown.name)}?day=${dayParam}`}
+                    >
+                      Full history and details
+                      <Arrow />
+                    </Link>
+                  }
+                />
+              )}
             </aside>
           )}
         </div>
