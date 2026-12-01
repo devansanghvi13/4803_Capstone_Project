@@ -1,4 +1,3 @@
-import { glowPointer } from '../helpers/glowPointer';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Wordmark from './Wordmark';
@@ -58,18 +57,16 @@ export default function SiteHeader({ onLanding = false }: { onLanding?: boolean 
       >
         {onLanding ? (
           <>
-            <a className="glow-pastel" {...glowPointer} href="#approach" onClick={close}>Why StockSavvy</a>
-            <a className="glow-pastel" {...glowPointer} href="#questions" onClick={close}>FAQs</a>
+            <a className="btn btn--ghost btn--sm" href="#approach" onClick={close}>Why StockSavvy</a>
+            <a className="btn btn--ghost btn--sm" href="#questions" onClick={close}>FAQs</a>
           </>
         ) : (
           <>
-            <Link className="glow-pastel" {...glowPointer} to="/#approach" onClick={close}>Why StockSavvy</Link>
-            <Link className="glow-pastel" {...glowPointer} to="/#questions" onClick={close}>FAQs</Link>
+            <Link className="btn btn--ghost btn--sm" to="/#approach" onClick={close}>Why StockSavvy</Link>
+            <Link className="btn btn--ghost btn--sm" to="/#questions" onClick={close}>FAQs</Link>
           </>
         )}
-        <Link className="button button-small button-glow" {...glowPointer} to="/login" onClick={close}>
-          Login
-        </Link>
+        <Link className="btn btn--primary btn--sm" to="/login" onClick={close}>Login</Link>
       </nav>
     </header>
   );

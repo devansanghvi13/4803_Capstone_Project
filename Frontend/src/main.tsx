@@ -7,6 +7,7 @@ import ItemDetail from './pages/ItemDetail';
 import { PlanProvider } from './helpers/PlanContext';
 import { SessionProvider, useSession } from './helpers/SessionContext';
 import { useTabLoading } from './helpers/tabLoading';
+import { loadHomeTheme } from './helpers/background';
 import Calendar from './pages/Calendar';
 import Predictions from './pages/Predictions';
 import Settings from './pages/Settings';
@@ -16,15 +17,14 @@ import AppLayout from './components/AppLayout';
 import ConnectPOS from './pages/ConnectPOS';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
-import { applyBackground, loadBackground } from './helpers/background';
 import './css/styles.css';
-
-applyBackground(loadBackground());
+import './css/buttons.css';
 
 function RequireAuth() {
   const session = useSession();
   useTabLoading(!session.sessionReady);
-  if (!session.sessionReady) return <div className="session-loading" aria-hidden="true" />;
+  // While the session loads, show an empty workspace in the chosen theme so the page never flashes white
+  if (!session.sessionReady) return <div className={loadHomeTheme() === 'dark' ? 'plan-page workspace-dark' : 'plan-page'} aria-hidden="true" />;
   if (!session.emailConfirmed && !session.user) return <Navigate to="/login" replace />;
   return <Outlet />;
 }

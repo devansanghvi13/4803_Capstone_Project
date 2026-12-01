@@ -5,6 +5,8 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import Arrow from '../components/Arrow';
+import PageBand from '../components/PageBand';
 import {
   dateKey,
   fromKey,
@@ -99,6 +101,11 @@ export default function Calendar() {
     return items.slice(0, 5);
   }, [todayKey]);
 
+  // The next holiday, as the page's answer
+  const next = upcoming[0];
+  const daysToNext = next ? Math.round((fromKey(next.date).getTime() - fromKey(todayKey).getTime()) / 864e5) : 0;
+  const when = daysToNext === 0 ? 'today' : daysToNext === 1 ? 'tomorrow' : `in ${daysToNext} days`;
+
   function select(key: string, focus = false) {
     const date = fromKey(key);
     moveFocus.current = focus;
@@ -141,50 +148,38 @@ export default function Calendar() {
       : dateKey(new Date(view.year, view.month, 1));
 
   return (
+    <>
+      <header className="plan-toolbar">
+        <div className="plan-heading">
+          <h1>Calendar</h1>
+          <h2 id="month-title" className="plan-date-label" aria-live="polite">
+            {monthTitle.format(new Date(view.year, view.month, 1))}
+          </h2>
+        </div>
+        <div className="plan-date">
+          <button type="button" className="plan-today" onClick={() => select(todayKey)}>
+            Today
+          </button>
+          <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+            <Arrow className="plan-arrow-back" />
+          </button>
+          <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month">
+            <Arrow />
+          </button>
+        </div>
+      </header>
+      <PageBand id="next-heading" eyebrow="Next four weeks"
+        headline={next ? <><em>{next.label}</em> is {when}.</> : <>No holidays in the <em>next four weeks</em>.</>}
+        detail={next ? `${upcoming.length} ${upcoming.length === 1 ? 'holiday' : 'holidays'} ahead. Choose a day below to see what is on it.` : 'Choose a day below to see what is on it.'}
+        figures={next ? [
+          { label: daysToNext === 1 ? 'Day to go' : 'Days to go', value: daysToNext, gold: true },
+          { label: 'Holidays ahead', value: upcoming.length },
+        ] : [{ label: 'Holidays ahead', value: 0 }]} />
     <div className="calendar">
       <section
         className="app-card calendar-month"
         aria-labelledby="month-title"
       >
-        <div className="app-intro">
-          <div className="month-bar">
-            <div className="calendar-title-row">
-              <h1>Calendar</h1>
-              <h2 id="month-title" aria-live="polite">
-                {monthTitle.format(new Date(view.year, view.month, 1))}
-              </h2>
-            </div>
-            <div className="month-controls">
-              <button
-                type="button"
-                className="app-secondary"
-                onClick={() => select(todayKey)}
-              >
-                Today
-              </button>
-              <button
-                type="button"
-                className="app-icon"
-                onClick={() => shiftMonth(-1)}
-                aria-label="Previous month"
-              >
-                <span aria-hidden="true">‹</span>
-              </button>
-              <button
-                type="button"
-                className="app-icon"
-                onClick={() => shiftMonth(1)}
-                aria-label="Next month"
-              >
-                <span aria-hidden="true">›</span>
-              </button>
-            </div>
-          </div>
-          <p>
-            Holidays and closures that change how much you prep. Choose a day to
-            see what is on it.
-          </p>
-        </div>
         <div className="month-wrap">
           <table className="month-grid" ref={grid} aria-labelledby="month-title">
             <thead>
@@ -314,5 +309,6 @@ export default function Calendar() {
         </section>
       </div>
     </div>
+    </>
   );
 }

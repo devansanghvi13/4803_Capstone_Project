@@ -1,23 +1,17 @@
 import { Fragment, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/Arrow';
 import ChatAssistant from '../components/ChatAssistant';
-import PlanSidebar from '../components/PlanSidebar';
+import ItemPanel from '../components/ItemPanel';
+import PageBand from '../components/PageBand';
+import WorkspaceNav from '../components/WorkspaceNav';
 import { loadHomeTheme } from '../helpers/background';
 import { dateKey } from '../helpers/holidays';
 import { usePlans } from '../helpers/PlanContext';
-import { confidenceLevel, emptyPlan, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays, whyText } from '../helpers/planData';
+import { breakdown, factors, confidenceLevel, emptyPlan, planSummary, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays, whyText } from '../helpers/planData';
 import type { Item } from '../helpers/planData';
 import { openStatus, useStoreProfile } from '../helpers/storeProfile';
 import '../css/home.css';
-
-// Sample factors for the demo shop. Upgrade path: the weather, local events and holiday feeds.
-const factors = [
-  { label: 'Weather', title: 'Rain likely \u00b7 58\u00b0F', detail: '70% chance after 11 AM', icon: 'M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 7.5 4.5 4.5 0 0 1 17.5 15M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5' },
-  { label: 'Local event', title: 'GT home football', detail: '0.8 mi \u00b7 kickoff 3:30 PM', icon: 'M5 21V4m0 1h11l-2 4 2 4H5' },
-  { label: 'Campus', title: 'Georgia Tech in session', detail: 'Normal student traffic', icon: 'M3 10l9-5 9 5-9 5-9-5zM7 12.5V17c0 1 2.2 2 5 2s5-1 5-2v-4.5' },
-  { label: 'Holiday', title: 'No holiday today', detail: 'No holiday effect', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
-];
 
 export default function Home() {
   const [theme] = useState(loadHomeTheme);
@@ -27,6 +21,7 @@ export default function Home() {
   const { plans, settings } = usePlans();
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState('');
+  const [selectedName, setSelectedName] = useState('');
   const [view, setView] = useState<'day' | 'week'>('day');
   const store = useStoreProfile();
   const closesIn = openStatus(store, now);
@@ -39,7 +34,6 @@ export default function Home() {
     const status = openStatus(store, now);
     return status === 'Closed for the day' || status === 'Closed today' ? 1 : 0;
   });
-  const navigate = useNavigate();
   const targetDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
   const dayParam = dateKey(targetDay);
   const isTomorrow = dayOffset === 1;
@@ -59,7 +53,28 @@ export default function Home() {
   useEffect(() => { document.title = `Daily plan · ${isTomorrow ? 'Tomorrow' : 'Today'}, ${dateLabel}`; }, [isTomorrow, dateLabel]);
   const plannedQuantity = (item: Item, day: Date) => Number(plans[day.toDateString()]?.quantities[item.name] || recommended(item, day, settings));
   const items = sampleItems.filter(item => item.name.toLowerCase().includes(search.trim().toLowerCase()));
+  // The answer above the table: what the plan adds up to against a usual day, and what accounts for it.
+  const weekdayName = targetDay.toLocaleDateString(undefined, { weekday: 'long' });
+  const { rows: itemRows, usualTotal, planTotal, pct: planPct, drivers } = planSummary(sampleItems, targetDay, settings, item => plannedQuantity(item, targetDay));
+  const headline = Math.abs(planPct) < 3
+    ? <>A <em>usual {weekdayName}</em>: prep your normal amounts.</>
+    : <>Prep <em>{Math.abs(planPct)}% {planPct > 0 ? 'more' : 'less'}</em> than a usual {weekdayName}.</>;
+  const maxRec = Math.max(...itemRows.map(row => row.total), 1);
+  const biggestLift = itemRows.reduce((best, row) => (row.total - row.baseline > best.change ? { name: row.item.name, change: row.total - row.baseline } : best), { name: '', change: 0 }).name;
+  const selected = sampleItems.find(item => item.name === selectedName) ?? sampleItems.find(item => item.name === biggestLift) ?? sampleItems[0];
+  const activeFactors = factors.filter(factor => !('quiet' in factor)).map(factor => ({ label: factor.label, text: factor.title, title: factor.detail }));
+  const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n);
   const valid = Object.values(plan.quantities).every(value => /^\d+$/.test(value) && Number.isSafeInteger(Number(value)));
+
+  // Keep the chosen row in view when the table scrolls. Only the table moves, never the page.
+  useEffect(() => {
+    const row = document.querySelector<HTMLElement>('.prep-row[data-selected="true"]');
+    const box = row?.closest<HTMLElement>('.prep-body');
+    if (!row || !box || box.scrollHeight <= box.clientHeight) return;
+    const rowBox = row.getBoundingClientRect(), view = box.getBoundingClientRect();
+    if (rowBox.top < view.top) box.scrollTop -= view.top - rowBox.top;
+    else if (rowBox.bottom > view.bottom) box.scrollTop += rowBox.bottom - view.bottom;
+  }, [selected.name]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
@@ -83,10 +98,9 @@ export default function Home() {
 
   return (
     <div className={theme === 'dark' ? 'plan-page home-page workspace-dark' : 'plan-page home-page'} data-theme={theme}>
-      <PlanSidebar />
+      <WorkspaceNav />
 
       <main className="plan-main">
-        <div className="prep-sheet" data-daily={!week}>
         <header className="plan-toolbar">
             <div className="plan-heading">
               <h1>{week ? 'Weekly plan' : 'Daily plan'}</h1>
@@ -117,22 +131,16 @@ export default function Home() {
             </div>
         </header>
 
-        {!week && <section aria-labelledby="factors-heading" className="factors">
-          <h2 id="factors-heading">{isTomorrow ? 'Tomorrow’s factors' : 'Today’s factors'}</h2>
-          <ul className="factor-list">
-            {factors.map(factor => <li className="factor" key={factor.label} title={factor.detail}>
-              <span className="factor-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none"><path d={factor.icon} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </span>
-              <span className="factor-text">
-                <strong><span className="sr-only">{factor.label}: </span>{factor.title}</strong>
-                <span>{factor.detail}</span>
-              </span>
-            </li>)}
-          </ul>
-        </section>}
+        {!week && <PageBand id="answer-heading" live={closesIn.startsWith('Closes in')}
+          eyebrow={<><time dateTime={now.toISOString()}>{timeLabel}</time> · {closesIn}</>}
+          headline={headline} detail={drivers} chips={activeFactors}
+          figures={[
+            { label: 'Units to prep', value: planTotal },
+            { label: `vs usual ${weekdayName}`, value: signed(planTotal - Math.round(usualTotal)), gold: planTotal > usualTotal },
+          ]} />}
 
-        <section aria-labelledby="prep-heading" className="prep-section">
+        <div className="plan-grid" data-week={week}>
+        <section aria-labelledby="prep-heading" className="prep-sheet" data-daily={!week}>
           <div className="prep-heading">
             <div>
               <h2 id="prep-heading">{week ? 'What to prepare this week' : <span className="prep-ai" data-intro={showAiIntro}>AI Recommendations</span>}</h2>
@@ -158,17 +166,22 @@ export default function Home() {
             </tr>)}</tbody>
           </table></div> : <table className="prep-table">
             <thead><tr><th scope="col">Item</th>
-              <th scope="col">Recommended</th><th scope="col" className="prep-confidence">Confidence</th>
+              <th scope="col">Recommended<span className="prep-th-note">change vs usual</span></th><th scope="col" className="prep-confidence">Confidence</th>
               <th scope="col">Details</th>
             </tr></thead>
             <tbody>{items.map(item => {
               const rec = recommended(item, targetDay, settings);
               const quantity = plan.quantities[item.name] ?? String(rec);
               const isAdjusted = quantity !== '' && Number(quantity) !== rec;
+              const change = rec - breakdown(item, targetDay, settings).baseline;
+              const isTop = item.name === biggestLift;
               return <Fragment key={item.name}>
-                <tr className="prep-row" onClick={event => { if (!(event.target as HTMLElement).closest('input, button, a')) navigate(`/home/${slugOf(item.name)}?day=${dayParam}`); }}>
-                  <th scope="row"><Link className="prep-item-link" to={`/home/${slugOf(item.name)}?day=${dayParam}`}>{item.name}</Link><small>{item.unit}{isAdjusted && <span className="prep-adjusted"> · Adjusted</span>}</small></th>
-                  <td className="prep-number">{rec}</td>
+                <tr className="prep-row" data-top={isTop} data-selected={item.name === selected.name} onClick={event => { if (!(event.target as HTMLElement).closest('input, button, a')) setSelectedName(item.name); }}>
+                  <th scope="row"><button type="button" className="prep-item-link" aria-pressed={item.name === selected.name} onClick={() => setSelectedName(item.name)}>{item.name}</button><small>{item.unit}{isAdjusted && <span className="prep-adjusted"> · Adjusted</span>}{isTop && <span className="prep-tag">Biggest lift</span>}</small></th>
+                  <td className="prep-number">
+                    {rec}<span className="prep-delta" data-sign={change > 0 ? 'up' : change < 0 ? 'down' : 'flat'}>{change === 0 ? 'usual' : signed(change)}</span>
+                    <span className="prep-bar" aria-hidden="true"><i style={{ width: `${(rec / maxRec) * 100}%` }} /></span>
+                  </td>
                   <td className="prep-confidence">
                     <span className="prep-meter" data-level={confidenceLevel[item.confidence]} aria-hidden="true"><i /><i /><i /></span>
                     {item.confidence}
@@ -187,10 +200,14 @@ export default function Home() {
           {items.length === 0 && <p role="status">No items match “{search}”. Clear the search to see all {sampleItems.length} items.</p>}
           {!valid && !week && <p role="status">Open the item details and enter a whole number for each quantity to confirm the plan.</p>}
           </div>
-          <div className="prep-foot">
+          {week && <div className="prep-foot">
             <p className="plan-note"><time dateTime={now.toISOString()}>{timeLabel}</time> · {closesIn}</p>
-          </div>
+          </div>}
         </section>
+        {!week && <aside className="plan-detail" aria-label="Selected item">
+          <ItemPanel key={selected.name + key} item={selected} day={targetDay} headingId="detail-title"
+            footer={<Link className="plan-detail-more" to={`/home/${slugOf(selected.name)}?day=${dayParam}`}>Full history and details<Arrow /></Link>} />
+        </aside>}
         </div>
       </main>
       <ChatAssistant />

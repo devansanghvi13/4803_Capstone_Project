@@ -16,6 +16,7 @@ export function useRestoreAuthSession() {
   const emailAccount = cookieAccount;
   const sessionReady = emailReady && googleReady;
   const emailConfirmed = emailAccount?.email_verified === true;
+  const posConnected = emailAccount?.connected_pos === true;
 
   async function signOut() {
     if (cookieAccount) {
@@ -29,7 +30,7 @@ export function useRestoreAuthSession() {
     }
   }
 
-  return { user, emailAccount, setEmailAccount, sessionReady, emailConfirmed, signOut };
+  return { user, emailAccount, setEmailAccount, sessionReady, emailConfirmed, posConnected, signOut };
 }
 
 // Login, email verification, and ConnectPOS read the session from AuthLayout.

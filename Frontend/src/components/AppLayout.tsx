@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import ChatAssistant from './ChatAssistant';
-import PlanSidebar from './PlanSidebar';
+import WorkspaceNav from './WorkspaceNav';
 import { loadHomeTheme, type HomeTheme } from '../helpers/background';
 import { useSession } from '../helpers/SessionContext';
 import { useTabLoading } from '../helpers/tabLoading';
@@ -16,6 +16,7 @@ export type AppLayoutContext = ReturnType<typeof useSession> & {
 
 export default function AppLayout() {
   const session = useSession();
+  const onSettings = useLocation().pathname.startsWith('/settings'); // the assistant would sit on Sign out
   const [workspaceTheme, setWorkspaceTheme] = useState(loadHomeTheme);
   useTabLoading(!session.sessionReady); // the load shows on the tab; the page waits quietly
 
@@ -26,11 +27,11 @@ export default function AppLayout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <PlanSidebar />
+      <WorkspaceNav />
       <main className="plan-main item-main app-page" id="main">
         {session.sessionReady && <Outlet context={{ ...session, setWorkspaceTheme } satisfies AppLayoutContext} />}
       </main>
-      <ChatAssistant />
+      {!onSettings && <ChatAssistant />}
     </div>
   );
 }

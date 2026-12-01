@@ -11,7 +11,7 @@ export default function Privacy() {
   }, []);
 
   return (
-    <>
+    <div className="theme-dark">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -157,6 +157,6 @@ export default function Privacy() {
         </p>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

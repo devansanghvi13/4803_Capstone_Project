@@ -1,11 +1,43 @@
-import { glowPointer } from '../helpers/glowPointer';
-import { useSlideshow } from '../helpers/useSlideshow';
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { heroSlides } from '../helpers/heroSlides';
 import SiteFooter from '../components/SiteFooter';
 import SiteHeader from '../components/SiteHeader';
+import DailyPlanDemo from '../components/DailyPlanDemo';
+import { ContextSnippet, ControlSnippet, QuantitiesSnippet } from '../components/LandingSnippets';
 import Arrow from '../components/Arrow';
+import '../css/landing.css';
+
+// Three things the plan gives you. They restate the FAQ: an informed starting point, the reasons
+// behind it, and the last word with the owner. Each card is a small stack: a photo chosen for the idea
+// (rain on a window, a bakery counter with its rows of labelled bread, a hand rewriting the chalkboard menu) behind a piece of the real
+// product. Hover slides the front one aside so both show.
+const features = [
+  {
+    photo: '/images/weather-rain.jpg',
+    position: 'center 58%',
+    snippet: <ContextSnippet />,
+    label: 'Context',
+    title: 'Weather, events and holidays',
+    body: 'Rain after 11 AM. A home game 0.8 miles away. Each one is weighed against your own sales history.',
+  },
+  {
+    photo: '/images/bakery-counter.jpg',
+    position: 'center 62%',
+    snippet: <QuantitiesSnippet />,
+    label: 'Quantities',
+    title: 'A number for every item',
+    body: 'A recommended quantity for each item, with a confidence level so you know how much to lean on it.',
+  },
+  {
+    photo: '/images/chalkboard-menu.jpg',
+    position: 'center 58%',
+    snippet: <ControlSnippet />,
+    label: 'Control',
+    title: 'See why, then decide',
+    body: 'Each recommendation shows what drove it. Change any quantity. Your knowledge of your shop still matters.',
+  },
+];
 
 const questions = [
   [
@@ -145,77 +177,57 @@ function DiscoveryInsights() {
 
 export default function Landing() {
   const [openFaq, setOpenFaq] = useState<string | null>(null);
-  const { firstSlide: heroStart, activeSlide: heroIndex } = useSlideshow(heroSlides.length);
-  // The preview loops on its own, except for visitors who ask for less motion: they get the still poster.
-  const previewVideo = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const video = previewVideo.current;
-    if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    video.muted = true; // React does not always render the muted attribute, and autoplay needs it
-    video.play().catch(() => {});
-  }, []);
   // Arriving from another page with a link like /#questions: scroll to that section
   const { hash } = useLocation();
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
   return (
-    <div className="theme-dark">
+    <div className="theme-dark lp">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <SiteHeader onLanding />
       <main id="main">
-        <section className="hero wrap" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <h1 id="hero-title">
-              Less guesswork.
-              <br>
-              </br>
-              <em className="insight-shine">More certainty.</em>
-            </h1>
-            <p>
-              Turn external factors into insights on what to prepare <br></br>
-              so you can protect your margins and focus on your <br></br>
-              <b>customers</b>.
-            </p>
-            <Link to='/signup' className="button button-glow" {...glowPointer}>
-              Join the pilot! <Arrow />
+        <section className="lp-hero wrap" aria-labelledby="hero-title">
+          <h1 id="hero-title">
+            Less guesswork.
+            <br />
+            <em className="lp-gold">More certainty.</em>
+          </h1>
+          <p>
+            Turn external factors into insights on what to prepare so you can protect your margins
+            and focus on your <b>customers</b>.
+          </p>
+          <div className="lp-hero-ctas">
+            <Link to="/signup" className="btn btn--primary btn--lg">
+              Join the pilot! <Arrow className="btn-arrow" />
             </Link>
-            <span className="hero-note">
-              Built around your business. Owned by you.
-            </span>
+            <a href="#approach" className="btn btn--ghost btn--lg">
+              What owners told us <Arrow className="btn-arrow" />
+            </a>
           </div>
-          <div className="hero-art" data-slide={heroIndex}>
-            <div className="peach-shape" aria-hidden="true" />
-            <div className="ink-shape" aria-hidden="true" />
-            {heroSlides.map((slide, i) => (
-              <img
-                key={slide.src}
-                className={`hero-photo${i === heroIndex ? ' active' : ''}`}
-                src={slide.src}
-                alt={slide.alt}
-                width="1400"
-                height="1750"
-                fetchPriority={i === heroStart ? 'high' : undefined}
-                loading={i === heroStart ? undefined : 'lazy'}
-                aria-hidden={i === heroIndex ? undefined : true}
-              />
+          <span className="lp-hero-note">Built around your business. Owned by you.</span>
+          <DailyPlanDemo />
+        </section>
+
+        <section className="lp-section wrap" aria-labelledby="features-title">
+          <h2 id="features-title">Every number comes with its reasons.</h2>
+          <p>An informed starting point for each item. The last word is still yours.</p>
+          <ul className="lp-cards">
+            {features.map((feature) => (
+              <li className="lp-card" key={feature.label}>
+                <div className="lp-card-stage" aria-hidden="true"
+                  style={{ '--photo': `url(${feature.photo})`, '--pos': feature.position } as CSSProperties}>
+                  <div className="lp-photo" />
+                  {feature.snippet}
+                </div>
+                <span className="lp-card-label">{feature.label}</span>
+                <h3>{feature.title}</h3>
+                <p>{feature.body}</p>
+              </li>
             ))}
-            <svg
-              className="art-orbit"
-              viewBox="0 0 600 620"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M530 87C368-32 42 98 29 332S346 658 552 483"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeDasharray="3 7"
-              />
-            </svg>
-          </div>
+          </ul>
         </section>
 
         <DiscoveryInsights />
@@ -242,24 +254,16 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="closing wrap">
-          <div>
-            <h2>
-              You bring the passion.
-              <br />
-              We’ll help with the planning.
-            </h2>
-            <p>
-              More informed mornings. Less unnecessary waste.
-              <br />
-              More room for the business you love.
-            </p>
-          </div>
-          {/* Placeholder: a muted 15 second loop of the real product (brag-output/). Swap for the live preview when it ships. */}
-          <figure className="closing-video">
-            <video ref={previewVideo} src="/video/daily-plan-preview.mp4" poster="/video/daily-plan-preview.jpg" muted loop playsInline preload="auto"
-              aria-label="A preview of the Stocksavvy daily plan: pick an item, see how its number was made, check it against what sold" />
-          </figure>
+        <section className="lp-closing wrap" aria-labelledby="closing-title">
+          <h2 id="closing-title">
+            You bring the passion.
+            <br />
+            We’ll help with the planning.
+          </h2>
+          <p>More informed mornings. Less unnecessary waste. More room for the business you love.</p>
+          <Link to="/signup" className="btn btn--primary btn--lg">
+            Join the pilot! <Arrow className="btn-arrow" />
+          </Link>
         </section>
       </main>
       <SiteFooter onLanding />

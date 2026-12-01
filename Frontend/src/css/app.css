@@ -1,58 +1,11 @@
-/* Signed-in screens (Calendar, Settings). AppLayout gives them the Daily plan's shell: the frosted
-   sidebar over the painted sky. Their panels are dark glass (see .app-card below), so the fields and
-   buttons inside keep the landing page's dark-theme glass; the heading and notes on the sky use the
-   ordinary dark ink. */
-.app-page {
-  --app-accent: #e6b98f;
-  --app-glass: linear-gradient(180deg, #ffffff14 0%, #ffffff08 100%);
-  --app-glass-hover: linear-gradient(180deg, #ffffff24 0%, #ffffff12 100%);
-  --app-glass-edge: #ffffff24;
-  --app-divider: #ffffff14;
-}
-.plan-main.app-page {
-  padding-top: clamp(20px, 4dvh, 44px);
-  padding-bottom: clamp(16px, 3dvh, 32px);
-}
-
-.app-intro {
-  max-width: 640px;
-  margin-bottom: 8px;
-}
-/* When the intro lives inside a dark card, pick up the card's palette */
-.app-card .app-intro {
-  grid-column: auto;
-  margin-bottom: 18px;
-}
-.app-card .app-intro h1 {
-  color: var(--ink);
-}
-.app-card .app-intro p {
-  color: var(--ink-soft);
-}
-.app-intro h1 {
-  margin: 0;
-  font:
-    700 clamp(36px, 4vw, 52px) / 1.07 Outfit,
-    Manrope,
-    sans-serif;
-  letter-spacing: -0.025em;
-}
-.app-intro p {
-  margin: 12px 0 0;
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--ink-soft);
-}
+/* Signed-in screens (Predictions, Calendar, Settings). AppLayout gives them the Daily plan's shell and
+   each one opens with the same title row (.plan-toolbar). Cards, fields and buttons read the theme
+   tokens at the top of home.css, so nothing here is written for one theme. */
 
 /* Panels share the Daily plan's matte-black material (home.css lists .app-card with .prep-sheet and
    .item-card) and flip the colors the controls inside use to the dark-theme values. */
 .app-card {
-  --ink: #f4e9d8;
-  --ink-soft: #b9b1a4;
-  --muted: #9a9489;
-  color-scheme: dark; /* native select menus and time pickers follow the panel */
   padding: 28px 28px;
-  border-radius: 22px;
 }
 .card-heading {
   margin-bottom: 18px;
@@ -94,12 +47,6 @@
 .app-status:empty {
   display: none;
 }
-.field-error {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #f0957a;
-}
 
 /* Fields: dark glass with a bright top edge */
 .app-page label {
@@ -119,10 +66,8 @@
   border: 1px solid var(--app-glass-edge);
   border-radius: 10px;
   padding: 10px 14px;
-  background: #ffffff0a;
-  box-shadow:
-    inset 0 1px 0 #ffffff14,
-    0 8px 16px -12px #000000b3;
+  background: var(--s-wash);
+  box-shadow: none;
   color: var(--ink);
   font:
     500 15px Manrope,
@@ -132,10 +77,10 @@
     box-shadow 0.2s;
 }
 .app-page :is(input, textarea)::placeholder {
-  color: #8a8478;
+  color: var(--muted);
 }
 .app-page select option {
-  background: #1c1f26;
+  background: var(--card-solid);
   color: var(--ink);
 }
 .app-page textarea {
@@ -144,10 +89,8 @@
 }
 .app-page :is(input, select, textarea):focus-visible {
   outline: none;
-  border-color: var(--ink);
-  box-shadow:
-    inset 0 1px 0 #ffffff14,
-    0 0 0 3px #f4e9d826;
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 25%, transparent);
 }
 .app-page input[type='checkbox']:focus-visible,
 .app-page input[type='radio']:focus-visible {
@@ -171,63 +114,33 @@
 }
 
 /* Secondary actions: dark glass, the primary stays the cream button */
-.app-secondary,
-.app-icon {
+.app-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 8px 14px;
-  border: 1px solid var(--app-glass-edge);
-  border-radius: 10px;
-  background: var(--app-glass);
-  box-shadow:
-    inset 0 1px 0 #ffffff29,
-    0 6px 12px -10px #000000b3;
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-body);
+  box-shadow: var(--glass-lit);
   color: var(--ink);
-  font:
-    600 13px Outfit,
-    Manrope,
-    sans-serif;
-  transition:
-    transform 0.2s,
-    background 0.2s,
-    border-color 0.2s;
+  font: 600 13px Manrope, sans-serif;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
 }
 .app-secondary:hover:enabled,
-a.app-secondary:hover,
-.app-icon:hover {
-  transform: translateY(-1px);
-  border-color: #ffffff3d;
-  background: var(--app-glass-hover);
+a.app-secondary:hover {
+  background: var(--glass-hover);
+  box-shadow: var(--glass-lit-hover);
 }
-.app-secondary:active,
-.app-icon:active {
+.app-secondary:active {
   transform: translateY(1px);
 }
 .app-secondary:disabled {
   color: var(--muted);
   cursor: default;
-}
-.app-icon {
-  width: 38px;
-  padding: 0;
-  font-size: 20px;
-  line-height: 1;
-}
-.app-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.app-link:hover {
-  text-decoration-thickness: 2px;
 }
 .app-page .button:disabled {
   opacity: 0.45;
@@ -241,9 +154,6 @@ a.app-secondary:hover,
   display: grid;
   gap: clamp(10px, 2dvh, 18px);
   width: 100%;
-}
-.settings .app-intro {
-  margin: 0 0 10px;
 }
 .settings-list {
   display: flex;
@@ -284,9 +194,13 @@ a.app-secondary:hover,
   padding-top: 18px;
   border-top: 1px solid var(--app-divider);
 }
-.settings-save .storage-note {
+.settings-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin-left: auto;
 }
+.settings-account .storage-note { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .setting-stack {
   display: grid;
   justify-content: stretch;
@@ -314,7 +228,7 @@ a.app-secondary:hover,
   height: clamp(44px, 9dvh, 72px);
   border: 1px solid var(--app-glass-edge);
   border-radius: 10px;
-  background: var(--cream) center / cover no-repeat;
+  background: #f6f5f2 center / cover no-repeat; /* the light page color, whichever theme is on */
   box-shadow: inset 0 1px 0 #ffffff29;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
@@ -329,28 +243,43 @@ a.app-secondary:hover,
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
+/* A small picture of the real workspace in each theme: the top bar, the answer band, a table card and a detail card */
 .home-theme-swatch {
-  background: linear-gradient(90deg, #eee3d2 22%, #fffefa 22% 32%, #f7ede1 32% 90%, #fffefa 90%);
+  --tp-bg: #f6f5f2; --tp-card: #ffffff; --tp-line: #0000001a; --tp-ink: #1c1b19; --tp-soft: #1c1b1938; --tp-pill: #ffffff; --tp-gold: #b3653a;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-sizing: border-box;
+  height: clamp(72px, 13dvh, 112px);
+  padding: 7px 9px 0;
+  overflow: hidden;
+  background: var(--tp-bg);
 }
 .home-theme-swatch[data-theme='dark'] {
-  background: linear-gradient(90deg, #252932 22%, #14161b 22% 32%, #fffaf0 32% 90%, #14161b 90%);
+  --tp-bg: #14161b; --tp-card: #1f232b; --tp-line: #ffffff1f; --tp-ink: #f4e9d8; --tp-soft: #f4e9d83d; --tp-pill: #ffffff1f; --tp-gold: #e6b98f;
 }
+.home-theme-swatch :is(s, i, b, u, em) { display: block; flex: none; text-decoration: none; font-style: normal; }
+.tp-nav { display: flex; align-items: center; gap: 5px; height: 11px; padding-bottom: 5px; border-bottom: 1px solid var(--tp-line); }
+.tp-nav b { width: 9px; height: 9px; margin-right: auto; border-radius: 3px; background: var(--tp-ink); }
+.tp-nav i { width: 26px; height: 7px; border-radius: 4px; background: var(--tp-soft); }
+.tp-nav i[data-on='true'] { background: var(--tp-pill); box-shadow: 0 0 0 0.5px var(--tp-soft); }
+.tp-nav u { width: 7px; height: 7px; border-radius: 50%; background: var(--tp-soft); }
+.tp-band { display: flex; align-items: center; justify-content: space-between; height: 22px; padding: 0 8px; border-radius: 5px; background: var(--tp-card); box-shadow: 0 0 0 0.5px var(--tp-line); }
+.tp-band > span { display: grid; gap: 3px; }
+.tp-band s { width: 70px; height: 4px; border-radius: 2px; background: var(--tp-ink); }
+.tp-band s + s { width: 112px; height: 3px; background: var(--tp-soft); }
+.tp-band em { width: 26px; height: 9px; border-radius: 3px; background: var(--tp-gold); }
+.tp-cols { display: grid; grid-template-columns: 1fr 0.42fr; gap: 5px; flex: 1; min-height: 0; }
+.tp-card { display: grid; align-content: start; gap: 4px; padding: 6px 8px; border-radius: 5px 5px 0 0; background: var(--tp-card); box-shadow: 0 0 0 0.5px var(--tp-line); }
+.tp-card s { height: 3px; border-radius: 2px; background: var(--tp-soft); }
+.tp-card s:first-child { width: 60%; background: var(--tp-ink); }
+.tp-card em { width: 22px; height: 9px; border-radius: 3px; background: var(--tp-gold); }
 .settings .background-option:hover .background-swatch { border-color: var(--app-accent); }
 .settings .background-option input:checked + .background-swatch {
   border-color: var(--app-accent);
   box-shadow: 0 0 0 1px var(--app-accent);
 }
 .settings .app-secondary:is(:hover:enabled, a:hover) { border-color: var(--app-accent); }
-.settings .settings-save .button {
-  color: var(--cream);
-  background-image: linear-gradient(180deg, var(--ink-top), var(--ink-mid) 55%, var(--ink));
-  border-color: var(--ink-edge);
-  text-shadow: 0 1px 1px #0b0d1166;
-}
-.settings .settings-save .button::before {
-  background: linear-gradient(180deg, #ffffff40, #ffffff0a);
-}
-
 /* Calendar */
 .calendar {
   display: grid;
@@ -359,32 +288,16 @@ a.app-secondary:hover,
   gap: 16px 20px;
   align-items: start;
 }
-/* The calendar takes the whole width beside the sidebar and the height of the screen, so the days are big */
+/* The calendar takes the whole width and the height of the screen, so the days are big */
 .plan-main.app-page:has(.calendar) {
   width: 100%;
-  padding: clamp(18px, 3dvh, 32px) 24px 24px;
+  padding: clamp(18px, 3dvh, 32px) 36px 24px;
 }
 .calendar-month {
   display: flex;
   flex-direction: column;
   align-self: stretch;
   min-height: 0;
-}
-.calendar .app-intro {
-  max-width: none;
-  margin: 0 0 16px;
-}
-.calendar .app-intro h1 {
-  font-size: clamp(30px, 3vw, 40px);
-}
-.calendar .app-intro p {
-  margin-top: 6px;
-}
-.calendar-title-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 14px;
 }
 .month-wrap {
   flex: 1;
@@ -394,26 +307,6 @@ a.app-secondary:hover,
   display: grid;
   gap: 16px;
   align-content: start;
-}
-.month-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.app-page .month-bar h2 {
-  margin: 0;
-  font:
-    600 clamp(18px, 1.8vw, 24px) / 1.2 Outfit,
-    Manrope,
-    sans-serif;
-  letter-spacing: -0.02em;
-  color: var(--ink-soft);
-}
-.month-controls {
-  display: flex;
-  gap: 8px;
 }
 /* Resets the landing page's table styles, which are written for the plan preview */
 .month-grid {
@@ -456,7 +349,7 @@ a.app-secondary:hover,
   padding: 10px 12px;
   border: 1px solid var(--app-divider);
   border-radius: 10px;
-  background: #ffffff08;
+  background: var(--s-wash);
   color: var(--ink);
   text-align: left;
   overflow: hidden;
@@ -465,8 +358,8 @@ a.app-secondary:hover,
     background 0.15s;
 }
 .day:hover {
-  border-color: #ffffff33;
-  background: #ffffff12;
+  border-color: var(--glass-edge);
+  background: var(--s-line);
 }
 .day:focus-visible {
   outline: 3px solid var(--ink);
@@ -486,14 +379,14 @@ a.app-secondary:hover,
   height: 26px;
   margin: -3px 0 0 -4px;
   border-radius: 50%;
-  background: var(--peach);
-  color: #1b1f27;
+  background: var(--app-accent);
+  color: var(--page-bg);
 }
 .day.closed {
   background: repeating-linear-gradient(
     135deg,
-    #ffffff0a 0 6px,
-    #ffffff03 6px 12px
+    var(--s-line) 0 6px,
+    transparent 6px 12px
   );
   color: var(--muted);
 }
@@ -524,8 +417,8 @@ a.app-secondary:hover,
   text-overflow: ellipsis;
 }
 .mark.holiday {
-  background: #e6b98f26;
-  color: #f0cfa8;
+  background: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  color: var(--accent-ink);
 }
 .month-legend {
   list-style: none;
@@ -548,22 +441,22 @@ a.app-secondary:hover,
   border-radius: 3px;
 }
 .month-legend i.holiday {
-  background: #e6b98f80;
+  background: color-mix(in srgb, var(--app-accent) 50%, transparent);
 }
 .month-legend i.closed {
   background: repeating-linear-gradient(
     135deg,
-    #ffffff33 0 3px,
+    var(--glass-edge) 0 3px,
     transparent 3px 6px
   );
-  border: 1px solid #ffffff2e;
+  border: 1px solid var(--glass-edge);
 }
 
 .day-note {
   margin: 0 0 14px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #ffffff0d;
+  background: var(--s-wash);
   font-size: 13px;
   line-height: 1.55;
   color: var(--ink-soft);
@@ -579,7 +472,7 @@ a.app-secondary:hover,
   padding: 10px 12px;
   border-left: 3px solid var(--app-accent);
   border-radius: 4px 10px 10px 4px;
-  background: #e6b98f12;
+  background: color-mix(in srgb, var(--app-accent) 8%, transparent);
 }
 .day-items div {
   display: grid;
@@ -626,44 +519,11 @@ a.app-secondary:hover,
   font-weight: 600;
 }
 .upcoming span.holiday {
-  color: var(--app-accent);
+  color: var(--accent-ink);
 }
 
-:is(.calendar .app-card, .predictions .app-card, .settings-list, .item-card) {
-  --ink: #1b1f27;
-  --s-text: var(--ink);
-  --ink-soft: #4b5058;
-  --s-soft: var(--ink-soft);
-  --muted: #5b6068;
-  --s-muted: var(--muted);
-  --app-accent: #884c2a;
-  --app-divider: #9b765a38;
-  --s-line: var(--app-divider);
-  --app-glass-edge: #9b765a58;
-  --app-glass: linear-gradient(180deg, #fffefa, #f3e8da);
-  --app-glass-hover: linear-gradient(180deg, #fffefa, #ebdac7);
-  background: var(--plan-paper);
-  color: var(--ink);
-  color-scheme: light;
-}
-.calendar .day { background: #fbf2e6; }
-.calendar .day:hover { background: #f4e5d3; border-color: var(--app-glass-edge); }
-.calendar .day.closed {
-  background: repeating-linear-gradient(135deg, #ebdac8 0 6px, #f6ebde 6px 12px);
-}
-.calendar .day[data-past='true'],
-.calendar .day[data-past='true']:is(:hover, [aria-pressed='true']) { opacity: 1; }
-.calendar .day[aria-pressed='true'] { border-color: var(--ink); }
-.calendar .mark.holiday { background: #efd5bc; color: var(--app-accent); }
-.calendar .month-legend i.closed {
-  background: repeating-linear-gradient(135deg, #a978544f 0 3px, transparent 3px 6px);
-  border-color: var(--app-glass-edge);
-}
-.calendar .day-note, .calendar .day-items li { background: #f1e4d4; }
-.calendar .day-items li { border-left-color: #bd8d67; }
-
-/* No page scrolls on a laptop or tablet: the signed-in screens size themselves to the window. Where the
-   sidebar moves to the top (850px and under), the page stacks and may scroll like any phone page. */
+/* No page scrolls on a laptop or tablet: the signed-in screens size themselves to the window. On phones
+   (850px and under) the page stacks and may scroll like any phone page. */
 @media (min-width: 851px) {
   .plan-main.app-page:has(.calendar) {
     display: flex;
@@ -678,7 +538,7 @@ a.app-secondary:hover,
     display: flex;
     flex-direction: column;
     width: 100%;
-    padding: clamp(18px, 3dvh, 32px) 24px 24px;
+    padding: clamp(18px, 3dvh, 32px) 36px 24px;
     overflow: hidden;
   }
   .settings {
@@ -703,17 +563,11 @@ a.app-secondary:hover,
   .card-heading {
     margin-bottom: 10px;
   }
-  .app-intro p {
-    display: none;
-  }
   .setting {
     padding-block: 10px;
   }
   .background-swatch {
     height: 40px;
-  }
-  .plan-main.app-page .app-intro h1 {
-    font-size: clamp(28px, 4dvh, 36px);
   }
 }
 @media (max-width: 850px) {
@@ -725,9 +579,6 @@ a.app-secondary:hover,
   }
 }
 @media (max-width: 760px) {
-  .app-header {
-    padding-block: 16px;
-  }
   .app-card {
     padding: 22px 20px;
   }
@@ -775,15 +626,19 @@ a.app-secondary:hover,
   }
 }
 @media (max-width: 380px) {
-  .month-controls .app-secondary {
+  .plan-date .plan-today {
     display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-nav a,
   .app-secondary,
-  .app-icon,
   .day {
     transition: none;
   }
 }
+
+/* Calendar: days lift a little on hover, and holidays carry a gold tint */
+.day { transition: border-color 0.15s, background 0.15s, transform 0.2s, box-shadow 0.2s; }
+.day:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--hover-gold) 60%, transparent); background: color-mix(in srgb, var(--hover-gold) 10%, var(--s-wash)); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--hover-gold) 55%, transparent); }
+.day:has(.mark.holiday) { background: color-mix(in srgb, var(--app-accent) 9%, var(--s-wash)); border-color: color-mix(in srgb, var(--app-accent) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .day:hover { transform: none; } }

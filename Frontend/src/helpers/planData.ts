@@ -45,9 +45,6 @@ export const sampleItems = ([
 export const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const itemFromSlug = (slug?: string) => sampleItems.find(item => slugOf(item.name) === slug);
 
-export const driversText = (item: Item, settings: Settings = defaultSettings) =>
-  [...activeEffects(item, settings).map(effect => `${effectInfo[effect.key].short} ${effect.pct > 0 ? '+' : '−'}${Math.abs(effect.pct)}%`), ...(item.note ? [item.note] : [])].join(' · ') || 'Usual pattern';
-
 // The sentence under a number. When the owner's settings leave out the factors it leans on, say so.
 export const whyText = (item: Item, settings: Settings = defaultSettings) =>
   item.effects.length > 0 && activeEffects(item, settings).length === 0
@@ -141,4 +138,26 @@ export function history(item: Item, day: Date): PastDay[] {
 export function similarDays(item: Item, past: PastDay[]) {
   const event = item.effects.some(effect => effect.key === 'gt') ? 'GT home game' : 'Regular day';
   return [6, 3, 1].map((index, row) => ({ ...past[index], label: `${event}, ${row === 1 ? 'rain' : 'clear'}` }));
+}
+
+// Sample factors for the demo shop. `quiet` marks a factor that is not changing the plan today. Upgrade path: the weather, local events and holiday feeds.
+export const factors = [
+  { label: 'Weather', title: 'Rain likely \u00b7 58\u00b0F', detail: '70% chance after 11 AM' },
+  { label: 'Local event', title: 'GT home football', detail: '0.8 mi \u00b7 kickoff 3:30 PM' },
+  { label: 'Campus', title: 'Georgia Tech in session', detail: 'Normal student traffic', quiet: true },
+  { label: 'Holiday', title: 'No holiday today', detail: 'No holiday effect', quiet: true },
+];
+
+// What a day's plan adds up to against a usual day, and what accounts for the difference. The Daily plan
+// and the landing demo both read this, so they always agree. `quantityOf` is what the owner will actually prep.
+export function planSummary(items: Item[], day: Date, settings: Settings, quantityOf: (item: Item) => number = item => recommended(item, day, settings)) {
+  const rows = items.map(item => ({ item, ...breakdown(item, day, settings) }));
+  const usualTotal = rows.reduce((sum, row) => sum + row.baseline, 0);
+  const planTotal = rows.reduce((sum, row) => sum + quantityOf(row.item), 0);
+  const pct = usualTotal ? Math.round(((planTotal - usualTotal) / usualTotal) * 100) : 0;
+  const lifts = Object.entries(effectInfo)
+    .map(([key, info]) => ({ info, units: rows.reduce((sum, row) => { const effect = activeEffects(row.item, settings).find(e => e.key === key); return sum + (effect ? Math.round((row.baseline * effect.pct) / 100) : 0); }, 0) }))
+    .filter(lift => lift.units !== 0);
+  const drivers = lifts.length ? lifts.map(lift => `${lift.info.short} ${lift.units > 0 ? 'adds' : 'takes off'} about ${Math.abs(lift.units)}`).join('. ') + '.' : 'No events or weather are moving the plan.';
+  return { rows, usualTotal, planTotal, pct, lifts, drivers };
 }

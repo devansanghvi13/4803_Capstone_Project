@@ -110,7 +110,7 @@ export default function EmailVerification({ email, onVerified, onClose }: Props)
           ))}
         </div>
         {error && <div id="email-code-error" className="auth-error email-code-error" role="alert">{error}</div>}
-        <button className="button" disabled={busy || code.length !== 6}>{pending === 'verify' ? <Spinner label="Verifying email" /> : 'Verify and continue'}</button>
+        <button className="btn btn--primary btn--block" disabled={busy || code.length !== 6}>{pending === 'verify' ? <Spinner label="Verifying email" /> : 'Verify and continue'}</button>
       </form>
       <div role="status">{message}</div>
       <div className="phone-actions">

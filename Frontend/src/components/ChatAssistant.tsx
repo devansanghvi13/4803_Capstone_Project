@@ -2,7 +2,6 @@ import { useStoreProfile } from '../helpers/storeProfile';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import Arrow from './Arrow';
-import { glowPointer } from '../helpers/glowPointer';
 import '../css/chat.css';
 
 // The assistant is a later-phase feature (PRODUCT.md), so this is the interface only: it is labeled
@@ -88,7 +87,7 @@ export default function ChatAssistant() {
         </form>
       </section>
 
-      <button ref={launcher} className="button button-glow chat-launcher" {...glowPointer} aria-expanded={open} aria-controls="assistant"
+      <button ref={launcher} className="btn btn--primary chat-launcher" aria-expanded={open} aria-controls="assistant"
         aria-label={open ? 'Close assistant' : 'Open assistant'} onClick={() => (open ? close() : setOpen(true))}>
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15a2.5 2.5 0 0 1-2-2.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
       </button>

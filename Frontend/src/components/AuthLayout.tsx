@@ -7,6 +7,14 @@ import { useTabLoading } from '../helpers/tabLoading';
 import { useSlideshow } from '../helpers/useSlideshow';
 import '../css/auth.css';
 
+// The two shapes behind the pictures: a tan one and a charcoal-glass one. Each page parks them in a different corner.
+const Blobs = () => (
+  <div className="shape-orbit" aria-hidden="true">
+    <div className="peach-shape" />
+    <div className="ink-shape" />
+  </div>
+);
+
 export default function AuthLayout() {
   const loginMatch = useMatch('/login');
   const signupMatch = useMatch('/signup');
@@ -18,7 +26,7 @@ export default function AuthLayout() {
 
   return (
     <>
-    <main className="auth-page wrap">
+    <main className="auth-page wrap theme-dark">
       <Link className="header-brand" to="/" aria-label="Stocksavvy home">
         <img className="header-logo" src="/images/stocksavvy-glass.png" alt="" width="34" height="34" />
         <Wordmark />
@@ -29,11 +37,9 @@ export default function AuthLayout() {
         </div>
         {/* The work behind the food: prep before opening, unlike the landing page's finished dishes. */}
         {connectMatch ? (
-          <div className="hero-art auth-art" data-pose="connect">
-            <div className="shape-orbit" aria-hidden="true">
-              <div className="peach-shape" />
-              <div className="ink-shape" />
-            </div>
+          <div className="auth-art auth-art--connect" data-slide={activeSlide} data-pose="connect">
+            <Blobs />
+            <div className="auth-photo-back" aria-hidden="true" />
             <section className="next-card" aria-labelledby="next-title">
               <h2 id="next-title">What happens next</h2>
               <ol>
@@ -53,24 +59,21 @@ export default function AuthLayout() {
             </section>
           </div>
         ) : (
-        <div className="hero-art auth-art" data-slide={activeSlide} data-pose={signupMatch ? 'signup' : 'login'} aria-hidden="true">
-          <div className="shape-orbit">
-            <div className="peach-shape" />
-            <div className="ink-shape" />
+          <div className="auth-art" data-slide={activeSlide} data-pose={signupMatch ? 'signup' : 'login'} aria-hidden="true">
+            <Blobs />
+            {loginSlides.map((s, i) => (
+              <img
+                key={s.src}
+                className={`auth-photo${i === activeSlide ? ' active' : ''}`}
+                src={s.src}
+                alt=""
+                style={{ objectPosition: 'position' in s ? s.position : undefined }}
+                width="1122"
+                height="1402"
+                loading={i === firstSlide ? undefined : 'lazy'}
+              />
+            ))}
           </div>
-          {loginSlides.map((s, i) => (
-            <img
-              key={s.src}
-              className={`hero-photo${i === activeSlide ? ' active' : ''}`}
-              src={s.src}
-              alt=""
-              style={{ objectPosition: 'position' in s ? s.position : undefined }}
-              width="1122"
-              height="1402"
-              loading={i === firstSlide ? undefined : 'lazy'}
-            />
-          ))}
-        </div>
         )}
       </div>
     </main>

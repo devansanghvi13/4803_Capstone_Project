@@ -18,7 +18,7 @@ export default function ForgotPassword({ onClose }: { onClose: () => void }) {
       onCancel={event => { event.preventDefault(); onClose(); }}>
       <h2 id="forgot-title">Forgot your password?</h2>
       <p>Contact your account owner or Stocksavvy staff and we’ll help you get back in.</p>
-      <a className="button" href={`mailto:${supportEmail}?subject=Password%20help`}>{supportEmail}</a>
+      <a className="btn btn--primary btn--block" href={`mailto:${supportEmail}?subject=Password%20help`}>{supportEmail}</a>
       <div className="phone-actions">
         <button className="auth-link" onClick={onClose}>Close</button>
       </div>

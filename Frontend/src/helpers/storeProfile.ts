@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { readLocal, writeLocal } from './localStore';
+import { useState } from 'react';
+import { readLocal } from './localStore';
 
 // The store details the Privacy page says we keep: name, menu items, address, and hours. Menu and hours
 // are no longer edited in Settings; they will come from the POS, so these fields keep their defaults for now.
@@ -80,16 +80,9 @@ export function loadProfile() {
   return readLocal(key, normalizeProfile);
 }
 
-// The store as the signed-in pages show it; it follows saves made in Settings.
-const changed = 'stocksavvy:store-changed';
+// The store as the signed-in pages show it.
 export function useStoreProfile() {
-  const [profile, setProfile] = useState(loadProfile);
-  useEffect(() => {
-    const sync = () => setProfile(loadProfile());
-    window.addEventListener(changed, sync);
-    return () => window.removeEventListener(changed, sync);
-  }, []);
-  return profile;
+  return useState(loadProfile)[0];
 }
 
 // Where the store is in its day, from the hours saved in Settings.
@@ -107,10 +100,4 @@ export function openStatus(profile: StoreProfile, now: Date) {
   if (now < opens) return `Opens at ${opens.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
   if (minutesLeft <= 0) return 'Closed for the day';
   return `Closes in ${minutesLeft >= 60 ? Math.floor(minutesLeft / 60) + ' h ' : ''}${minutesLeft % 60} min`;
-}
-
-export function saveProfile(profile: StoreProfile) {
-  const saved = writeLocal(key, profile);
-  if (saved) window.dispatchEvent(new Event(changed)); // the sidebar and titles pick up the new name
-  return saved;
 }

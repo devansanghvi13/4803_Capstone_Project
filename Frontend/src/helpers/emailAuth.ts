@@ -1,10 +1,11 @@
-export type EmailAccount = { email_verified: boolean };
+export type EmailAccount = { email_verified: boolean; connected_pos: boolean };
 
 const api = import.meta.env.DEV ? '/api/auth' : (import.meta.env.VITE_API_URL ?? '/api/auth');
 
 export class IncorrectEmailCode extends Error {}
 
 export class EmailSessionExpired extends Error {}
+
 
 export async function getEmailSession(signal?: AbortSignal): Promise<EmailAccount | null> {
   const response = await fetch(`${api}/session`, { credentials: 'include', signal });
@@ -13,6 +14,9 @@ export async function getEmailSession(signal?: AbortSignal): Promise<EmailAccoun
   const account = await response.json();
   if (typeof account?.email_verified !== 'boolean') {
     throw new Error('Could not read your email verification status.');
+  }
+  if (typeof account?.connected_pos !== 'boolean') {
+    throw new Error('Could not check POS connection status.');
   }
   return account;
 }

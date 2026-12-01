@@ -1,4 +1,3 @@
-import { glowPointer } from '../helpers/glowPointer';
 import Spinner from '../components/Spinner';
 import { startEmailCooldown } from '../helpers/emailCooldown';
 import PasswordField from '../components/PasswordField';
@@ -16,7 +15,7 @@ export default function Login() {
   const { pathname, state, search } = useLocation();
   const navigate = useNavigate();
   const signup = pathname === '/signup';
-  const { sessionReady, emailConfirmed, setEmailAccount } = useAuthSession();
+  const { sessionReady, emailConfirmed, posConnected, setEmailAccount } = useAuthSession();
   const [pendingEmail, setPendingEmail] = useState('');
   const [resetOpen, setResetOpen] = useState(false);
   // Google draws its button in an iframe, so its width has to be passed in (400px is its maximum)
@@ -108,7 +107,7 @@ export default function Login() {
   }
 
   if (sessionReady && emailConfirmed && !resetOpen) {
-    return <Navigate to="/connectPOS" replace />;
+    return <Navigate to={posConnected ? '/home' : '/connectPOS'} replace />;
   }
 
   return (
@@ -125,6 +124,7 @@ export default function Login() {
                 <GoogleLogin
                   text={signup ? 'signup_with' : 'signin_with'}
                   ux_mode="popup"
+                  shape="pill"
                   width={googleWidth || undefined}
                   onSuccess={response => void continueWithGoogle(response.credential)}
                   onError={() => setNotice('Google sign-in could not be completed. Please try again.')}
@@ -141,7 +141,7 @@ export default function Login() {
             </label>
             <PasswordField label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'}
               error={errors.password} onChange={() => errors.password && setErrors(e => ({ ...e, password: undefined }))} />
-            <button className="button button-glow" {...glowPointer} type="submit" disabled={submitting}>{submitting ? <Spinner label={signup ? "Creating account" : "Logging in"} /> : signup ? 'Sign up with email' : 'Log in'}</button>
+            <button className="btn btn--primary btn--lg btn--block" type="submit" disabled={submitting}>{submitting ? <Spinner label={signup ? "Creating account" : "Logging in"} /> : signup ? 'Sign up with email' : 'Log in'}</button>
           </form>
           {notice && <div className="auth-error auth-form-error" role="alert">{notice}</div>}
           {!signup && <button type="button" className="auth-link" onClick={() => setResetOpen(true)}>Forgot password?</button>}
