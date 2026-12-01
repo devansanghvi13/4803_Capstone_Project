@@ -487,6 +487,13 @@ a.app-secondary:hover {
   font-size: 12px;
   color: var(--muted);
 }
+.calendar-weather {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-divider);
+}
+.calendar-weather h3 { margin: 0 0 4px; font-size: 14px; }
+.calendar-weather p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 .upcoming {
   list-style: none;
   margin: 0 0 14px;

@@ -149,6 +149,20 @@
 /* Status chip: tan while a draft, peach once confirmed */
 .plan-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 
+.home-loading {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  color: var(--ink);
+  text-align: center;
+}
+.home-loading p { margin: 0; font-weight: 600; }
+.home-loading .loading-spinner::before { width: 28px; height: 28px; }
+
 .plan-toolbar { margin-bottom: 14px; margin-top: 0; justify-content: space-between; }
 .plan-nav { gap: 18px; }
 .plan-date { font-size: 15px; font-weight: 600; gap: 10px; }

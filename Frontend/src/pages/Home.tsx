@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/shared/Arrow';
+import Spinner from '../components/shared/Spinner';
 import ChatAssistant from '../components/workspace/ChatAssistant';
 import DailyPlanTable from '../components/home/DailyPlanTable';
 import WeeklyPlanTable from '../components/home/WeeklyPlanTable';
 import ItemPanel from '../components/home/ItemPanel';
 import PageBand from '../components/workspace/PageBand';
 import WorkspaceNav from '../components/workspace/WorkspaceNav';
-import {
-  openStatus,
-  saveStoreProfile,
-  useStoreProfile,
-} from '../helpers/settings/storeProfile';
-import { loadHomeTheme } from '../helpers/settings/background';
+import { openStatus, useStoreProfile } from '../helpers/settings/storeProfile';
+import { loadHomeTheme, type HomeTheme } from '../helpers/settings/background';
 import { dateKey } from '../helpers/calendar/holidays';
 import { usePlans } from '../helpers/home/PlanContext';
 import {
@@ -27,12 +24,63 @@ import {
   weekDays,
 } from '../helpers/home/planData';
 import type { Item } from '../helpers/home/planData';
-import { getStoreDetails } from '../helpers/home/storeDataAPI';
+import { useSession } from '../helpers/login/SessionContext';
 import { signedQuantity } from '../helpers/home/signedQuantity';
+import type { WeatherForecast } from '../helpers/home/weatherAPI';
+import { summarizeWeather } from '../helpers/home/weatherSummary';
 import '../css/home.css';
 
 export default function Home() {
   const [theme] = useState(loadHomeTheme);
+  const { homeData } = useSession();
+  const [attempt, setAttempt] = useState(0);
+  const [failedAttempt, setFailedAttempt] = useState<{ loader: typeof homeData; attempt: number }>();
+  const [loaded, setLoaded] = useState<{
+    loader: typeof homeData;
+    data: Awaited<ReturnType<typeof homeData.load>>;
+  }>();
+  const data = loaded?.loader === homeData ? loaded.data : homeData.getLoadedData();
+  const hasError = failedAttempt?.loader === homeData && failedAttempt.attempt === attempt;
+
+  useEffect(() => {
+    if (homeData.getLoadedData()) return;
+    let active = true;
+
+    void homeData.load().then(
+      (result) => { if (active) setLoaded({ loader: homeData, data: result }); },
+      (error) => {
+        if (active) {
+          console.error('Could not load Home data.', error);
+          setFailedAttempt({ loader: homeData, attempt });
+        }
+      },
+    );
+
+    return () => { active = false; };
+  }, [homeData, attempt]);
+
+  if (data) return <HomeDashboard theme={theme} weather={data.weather} />;
+
+  return (
+    <main className={`plan-page home-loading${theme === 'dark' ? ' workspace-dark' : ''}`} data-theme={theme}>
+      {hasError ? (
+        <>
+          <p role="alert">Couldn’t get your store ready.</p>
+          <button className="btn btn--primary" type="button" onClick={() => setAttempt(attempt + 1)}>
+            Try again
+          </button>
+        </>
+      ) : (
+        <>
+          <Spinner label="Getting your store ready" />
+          <p aria-hidden="true">Getting your store ready</p>
+        </>
+      )}
+    </main>
+  );
+}
+
+function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: WeatherForecast }) {
   const [showAiIntro, setShowAiIntro] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [weekAnchor, setWeekAnchor] = useState(() => new Date());
@@ -54,22 +102,6 @@ export default function Home() {
     if (requested === dateKey(tomorrow)) return 1;
     return 0;
   });
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadStore() {
-      try {
-        const store = await getStoreDetails(controller.signal);
-        if (!controller.signal.aborted) saveStoreProfile(store);
-      } catch (error) {
-        if (!controller.signal.aborted) console.error('Could not load the store profile.', error);
-      }
-    }
-
-    void loadStore();
-    return () => controller.abort();
-  }, []);
 
   // Dates and labels shared by the daily and weekly views.
   const targetDay = new Date(
@@ -159,12 +191,20 @@ export default function Home() {
     sampleItems.find((item) => item.name === biggestLift) ??
     sampleItems[0];
   const activeFactors = factors
-    .filter((factor) => !('quiet' in factor))
+    .filter((factor) => !('quiet' in factor) && factor.label !== 'Weather')
     .map((factor) => ({
       label: factor.label,
       text: factor.title,
       title: factor.detail,
     }));
+  const weatherSummary = summarizeWeather(weather, dayParam, store.hours[targetDay.getDay()]);
+  if (weatherSummary) {
+    activeFactors.unshift({
+      label: 'Weather forecast',
+      text: weatherSummary,
+      title: 'Forecast during store hours',
+    });
+  }
   const valid = Object.values(plan.quantities).every(
     (value) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value)),
   );
@@ -290,7 +330,7 @@ export default function Home() {
             eyebrow={clockAndStatus}
             live={storeStatus.startsWith('Closes in')}
             headline={headline}
-            detail={drivers}
+            detail={`Sample forecast · ${drivers}`}
             chips={activeFactors}
             figures={[
               { label: 'Units to prep', value: planTotal },

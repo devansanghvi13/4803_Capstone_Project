@@ -248,10 +248,14 @@ async def clover_connected(merchant_id: str, employee_id: str, client_id: str, c
         raise HTTPException(status_code=502, detail="Backend error occured.")
 
     return RedirectResponse(f"{os.environ.get('FRONTEND_URL')}/home")
-    
+
+
 @app.get("/weather")
-def weather():
-    pass
+async def weather(lat: float, lon: float):
+    try:
+        return await get_weather(lat, lon) # this returns a pandas dataframe, look at weather.py for more details
+    except Exception as error:
+        raise HTTPException(status_code=502, detail="Could not load the weather forecast.") from error
 
 @app.get("/store/details")
 async def store_details(requests: Request): # get the store details from backend
@@ -341,14 +345,6 @@ async def dummy_create_store(request: Request):
     
 def has_pos(user_id: str) -> bool:
     return bool(SupabaseDB.table("pos_information").select("UUID").eq("UUID", user_id).execute().data)
-
-def auto_logout():
-    """
-    This is where I will check if the cookie
-    to see if it has expired. If it has then
-    log the person out.
-    """
-    pass
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)

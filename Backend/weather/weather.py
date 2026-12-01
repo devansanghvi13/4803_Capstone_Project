@@ -1,13 +1,11 @@
+import json
+
 import openmeteo_requests
 
 import pandas as pd
 
-from webscraper.location import geocode
-
-def get_weather(address):
+async def get_weather(lat, lon):
     openmeteo = openmeteo_requests.Client()
-
-    lat, lon = geocode(address)
 
     # Make sure all required weather variables are listed here
     # The order of variables in hourly or daily is important to assign them correctly below
@@ -15,8 +13,10 @@ def get_weather(address):
     params = {
         "latitude": lat,
         "longitude": lon,
-        "current": ["temperature_2m", "rain", "apparent_temperature"],
-        "temperature_unit": "fahrenheit"
+        "hourly": ["temperature_2m", "precipitation", "precipitation_probability"],
+        "forecast_days": 7,
+        "temperature_unit": "fahrenheit",
+        "timezone": "auto",
     }
     responses = openmeteo.weather_api(url, params = params)
 
@@ -24,9 +24,19 @@ def get_weather(address):
     response = responses[0]
 
     # Process hourly data. The order of variables needs to be the same as requested.
-    current = response.Current()
+    hourly = response.Hourly()
 
-    temp = current.Variables(0).Value()
-    rain = current.Variables(1).Value()
-
-    return temp, rain
+    forecast = pd.DataFrame({
+        "time": pd.to_datetime(
+            range(hourly.Time(), hourly.TimeEnd(), hourly.Interval()),
+            unit="s",
+            utc=True,
+        ),
+        "temperature_f": hourly.Variables(0).ValuesAsNumpy(),
+        "precipitation_mm": hourly.Variables(1).ValuesAsNumpy(),
+        "precipitation_probability_pct": hourly.Variables(2).ValuesAsNumpy(),
+    })
+    return {
+        "timezone": response.Timezone().decode(),
+        "hours": json.loads(forecast.to_json(orient="records", date_format="iso")),
+    }

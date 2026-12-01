@@ -13,6 +13,8 @@ import {
   holidaysFor,
   type Holiday,
 } from '../helpers/calendar/holidays';
+import { summarizeWeather } from '../helpers/home/weatherSummary';
+import { useSession } from '../helpers/login/SessionContext';
 import { dayNames, useStoreProfile } from '../helpers/settings/storeProfile';
 
 const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -40,6 +42,14 @@ export default function Calendar() {
     return { year: today.getFullYear(), month: today.getMonth() };
   });
   const { name, hours } = useStoreProfile();
+  const { homeData } = useSession();
+  const [forecastResult, setForecastResult] = useState<{
+    loader: typeof homeData;
+    data: Awaited<ReturnType<typeof homeData.load>> | null;
+  }>();
+  const forecastData = forecastResult?.loader === homeData
+    ? forecastResult.data
+    : homeData.getLoadedData();
   const business = name.trim();
   const grid = useRef<HTMLTableElement>(null);
   const moveFocus = useRef(false);
@@ -47,6 +57,16 @@ export default function Calendar() {
   useEffect(() => {
     document.title = `Calendar · ${business || 'Stocksavvy'}`;
   }, [business]);
+
+  useEffect(() => {
+    if (homeData.getLoadedData()) return;
+    let active = true;
+    void homeData.load().then(
+      (data) => { if (active) setForecastResult({ loader: homeData, data }); },
+      () => { if (active) setForecastResult({ loader: homeData, data: null }); },
+    );
+    return () => { active = false; };
+  }, [homeData]);
 
   // After arrow-key navigation, focus follows the selected day, even into another month.
   useEffect(() => {
@@ -139,6 +159,7 @@ export default function Calendar() {
 
   const selectedDate = fromKey(selected);
   const selectedHolidays = holidays.get(selected) ?? [];
+  const weather = summarizeWeather(forecastData?.weather, selected);
   const usuallyClosed = !hours[selectedDate.getDay()].open;
   // The selected day is the one tab stop; if it is in another month, the first day takes it.
   const tabStop =
@@ -281,8 +302,16 @@ export default function Calendar() {
               ))}
             </ul>
           ) : (
-            <p className="empty-note">Nothing on this day.</p>
+            <p className="empty-note">No events on this day.</p>
           )}
+          <div className="calendar-weather">
+            <h3>Weather forecast</h3>
+            <p>
+              {weather || (forecastData === undefined
+                ? 'Loading forecast…'
+                : 'No forecast available for this day.')}
+            </p>
+          </div>
         </section>
 
         <section className="app-card upcoming-card" aria-labelledby="upcoming-title">
