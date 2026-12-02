@@ -144,33 +144,32 @@ async def begin_auth_google():
     params = {
         "client_id": os.environ["GOOGLE_CLIENT_ID"],
         "response_type": "code",
-        "redirect_uri": "http://localhost:8000/auth/google/callback",
+        "redirect_uri": f"{os.environ.get("BACKEND_URL")}/auth/google/callback", # redirect back here
         "scope": "openid email profile",
         # Add your per-request state, PKCE challenge, and nonce here.
     }
 
     state = token_urlsafe(32)
-    params["state"] = state  # Add this before calling urlencode(params).
+    params["state"] = state  # for safety so we know that the person that started the oauth is the one signing in
 
     google_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
     response = RedirectResponse(google_url)
     response.set_cookie("google_oauth_state", state, httponly=True, samesite="lax",
                         max_age=300, secure=False)  # Use secure=True in production.
-    return response
+    
+    return response # Redirect to OUR google sign in application
 
 @app.get("/auth/google/callback")
 async def callback_auth_google(request: Request, code: str, state: str):
-    expected_state = request.cookies.get("google_oauth_state")
-    if not expected_state or state != expected_state:
+    expected_state = request.cookies.get("google_oauth_state") # get the cookie we set
+    if not expected_state or state != expected_state: # google sends state back as a check
         raise HTTPException(status_code=400, detail="Invalid or expired Google sign-in.")
-
-    # Exchange the code. Delete google_oauth_state on the final redirect response.
-
-    data = {
-        "code": code,  # From the callback URL
+    
+    data = { # request parameters to get the google token back
+        "code": code,
         "client_id": os.environ["GOOGLE_CLIENT_ID"],
         "client_secret": os.environ["GOOGLE_CLIENT_SECRET"],
-        "redirect_uri": "http://localhost:8000/auth/google/callback",
+        "redirect_uri": f"{os.environ.get("BACKEND_URL")}/auth/google/callback",
         "grant_type": "authorization_code",
     }
 
@@ -181,13 +180,14 @@ async def callback_auth_google(request: Request, code: str, state: str):
             timeout=10,
         )
         google_response.raise_for_status()
+
     except requests.RequestException as exc:
         raise HTTPException(
             status_code=502,
             detail="Could not complete Google sign-in. Please try again.",
         ) from exc
 
-    google_id_token = google_response.json().get("id_token")
+    google_id_token = google_response.json().get("id_token") # this is the id_token is temporary
     if not google_id_token:
         raise HTTPException(status_code=502, detail="Google did not return an ID token.")
 
@@ -207,7 +207,8 @@ async def callback_auth_google(request: Request, code: str, state: str):
 
     destination = "/home" if has_pos(auth_response.user.id) else "/connectPOS"
     redirect = RedirectResponse(f"{os.environ['FRONTEND_URL']}{destination}")
-    redirect.set_cookie(
+
+    redirect.set_cookie( # create the session_id cookie
         "session_id",
         session_token,
         httponly=True,
@@ -217,6 +218,7 @@ async def callback_auth_google(request: Request, code: str, state: str):
     )
 
     redirect.delete_cookie("google_oauth_state")
+
     return redirect 
 
 
