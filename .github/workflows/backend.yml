@@ -1,0 +1,96 @@
+name: Backend CI/CD
+
+on:
+  pull_request:
+    paths:
+      - 'Backend/**'
+      - '.github/workflows/backend.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Backend/**'
+      - '.github/workflows/backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build and smoke-test FastAPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build --tag stocksavvy-backend:ci Backend
+
+      - name: Check that the API starts and protects the session route
+        run: |
+          container="$(docker run --detach --publish 127.0.0.1:8000:8000 \
+            --env SUPABASE_URL=https://ci.example.invalid \
+            --env SUPABASE_SECRET=ci-placeholder stocksavvy-backend:ci)"
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+
+          for attempt in {1..30}; do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --max-time 2 http://127.0.0.1:8000/session || true)"
+            if [[ "$status" == 401 ]]; then
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "Expected HTTP 401 from /session, got $status."
+          docker logs "$container"
+          exit 1
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: check
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && vars.CLOUD_RUN_AUTO_DEPLOY == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: stocksavvy-backend-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      CLOUD_RUN_SERVICE: ${{ vars.CLOUD_RUN_SERVICE }}
+      GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_DEPLOY_SERVICE_ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check deployment configuration
+        run: |
+          for variable in GCP_PROJECT_ID GCP_REGION CLOUD_RUN_SERVICE GCP_WORKLOAD_IDENTITY_PROVIDER GCP_DEPLOY_SERVICE_ACCOUNT; do
+            if [[ -z "${!variable}" ]]; then
+              echo "::error::Set the GitHub Actions variable $variable."
+              exit 1
+            fi
+          done
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Deploy backend revision
+        run: |
+          gcloud run services describe "$CLOUD_RUN_SERVICE" \
+            --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --quiet >/dev/null
+          gcloud run deploy "$CLOUD_RUN_SERVICE" \
+            --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --source Backend --port 8000 --quiet

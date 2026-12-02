@@ -1,0 +1,268 @@
+/* Landing page. The structure and the buttons follow opsis.app's recipe: a huge centered headline, pill buttons with a hairline ring + tight and soft shadows + a 0.5px
+   top highlight, a plain ghost link beside the main action, and big-radius cards. The materials are
+   Stocksavvy's own: charcoal, cream text and gold. Text is one cream at three strengths. */
+.lp {
+  --fg-1: #f4e9d8;
+  --fg-2: #f4e9d8b0;
+  --fg-3: #f4e9d878;
+  --hair: #ffffff14;
+  --gold: #e6b98f;
+}
+
+/* ---- Header (landing and legal pages): your original, flat at the top. As you scroll it comes down and narrows to a small
+   pill (the same scroll variable --p drives it), in glass that is a tint of the page itself. The
+   .theme-dark selector is there so these win over styles.css, which loads after this file. ---- */
+.theme-dark header.site-header {
+  --pill-top: 14px;
+  --shift: -5px;
+}
+@media (min-width: 761px) {
+  .theme-dark header.site-header { width: min(calc(100% - 112px), calc(1240px - var(--p) * 680px)); }
+}
+.theme-dark header.site-header:before {
+  left: -18px;
+  right: -18px;
+  border-radius: 999px;
+  background: rgb(20 22 27 / 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid #ffffff1a;
+  box-shadow: inset 0 1px #ffffff14, 0 8px 32px #00000066;
+}
+
+/* ---- Hero: the headline, one action, then the product itself ---- */
+.lp-hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-top: clamp(40px, 8vh, 88px);
+  text-align: center;
+}
+.lp-hero::before {
+  /* Starts above the hero, behind the header, so the glow has no hard edge where the header ends */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -140px -12% auto;
+  height: 760px;
+  background: radial-gradient(50% 62% at 50% 18%, #e6b98f26, transparent 72%);
+  pointer-events: none;
+}
+.lp-hero h1 {
+  margin: 0;
+  color: var(--fg-1);
+  font: 700 clamp(46px, 7.6vw, 98px) / 0.98 Outfit, Manrope, sans-serif;
+  letter-spacing: -0.045em;
+}
+.lp-hero h1 em { font-style: italic; }
+.lp-hero > p {
+  max-width: 640px;
+  margin: 26px 0 0;
+  color: var(--fg-2);
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.6;
+}
+.lp-hero > p b { color: var(--fg-1); font-weight: 600; }
+.lp-hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; margin-top: 34px; }
+.lp-hero-note { margin-top: 16px; color: var(--fg-3); font-size: 13px; }
+.lp-hero .plan-demo-stage { width: 100%; margin-top: clamp(44px, 6.5vw, 80px); text-align: left; }
+/* The gold of the brand, with its slow sheen */
+.lp-gold {
+  background-image: linear-gradient(110deg, #e6b98f 38%, #efcca6 48%, #fff0dc 52%, #e6b98f 62%);
+  background-size: 250% 100%;
+  background-position: 103% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.08em; /* italic overhang, so the clip does not cut the last letter */
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-gold { animation: insight-sheen 5s ease-in-out infinite; }
+  .lp-hero > * { animation: lp-rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .lp-hero > :nth-child(2) { animation-delay: 0.07s; }
+  .lp-hero > :nth-child(3) { animation-delay: 0.14s; }
+  .lp-hero > :nth-child(4) { animation-delay: 0.2s; }
+  .lp-hero > :nth-child(5) { animation-delay: 0.3s; }
+}
+@keyframes lp-rise { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .lp-gold { background: none; color: var(--gold); }
+}
+
+/* ---- Sections ---- */
+.lp-section { padding-block: clamp(72px, 10vw, 128px); text-align: center; }
+.lp-section > h2, .lp-closing h2, .lp .business-inner h2, .lp .faq-section h2 {
+  margin: 0 auto;
+  color: var(--fg-1);
+  font: 700 clamp(34px, 5vw, 64px) / 1.04 Outfit, Manrope, sans-serif;
+  letter-spacing: -0.04em;
+}
+.lp-section > h2 { max-width: 17ch; }
+.lp-section > p, .lp-closing > p, .lp .business-inner p, .lp .faq-section > div > p {
+  max-width: 560px;
+  margin: 20px auto 0;
+  color: var(--fg-2);
+  font-size: clamp(16px, 1.4vw, 18px);
+  font-weight: 400;
+  line-height: 1.6;
+}
+.lp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: clamp(40px, 5vw, 64px) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+/* Each card is one piece of glass: the photo runs edge to edge across the top and melts into the card, a frosted
+   panel of the real product floats over it, and the words sit below. Only the photo moves on hover. */
+.lp-card {
+  position: relative;
+  padding: 0 0 clamp(24px, 2.4vw, 32px);
+  border: 1px solid #ffffff24;
+  border-radius: 32px;
+  background:
+    radial-gradient(120% 60% at 0% 0%, #e6b98f1f, transparent 60%),
+    linear-gradient(165deg, #2d3139 0%, #20242b 48%, #181b21 100%);
+  box-shadow: inset 0 1px #ffffff2e, inset 0 -1px #00000040, 0 2px 4px #00000040, 0 40px 70px -36px #000000e6;
+  isolation: isolate;
+  overflow: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+/* The gloss: a bright sweep across the top left, like light on a pane of glass */
+.lp-card::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto 0;
+  height: 52%;
+  background: linear-gradient(118deg, #ffffff2e 0%, #ffffff0d 26%, transparent 46%);
+  pointer-events: none;
+}
+.lp-card:hover { border-color: color-mix(in srgb, var(--hover-gold) 55%, transparent); box-shadow: inset 0 1px #ffffff38, inset 0 -1px #00000040, 0 2px 4px #00000040, 0 40px 70px -36px #000000e6, 0 0 60px -22px color-mix(in srgb, var(--hover-gold) 45%, transparent); }
+.lp-card-stage {
+  position: relative;
+  aspect-ratio: 1 / 1.14;
+  overflow: hidden;
+}
+.lp-photo {
+  position: absolute;
+  inset: 0;
+  background: var(--photo) var(--pos, center) / cover no-repeat, #1a1d24;
+  /* Melts into the card toward the bottom, behind the frosted panel */
+  -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 94%);
+  mask-image: linear-gradient(180deg, #000 50%, transparent 94%);
+  transform-origin: 50% 30%;
+}
+@media (prefers-reduced-motion: no-preference) { .lp-photo { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); } }
+@media (hover: hover) { .lp-card:hover .lp-photo { transform: scale(1.07); } }
+/* The frosted panel */
+.lp-snip {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  width: 100%;
+  max-width: 310px;
+  overflow: hidden;
+  padding: 14px 16px;
+  border: 1px solid #ffffff3d;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff26 0%, #ffffff0f 100%), #1c1f2699;
+  -webkit-backdrop-filter: blur(26px) saturate(1.7);
+  backdrop-filter: blur(26px) saturate(1.7);
+  color: #fbf6ee;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px #ffffff52, inset 0 -1px #0000002e, 0 2px 6px #00000040, 0 22px 44px -16px #000000b3;
+}
+.lp-card-stage .lp-snip { position: absolute; left: 6%; right: 6%; bottom: 3%; z-index: 1; width: auto; max-width: none; }
+.lp-card-label { display: block; margin: 6px clamp(20px, 2.2vw, 28px) 0; color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.lp-card > h3 { margin: 6px clamp(20px, 2.2vw, 28px) 0; color: var(--fg-1); font: 700 clamp(22px, 2vw, 26px) / 1.15 Outfit, Manrope, sans-serif; letter-spacing: -0.03em; }
+.lp-card > p { margin: 10px clamp(20px, 2.2vw, 28px) 0; color: var(--fg-2); font-size: 15px; line-height: 1.6; }
+/* The glare, following the pointer */
+.lp-snip::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(240px circle at var(--mx) var(--my), #ffffff1f, transparent 60%); opacity: 0; transition: opacity 0.3s; }
+@media (hover: hover) { .lp-snip:hover::after { opacity: 1; } }
+.lp-snip strong { font-size: 14px; font-weight: 650; }
+.lp-snip-detail, .lp-snip-head { color: #cbc9cf; }
+.lp-snip button { font: inherit; color: inherit; cursor: pointer; }
+.lp-snip button:focus-visible { outline: 2px solid #f0bd5a; outline-offset: 2px; }
+.lp-snip-label { color: var(--gold); font-size: 11px; font-weight: 700; }
+
+/* Context: the switches */
+.lp-snip-toggle { position: relative; display: grid; gap: 1px; width: 100%; margin-bottom: 7px; padding: 8px 10px; border: 1px solid #ffffff1f; border-radius: 10px; background: linear-gradient(180deg, #ffffff14, #ffffff08); text-align: left; transition: border-color 0.2s, background 0.2s, box-shadow 0.25s, opacity 0.2s, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lp-snip-toggle[aria-pressed='true'] { border-color: #f0bd5a99; background: linear-gradient(180deg, #f0bd5a2e, #f0bd5a0f); box-shadow: 0 10px 24px -14px #f0bd5a99; }
+.lp-snip-toggle[aria-pressed='false'] { opacity: 0.6; }
+.lp-snip-toggle:hover { border-color: #f0bd5acc; }
+.lp-snip-toggle:active { transform: scale(0.985); }
+.lp-snip-toggle .lp-snip-label { display: flex; justify-content: space-between; padding-right: 74px; }
+.lp-snip-toggle em { font-style: normal; color: #cbc9cf; }
+.lp-snip-effect { position: absolute; top: 8px; right: 10px; color: #f6cf86; font-weight: 700; font-size: 11.5px; }
+.lp-snip-effect[data-sign='down'] { color: #cbc9cf; }
+.lp-snip-foot { display: flex; align-items: baseline; justify-content: space-between; padding-top: 6px; border-top: 1px solid #ffffff14; color: #cbc9cf; }
+.lp-snip-foot b { font: 700 24px / 1 Outfit, Manrope, sans-serif; letter-spacing: -0.03em; }
+
+/* Quantities: pick an item */
+.lp-snip-head, .lp-snip-pick { display: grid; grid-template-columns: 1fr 3ch 44px; align-items: center; gap: 12px; }
+.lp-snip-head { padding-bottom: 6px; font-size: 11px; }
+.lp-snip-head span:last-child { grid-column: span 2; }
+.lp-snip-pick { width: 100%; padding: 7px 8px; border: 0; border-top: 1px solid #ffffff14; background: transparent; text-align: left; font-weight: 600; font-size: 13px; transition: background 0.2s; }
+.lp-snip-pick b { font: 600 17px Outfit, Manrope, sans-serif; }
+.lp-snip-pick:hover { background: #f0bd5a17; box-shadow: inset 3px 0 0 #f0bd5a; }
+.lp-snip-pick[aria-pressed='true'] { background: linear-gradient(100deg, #f0bd5a2e, #f0bd5a0d 70%, transparent); box-shadow: inset 3px 0 0 #f0bd5a; color: #ffe3b0; }
+.lp-snip-range { margin: 8px 0 0; color: #cbc9cf; font-size: 11.5px; line-height: 1.5; min-height: 5.6em; }
+.lp-snip-range strong { color: #f8f4ee; font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) { .lp-snip-range { animation: demo-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
+.lp-meter { display: inline-flex; gap: 3px; justify-self: end; }
+.lp-meter i { width: 8px; height: 8px; border-radius: 2px; background: #ffffff26; }
+.lp-meter[data-level='1'] i:nth-child(-n + 1),
+.lp-meter[data-level='2'] i:nth-child(-n + 2),
+.lp-meter[data-level='3'] i { background: #f4caaa; }
+
+/* Control: change a number */
+.lp-snip-total { margin-top: 2px; color: #dfd9d7; font-size: 12px; }
+.lp-snip-total b { font: 700 36px / 1.15 Outfit, Manrope, sans-serif; letter-spacing: -0.03em; }
+.lp-snip dl { margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #ffffff14; }
+.lp-snip dl div { display: flex; justify-content: space-between; gap: 10px; padding-block: 1.5px; }
+.lp-snip dd { margin: 0; font-weight: 700; }
+.lp-snip dd[data-sign='up'] { color: #f6cf86; }
+.lp-snip-step { display: flex; align-items: center; gap: 9px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff14; }
+.lp-snip-step span { margin-right: auto; color: #cbc9cf; }
+.lp-snip-step output { min-width: 3ch; text-align: center; font: 700 16px Outfit, Manrope, sans-serif; }
+.lp-snip-step button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: #ffffff14; box-shadow: 0 0 0 0.5px #ffffff2e; font-size: 16px; line-height: 1; transition: background 0.2s, box-shadow 0.2s, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lp-snip-step button:hover:enabled { background: #f0bd5a2e; box-shadow: 0 0 0 0.5px #f0bd5aa6; }
+.lp-snip-step button:active:enabled { transform: scale(0.9); }
+.lp-snip-step button:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 900px) {
+  .lp-cards { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
+}
+
+/* ---- Closing: one more chance to act ---- */
+.lp-closing {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(88px, 12vw, 160px) clamp(72px, 9vw, 120px);
+  text-align: center;
+}
+.lp-closing::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 10% -10%;
+  background: radial-gradient(46% 50% at 50% 50%, #e6b98f1f, transparent 72%);
+  pointer-events: none;
+}
+.lp-closing .btn { margin-top: 34px; }
+
+/* The two older sections speak in the same voice: centered, one heading size, text at the same strengths */
+.lp .business-strip { padding-block: clamp(72px, 9vw, 120px) clamp(40px, 5vw, 64px); }
+.lp .business-inner { justify-content: center; text-align: center; }
+.lp .faq-section {
+  display: block;
+  padding-block: clamp(72px, 10vw, 128px) 0;
+  border-top: 0;
+  text-align: center;
+}
+.lp .faq-list { max-width: 760px; margin: clamp(36px, 4vw, 56px) auto 0; text-align: left; }

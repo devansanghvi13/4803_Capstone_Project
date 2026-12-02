@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import SiteFooter from '../components/SiteFooter';
-import SiteHeader from '../components/SiteHeader';
-import TBD from '../components/TBD';
+import SiteFooter from '../components/shared/SiteFooter';
+import SiteHeader from '../components/shared/SiteHeader';
+import TBD from '../components/legal/TBD';
 
 const supportEmail = 'support@trystocksavvy.com';
 
@@ -11,7 +11,7 @@ export default function Privacy() {
   }, []);
 
   return (
-    <>
+    <div className="theme-dark">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -157,6 +157,6 @@ export default function Privacy() {
         </p>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

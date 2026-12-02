@@ -1,0 +1,592 @@
+/* Signed-in pages. The look follows opsis.app: warm neutrals instead of blue-grays, flat cards with a
+   hairline and one soft shadow, and a single text color at three strengths. These tokens are the
+   light theme; .workspace-dark (end of file) swaps every one of them for the dark theme. */
+.plan-page {
+  --ink: #1c1b19;
+  --ink-soft: #5e5d57;
+  --muted: #77766f;
+  --s-text: var(--ink);
+  --s-soft: var(--ink-soft);
+  --s-muted: var(--muted);
+  --s-line: #0000000f;
+  --s-wash: #0000000a;
+  --sheet-head: #00000008;
+  --page-bg: #f6f5f2;
+  --bar-divider: #0000000f;
+  --card: #ffffff;
+  --card-solid: #ffffff;
+  --accent-ink: #884c2a;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231c1b19' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  --card-edge: #0000000f;
+  --card-shadow: inset 0 1px #ffffff, 0 1px 2px #0000000a, 0 14px 32px -18px #00000029;
+  --band: #ffffff;
+  --meter-track: #0000001f;
+  --mark-bg: #1c1b19;
+  --mark-ink: #f2f1ee;
+  --app-accent: #b3653a;
+  --gold-text: linear-gradient(180deg, #c8793f 0%, #8f512b 100%);
+  --recommendation-colors: #875032, #874f69, #705483, #486988, #875032;
+  --shimmer-a: #704426;
+  --shimmer-b: #b3653a;
+  /* Controls: a plain raised pill, no glare */
+  --glass-body: #ffffff;
+  --glass-hover: #fbf4e6;
+  --glass-cap: transparent;
+  --glass-edge: #00000024;
+  --glass-lit: 0 0 0 0.5px #0000001f, 0 1px 2px #0000000f;
+  --glass-lit-hover: 0 0 0 0.5px #b9791f80, 0 2px 8px #b9791f1f;
+  --app-glass-hover: #faf9f6;
+  --app-glass-edge: #00000014;
+  --app-divider: #0000000f;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  background: var(--page-bg);
+}
+
+/* The top bar: the store on the left, three places to go, Settings on the right. It sits flat on the page
+   with one hairline under it. The current page is a raised pill; the rest are plain text until hovered. */
+.workspace-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  height: 64px;
+  flex: 0 0 auto;
+  padding: 0 36px;
+  border-bottom: 1px solid var(--bar-divider);
+}
+.workspace-brand { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+.plan-mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--mark-bg);
+  font: 700 16px Outfit, Manrope, sans-serif;
+  color: var(--mark-ink);
+}
+.plan-name { min-width: 0; font: 700 18px/1.15 Outfit, Manrope, sans-serif; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.workspace-nav nav { display: flex; gap: 4px; }
+.workspace-nav :is(nav a, .workspace-settings) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font: 600 14px Manrope, sans-serif;
+  white-space: nowrap;
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.workspace-settings { width: 36px; padding: 0 !important; margin-right: -8px; }
+.workspace-settings svg { width: 18px; height: 18px; }
+.workspace-nav :is(nav a, .workspace-settings):hover { color: var(--hover-gold); background: var(--glass-hover); }
+.workspace-nav [aria-current] { color: var(--ink); background: var(--glass-body); box-shadow: var(--glass-lit); }
+.workspace-nav [aria-current]:hover { color: var(--hover-gold); }
+.workspace-nav :is(a):focus-visible { outline: 2px solid var(--hover-gold); outline-offset: 2px; }
+
+/* One glass recipe for the controls that matter: nav pills, date arrows, Kitchen view, Expand, Sign out.
+   Per-row controls (Why?, quantity) stay quiet so the table is not a wall of raised objects. */
+.plan-date button,
+.plan-secondary {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-body);
+  box-shadow: var(--glass-lit);
+  transition: transform 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.plan-date button:before,
+.plan-secondary:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  height: 46%;
+  border-radius: 9px 9px 40% 40% / 9px 9px 10px 10px;
+  background: var(--glass-cap);
+  pointer-events: none;
+}
+.plan-date button:hover:enabled,
+.plan-secondary:hover:enabled {
+  transform: translateY(-1px);
+  background: var(--glass-hover);
+  box-shadow: var(--glass-lit-hover);
+}
+.plan-date button:active:enabled,
+.plan-secondary:active {
+  transform: translateY(1px);
+}
+
+.plan-main {
+  box-sizing: border-box;
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  padding: clamp(30px, 4vw, 66px);
+}
+.prep-heading, .plan-toolbar, .plan-date, .plan-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.plan-heading { display: grid; gap: 6px; }
+.plan-date-label { font: 500 clamp(15px, 1.4vw, 18px) / 1.25 Outfit, Manrope, sans-serif; letter-spacing: -0.015em; color: var(--s-soft); }
+.plan-day-emphasis { font-weight: 700; color: var(--app-accent); }
+.plan-toolbar h1, .prep-heading h2, .factors h2 { margin: 0; line-height: 1.12; }
+.plan-toolbar h1 { font: 700 clamp(28px, 2.5vw, 36px)/1.08 Outfit, Manrope, sans-serif; letter-spacing: -.03em; color: var(--ink); }
+
+/* Status chip: tan while a draft, peach once confirmed */
+.plan-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+.plan-page.home-loading {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  color: var(--ink);
+  text-align: center;
+}
+.home-loading p { margin: 0; font-weight: 600; }
+.home-loading .loading-spinner::before { width: 28px; height: 28px; }
+
+.plan-toolbar { margin-bottom: 14px; margin-top: 0; justify-content: space-between; }
+.plan-nav { gap: 18px; }
+.plan-date { font-size: 15px; font-weight: 600; gap: 10px; }
+/* Day / Week: the chosen option is a white pill like the landing nav, the other is plain text */
+.plan-view { display: inline-flex; gap: 4px; }
+.plan-view button {
+  position: relative;
+  isolation: isolate;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 600 13px Outfit, Manrope, sans-serif;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.plan-view button:hover { color: var(--ink); }
+.plan-view button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--glass-edge);
+  background: var(--glass-body);
+  box-shadow: var(--glass-lit);
+}
+.plan-view button[aria-pressed='true']:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  height: 46%;
+  border-radius: 9px 9px 40% 40% / 9px 9px 10px 10px;
+  background: var(--glass-cap);
+}
+.plan-date button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+}
+.plan-date svg { width: 18px; height: 18px; }
+.plan-date .plan-today { width: auto; padding-inline: 14px; font: 600 13px Outfit, Manrope, sans-serif; }
+.plan-date button:disabled { opacity: 0.4; cursor: not-allowed; }
+/* Controls are pills with a ring (the shadow above) instead of a border, like .btn */
+.plan-date button, .plan-secondary, .plan-view button { border-color: transparent; border-radius: 999px; }
+.plan-arrow-back { transform: scaleX(-1); }
+.plan-secondary {
+  --glow-rest: 320deg;
+  padding: 10px 16px;
+  min-height: 40px;
+  border-radius: 10px;
+  font: 600 13px Outfit, Manrope, sans-serif;
+  cursor: pointer;
+}
+
+/* The band every page opens with: the answer in big type with one gold phrase, over a warm glow. */
+.plan-answer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 12px;
+  padding: 18px 28px;
+  overflow: hidden;
+}
+.plan-answer::before {
+  content: '';
+  position: absolute;
+  inset: -80% -10% auto -10%;
+  height: 220%;
+  background: radial-gradient(42% 46% at 14% 24%, color-mix(in srgb, var(--app-accent) 24%, transparent), transparent 72%);
+  pointer-events: none;
+}
+.plan-answer > * { position: relative; }
+.answer-copy { display: grid; gap: 6px; min-width: 0; }
+.answer-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; color: var(--s-muted); }
+.answer-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--s-muted); }
+.answer-status[data-open='true'] i { background: var(--app-accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-accent) 55%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .answer-status[data-open='true'] i { animation: answer-pulse 2.4s ease-out infinite; }
+}
+@keyframes answer-pulse { to { box-shadow: 0 0 0 8px transparent; } }
+.plan-answer .answer-headline { margin: 0; font: 700 clamp(26px, 2.9vw, 42px) / 1.04 Outfit, Manrope, sans-serif; letter-spacing: -0.04em; color: var(--s-text); }
+.plan-answer .answer-headline em { font-style: normal; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.answer-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.answer-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--s-wash); box-shadow: 0 0 0 0.5px var(--glass-edge); color: var(--s-soft); font-size: 12.5px; }
+.answer-chips span { color: var(--app-accent); font-size: 11.5px; font-weight: 700; }
+.answer-drivers { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--s-soft); }
+.answer-figures { display: flex; flex: none; gap: 36px; margin: 0; }
+.answer-figures > div { display: grid; gap: 4px; justify-items: end; }
+.answer-figures dt { order: 2; font-size: 12px; font-weight: 600; color: var(--s-muted); }
+.answer-figures dd { margin: 0; font: 700 clamp(38px, 4.2vw, 60px) / 1 Outfit, Manrope, sans-serif; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--s-text); }
+.answer-figures dd[data-sign='up'] { background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* On the Daily plan the table is the main thing, so its band stays compact */
+.home-page .plan-answer { padding: 12px 24px; }
+.home-page .plan-answer .answer-headline { font-size: clamp(20px, 2vw, 28px); }
+.home-page .answer-figures { gap: 28px; }
+.home-page .answer-figures dd { font-size: clamp(28px, 2.9vw, 40px); }
+@media (max-width: 700px) {
+  .plan-answer { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; }
+  .answer-figures > div { justify-items: start; }
+}
+
+/* Entrance: the title row, the band, then the working surface rise in one after another */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .plan-main > * { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .plan-main > :nth-child(2) { animation-delay: 0.06s; }
+  .plan-main > :nth-child(3) { animation-delay: 0.12s; }
+  .plan-main > :nth-child(4) { animation-delay: 0.18s; }
+}
+
+/* Each row's change from a usual day, so a number comes with its context */
+.prep-th-note { display: block; font-size: 11px; font-weight: 500; color: var(--s-muted); }
+.prep-delta { margin-left: 10px; font: 700 12px Manrope, sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--s-muted); }
+.prep-delta[data-sign='up'] { padding: 2px 7px; border-radius: 7px; color: var(--app-accent); background: color-mix(in srgb, var(--app-accent) 16%, transparent); }
+
+/* Right column: what is moving today's plan. A plain list on one card, not a row of tiles. A quiet
+   factor (nothing unusual today) is dimmed so the ones that change the plan stand out. */
+.factor { display: grid; gap: 2px; padding: 14px 0; border-top: 1px solid var(--s-line); font-size: 13px; line-height: 1.4; color: var(--s-soft); }
+.factor:first-child { border-top: 0; }
+.factor strong { font-size: 15px; font-weight: 650; color: var(--s-text); }
+.factor[data-quiet='true'] strong { font-weight: 600; color: var(--s-soft); }
+
+/* Cards: flat, one hairline, one soft shadow. Every card reads the tokens at the top of this file. */
+.prep-sheet,
+.item-card,
+.app-card,
+.plan-answer {
+  color: var(--s-text);
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+.plan-answer { background: var(--band); }
+.prep-sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 28px;
+}
+.prep-heading { justify-content: space-between; margin-bottom: 16px; }
+.prep-heading h2 { font-weight: 700; font-size: clamp(26px, 2.5vw, 34px); letter-spacing: -.04em; font-family: Outfit, Manrope, sans-serif; }
+.prep-ai { color: var(--s-text); font-weight: 700; }
+@media screen and (forced-colors: none) {
+  .prep-ai[data-intro='true'] {
+    --spectrum-width: 12em;
+    background: linear-gradient(90deg, var(--recommendation-colors))
+      0 center / var(--spectrum-width) 100% repeat-x;
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .prep-ai[data-intro='true'] {
+    animation: prep-ai-spectrum 4s linear infinite, prep-ai-fade 600ms ease-out 5s forwards;
+  }
+}
+@keyframes prep-ai-spectrum {
+  to { background-position-x: var(--spectrum-width); }
+}
+@keyframes prep-ai-fade {
+  to { color: var(--s-text); }
+}
+
+/* Fields: a quiet filled field with a hairline, like opsis's search */
+.prep-sheet input {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--s-line);
+  border-radius: 10px;
+  background: var(--s-wash);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.prep-sheet input::placeholder { color: var(--muted); }
+.prep-sheet input:hover { border-color: var(--glass-edge); }
+.prep-sheet input:focus-visible {
+  outline: none;
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 25%, transparent);
+}
+.prep-heading input { padding: 9px 12px; min-height: 40px; width: min(210px, 100%); font-size: 14px; }
+
+.prep-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.prep-table th, .prep-table td { padding: 12px 10px; border-bottom: 1px solid var(--s-line); }
+.prep-table tbody tr:last-child th, .prep-table tbody tr:last-child td { border-bottom: 0; }
+.prep-table thead th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--s-soft);
+  background: var(--sheet-head);
+  border-bottom: 0;
+}
+.prep-table thead th:first-child { border-radius: 8px 0 0 8px; }
+.prep-table thead th:last-child { border-radius: 0 8px 8px 0; }
+/* styles.css styles bare table, tbody td/th, td:last-child and tbody tr for the landing
+   preview. Reset those here so this table keeps its own type scale and a single row line. */
+.prep-table tbody tr { border-top: 0; }
+.prep-table tbody td { font-size: 14px; font-weight: 500; }
+.prep-table th:last-child, .prep-table td:last-child { text-align: left; }
+.prep-table tbody th { font-size: 15px; font-weight: 600; }
+.prep-table tbody th span { display: inline; margin: 0; font-size: 12px; font-weight: 500; }
+.prep-table small { display: block; color: var(--s-muted); font-size: 12px; font-weight: 500; }
+.prep-row { cursor: pointer; }
+.prep-item-link { color: inherit; }
+.prep-item-link:hover { color: var(--hover-gold); text-decoration: underline; text-underline-offset: 3px; }
+.prep-table:not(.prep-week) thead th { width: calc(100% / 3); }
+.prep-table .prep-number, .prep-table td strong { font: 600 22px Outfit, sans-serif; letter-spacing: -0.02em; }
+.prep-bar { display: block; width: 96px; height: 4px; margin-top: 7px; border-radius: 2px; background: var(--s-wash); overflow: hidden; }
+.prep-bar i { display: block; height: 100%; border-radius: 2px; background: var(--gold-text); transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) { .prep-bar i { animation: bar-in 0.9s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
+@keyframes bar-in { from { transform: scaleX(0); } }
+.prep-tag { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--app-accent) 18%, transparent); color: var(--accent-ink); font: 700 11px Manrope, sans-serif; letter-spacing: 0; }
+.prep-row[data-selected='true'] > * { background: color-mix(in srgb, var(--app-accent) 10%, transparent); }
+.prep-row[data-selected='true'] > :first-child { box-shadow: inset 3px 0 0 var(--app-accent); }
+.prep-item-link { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.prep-item-link:focus-visible { outline: 2px solid var(--hover-gold); outline-offset: 3px; border-radius: 4px; }
+.prep-table:not(.prep-week) tbody .prep-row:hover > :first-child { box-shadow: inset 3px 0 0 var(--hover-gold); }
+.prep-table .prep-confidence { font-size: 13px; font-weight: 600; color: var(--s-soft); white-space: nowrap; }
+.prep-meter { display: inline-flex; gap: 3px; margin-right: 8px; vertical-align: -1px; }
+.prep-meter i { width: 9px; height: 9px; border-radius: 2px; background: var(--meter-track, #ffffff26); }
+.prep-meter[data-level='1'] i:nth-child(-n + 1),
+.prep-meter[data-level='2'] i:nth-child(-n + 2),
+.prep-meter[data-level='3'] i { background: var(--s-text); }
+.prep-table:not(.prep-week) tbody tr:hover > * { background: color-mix(in srgb, var(--hover-gold) 9%, transparent); }
+
+/* Week view: items down, days across, one total per item */
+.prep-scroll { overflow-x: auto; margin-inline: -6px; padding-inline: 6px; }
+.prep-week { min-width: 780px; }
+.prep-week th:not(:first-child), .prep-week td:not(:first-child) { text-align: center; }
+.prep-week thead th { padding: 6px 4px; }
+.prep-week [data-selected='true'] { background: var(--s-wash); }
+.prep-week thead th[data-selected='true'] { background: var(--sheet-head); }
+.prep-week .prep-total { border-left: 1px solid var(--s-line); background: var(--s-wash); }
+.prep-week thead .prep-total { background: var(--sheet-head); }
+.prep-week .prep-total.prep-number { font-weight: 700; }
+.week-day {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.week-day span { font-size: 12px; font-weight: 700; color: var(--s-soft); }
+.week-day strong { font: 700 17px Outfit, Manrope, sans-serif; color: var(--s-text); }
+.week-day small { font-size: 11px; font-weight: 600; color: var(--s-muted); }
+/* Today's column is the lit one */
+th[data-selected='true'] .week-day {
+  border-color: var(--glass-edge);
+  background: var(--glass-body);
+  box-shadow: var(--glass-lit);
+}
+.prep-week [data-past='true'] { color: var(--s-muted); opacity: 0.45; }
+.prep-week thead th[data-past='true'] { opacity: 1; }
+.prep-week thead th[data-past='true'] .week-day { opacity: 0.45; }
+.prep-adjusted { color: var(--app-accent); }
+.prep-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; }
+.prep-foot .plan-note { margin: 0; color: var(--s-muted); }
+.prep-foot time { color: var(--s-soft); font-weight: 600; }
+
+/* Desktop and tablet: the page is exactly one screen tall. Header and factors keep their height,
+   the prep sheet fits its rows, and a long table scrolls (header row stays put). */
+@media (min-width: 851px) {
+  .plan-page { height: 100dvh; min-height: 0; overflow: hidden; }
+  .plan-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding-block: clamp(14px, 3dvh, 40px);
+    padding-inline: max(clamp(30px, 4vw, 66px), 76px); /* leaves room for the assistant launcher */
+  }
+  .home-page .plan-main { width: 100%; padding: clamp(18px, 3dvh, 32px) 36px 24px; overflow: hidden; }
+  .plan-main > * { flex-shrink: 0; }
+  .plan-main > .plan-grid { flex: 1; min-height: 0; }
+  .plan-grid > .prep-sheet { min-height: 0; }
+  .prep-sheet .prep-body { flex: 1; min-height: 0; overflow: auto; }
+  .prep-scroll { overflow: visible; margin: 0; padding: 0; }
+  .prep-sheet thead th { position: sticky; top: 0; z-index: 2; background: linear-gradient(var(--sheet-head), var(--sheet-head)), var(--card-solid); }
+}
+/* Table on the left, what is moving the plan on the right. The week view has no side column. */
+.plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 31vw, 410px); column-gap: 14px; row-gap: 14px; align-items: stretch; }
+/* Nothing selected: the table has the whole row. Picking an item opens the detail column and the table eases over. */
+.plan-grid[data-single='true'] { grid-template-columns: minmax(0, 1fr) 0px; column-gap: 0px; }
+@media (prefers-reduced-motion: no-preference) {
+  .plan-grid { transition: grid-template-columns 0.6s cubic-bezier(0.22, 1, 0.36, 1), column-gap 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .plan-detail { transition: opacity 0.3s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.6s; }
+  .plan-detail[data-open='true'] { transition: opacity 0.45s ease 0.15s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  /* Choosing a different item: the panel's content rises in again */
+  .plan-detail[data-open='true'] > .item-card { animation: detail-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+.plan-detail[data-open='false'] { opacity: 0; visibility: hidden; transform: translateX(28px); pointer-events: none; }
+@keyframes detail-in { from { opacity: 0; transform: translateY(10px); } }
+.plan-detail { min-width: 0; min-height: 0; }
+.plan-detail { align-self: start; max-height: 100%; }
+.plan-detail > .item-card { height: auto; max-height: 100%; padding: 20px 22px; overflow: auto; }
+.plan-detail .item-form { margin-top: 14px; }
+.plan-detail .item-hero { font-size: clamp(44px, 4.4vw, 58px); }
+.plan-detail-more { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; color: var(--s-soft); font: 600 13px Manrope, sans-serif; transition: color 0.2s; }
+.plan-detail-more svg { width: 16px; height: 16px; transition: transform 0.2s; }
+.plan-detail-more:hover { color: var(--hover-gold); }
+.plan-detail-more:hover svg { transform: translateX(3px); }
+@media (min-width: 1001px) {
+  /* The table card is as tall as its rows, up to the space available, then the rows scroll */
+  .plan-grid { grid-auto-rows: minmax(0, max-content); }
+}
+@media (max-width: 1000px) {
+  .plan-grid, .plan-grid[data-single='true'] { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .plan-detail[data-open='false'] { display: none; transform: none; }
+  .plan-detail[data-open='true'] { animation: detail-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .home-page .plan-main { overflow-y: auto; }
+}
+@media (max-width: 850px) {
+  .plan-page { display: block; }
+  .workspace-nav { flex-wrap: wrap; height: auto; gap: 4px 12px; padding: 12px 16px 10px; }
+  .workspace-nav nav { order: 3; flex: 1 0 100%; margin-inline: -8px; }
+  .workspace-settings { margin-right: -8px; }
+  .prep-week tbody th { position: sticky; left: 0; z-index: 1; background: var(--card-solid); }
+  .prep-week thead th:first-child { position: sticky; left: 0; z-index: 1; }
+}
+@media (max-width: 600px) {
+  .plan-main { padding: 26px 16px; }
+  .plan-toolbar { gap: 10px; }
+  .plan-nav { gap: 10px; }
+  .prep-table .prep-confidence { display: none; }
+  .prep-table:not(.prep-week) thead th { width: 50%; }
+  .prep-table td, .prep-table th { padding: 10px 4px; }
+  .prep-table tbody th { font-size: 14px; }
+  .prep-week { min-width: 600px; }
+  .prep-week th:first-child, .prep-week tbody th { width: 96px; min-width: 96px; font-size: 13px; }
+  .week-day small { display: none; }
+}
+@media screen and (max-height: 900px) {
+  .plan-main { padding-block: clamp(10px, 1.8dvh, 16px); }
+  .prep-heading { margin-bottom: 10px; }
+  .prep-table th, .prep-table td { padding-block: clamp(2px, calc(5dvh - 33px), 8px); }
+  .prep-foot { padding-top: 10px; }
+}
+@media screen and (max-width: 850px) and (max-height: 900px) {
+  .prep-table th, .prep-table td { padding-block: 4px; }
+  .prep-heading input { width: min(38%, 165px); }
+  .plan-toolbar { gap: 8px; }
+}
+@media screen and (min-width: 851px) {
+  .prep-sheet[data-daily='true'] .prep-row > * { padding-block: clamp(5px, calc(4dvh - 24px), 11px); }
+}
+@media screen {
+  /* Dark theme, the landing page's: charcoal canvas, cream text, gold accents, glass controls with a
+     glare edge. Opsis supplied the layout and the quiet card structure; these are your materials. */
+  .workspace-dark {
+    --ink: #f4e9d8;
+    --ink-soft: #c8bfb1;
+    --muted: #a8a094;
+    --s-line: #ffffff1a;
+    --s-wash: #ffffff0d;
+    --sheet-head: #ffffff12;
+    --page-bg: #14161b;
+    --bar-divider: #ffffff1f;
+    --card: linear-gradient(135deg, #ffffff1a, transparent 45%, #00000026), #1f232b;
+    --card-solid: #1f232b;
+    --card-edge: #ffffff1f;
+    --card-shadow: inset 0 1px #ffffff1f, 0 18px 40px -20px #000000b3;
+    --band: linear-gradient(135deg, #ffffff26, transparent 50%, #00000026), #272c36;
+    --meter-track: #ffffff26;
+    --mark-bg: linear-gradient(135deg, #ffffff3d, transparent 45%, #00000040), #252932;
+    --mark-ink: #fffefa;
+    --accent-ink: #f0cfa8;
+    --app-accent: #e6b98f;
+    --recommendation-colors: #f6d9bd, #efc4cf, #d4c7e6, #b9cdea, #f6d9bd;
+    --shimmer-a: #efc7ad;
+    --shimmer-b: #fffaf0;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f4e9d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    /* Controls: the landing's dark glass, with its light top edge and glare */
+    --glass-body: #ffffff12;
+    --glass-hover: #f0bd5a24;
+    --glass-cap: transparent;
+    --glass-edge: #ffffff26;
+    --glass-lit: 0 0 0 0.5px #ffffff2e, 0 1px 2px #00000040, inset 0 0.5px #ffffff1f;
+    --glass-lit-hover: 0 0 0 0.5px #f0bd5aa6, 0 2px 10px #f0bd5a26, inset 0 0.5px #f0bd5a40;
+    --app-glass-hover: linear-gradient(180deg, #ffffff24 0%, #ffffff12 100%);
+    --app-glass-edge: #ffffff24;
+    --app-divider: #ffffff14;
+    /* The landing's gold: the glossy cream button and the gold of its headline */
+    --gold-button: linear-gradient(180deg, #fffaf0 0%, #f2e6d2 55%, #e4d4b8 100%);
+    --gold-text: linear-gradient(180deg, #fbe7cc 0%, #e6b98f 60%, #d4a070 100%);
+    background: radial-gradient(60% 50% at 92% -8%, #efc7ad1a, transparent 70%), var(--page-bg);
+    color: var(--ink);
+    color-scheme: dark;
+  }
+  /* Gold on dark: every button gets the landing's glossy cream-gold, with its glare */
+  .workspace-dark .button {
+    color: #1b1f27;
+    background-image: var(--gold-button);
+    border-color: #bfae8c;
+    text-shadow: 0 1px 0 #ffffff80;
+    box-shadow: inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #8c583933, 0 1px 2px #00000066, 0 8px 18px -8px #000000b3;
+  }
+  .workspace-dark .button:before {
+    background:
+      linear-gradient(105deg, transparent 0%, #ffffff99 42%, #ffffff26 72%, transparent 100%) 16% 0 / 110px 100% no-repeat,
+      linear-gradient(180deg, #ffffffb3 0%, #ffffff1a 100%);
+  }
+  .workspace-dark .button:hover { filter: brightness(1.04); }
+  /* The gold gradient of "More certainty." on the plan's headline change */
+  .workspace-dark .answer-figures dd[data-sign='up'] {
+    background: var(--gold-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media print {
+  .prep-sheet { --s-text: #1b1f27; --s-soft: #4b5058; --s-muted: #5b6068; --s-line: #d9d4ca; --s-wash: transparent; padding: 0; background: white; border: 0; box-shadow: none; }
+  .plan-page { display: block; background: none; }
+  .workspace-nav, .plan-date button, .plan-view, .prep-heading input, body:after { display: none; }
+  .prep-scroll { overflow: visible; margin: 0; padding: 0; }
+  .prep-week [data-selected='true'], .prep-week .prep-total { background: none; }
+  .plan-main { padding: 0; width: 100%; }
+  .prep-table tr { break-inside: avoid; }
+  .prep-table thead th { background: none; }
+}

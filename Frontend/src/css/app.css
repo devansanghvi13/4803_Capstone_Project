@@ -1,0 +1,651 @@
+/* Signed-in screens (Predictions, Calendar, Settings). AppLayout gives them the Daily plan's shell and
+   each one opens with the same title row (.plan-toolbar). Cards, fields and buttons read the theme
+   tokens at the top of home.css, so nothing here is written for one theme. */
+
+/* Panels share the Daily plan's matte-black material (home.css lists .app-card with .prep-sheet and
+   .item-card) and flip the colors the controls inside use to the dark-theme values. */
+.app-card {
+  padding: 28px 28px;
+}
+.card-heading {
+  margin-bottom: 18px;
+}
+.app-page h2 {
+  font:
+    600 20px / 1.3 Manrope,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.card-heading p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.app-page a:not(.button, .app-secondary, .header-brand) {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.app-page a:not(.button, .app-secondary, .header-brand):hover {
+  text-decoration-thickness: 2px;
+}
+.empty-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.storage-note {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.app-status {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.app-status:empty {
+  display: none;
+}
+
+/* Fields: dark glass with a bright top edge */
+.app-page label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.app-page label small {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted);
+}
+.app-page :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--app-glass-edge);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--s-wash);
+  box-shadow: none;
+  color: var(--ink);
+  font:
+    500 15px Manrope,
+    sans-serif;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.app-page :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+.app-page select option {
+  background: var(--card-solid);
+  color: var(--ink);
+}
+.app-page textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.app-page :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 25%, transparent);
+}
+.app-page input[type='checkbox']:focus-visible,
+.app-page input[type='radio']:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.app-page [aria-invalid='true'] {
+  border-color: #e07a5f;
+}
+.app-page input[type='checkbox'],
+.app-page input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--app-accent);
+}
+.optional {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Secondary actions: dark glass, the primary stays the cream button */
+.app-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-body);
+  box-shadow: var(--glass-lit);
+  color: var(--ink);
+  font: 600 13px Manrope, sans-serif;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.app-secondary:hover:enabled,
+a.app-secondary:hover {
+  background: var(--glass-hover);
+  box-shadow: var(--glass-lit-hover);
+}
+.app-secondary:active {
+  transform: translateY(1px);
+}
+.app-secondary:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.app-page .button:disabled {
+  opacity: 0.45;
+  filter: none;
+  cursor: default;
+  transform: none;
+}
+
+/* Settings: one panel, a row per setting. Each has a heading and a line of context, with its action at the right. */
+.settings {
+  display: grid;
+  gap: clamp(10px, 2dvh, 18px);
+  width: 100%;
+}
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: clamp(12px, 2.2dvh, 20px);
+  border-top: 1px solid var(--app-divider);
+}
+.setting:first-child {
+  border-top: 0;
+}
+.setting h2 {
+  margin: 0;
+}
+.setting p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.setting .app-secondary {
+  flex-shrink: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.settings-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--app-divider);
+}
+.settings-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+.settings-account .storage-note { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setting-stack {
+  display: grid;
+  justify-content: stretch;
+  gap: 14px;
+}
+.background-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.app-page label.background-option {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.background-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.background-swatch {
+  display: block;
+  height: clamp(44px, 9dvh, 72px);
+  border: 1px solid var(--app-glass-edge);
+  border-radius: 10px;
+  background: #f6f5f2 center / cover no-repeat; /* the light page color, whichever theme is on */
+  box-shadow: inset 0 1px 0 #ffffff29;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.background-option:hover .background-swatch {
+  border-color: #ffffff4d;
+}
+.background-option input:checked + .background-swatch {
+  border-color: var(--peach);
+  box-shadow: 0 0 0 2px var(--peach);
+}
+.background-option input:focus-visible + .background-swatch {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+/* A small picture of the real workspace in each theme: the top bar, the answer band, a table card and a detail card */
+.home-theme-swatch {
+  --tp-bg: #f6f5f2; --tp-card: #ffffff; --tp-line: #0000001a; --tp-ink: #1c1b19; --tp-soft: #1c1b1938; --tp-pill: #ffffff; --tp-gold: #b3653a;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-sizing: border-box;
+  height: clamp(72px, 13dvh, 112px);
+  padding: 7px 9px 0;
+  overflow: hidden;
+  background: var(--tp-bg);
+}
+.home-theme-swatch[data-theme='dark'] {
+  --tp-bg: #14161b; --tp-card: #1f232b; --tp-line: #ffffff1f; --tp-ink: #f4e9d8; --tp-soft: #f4e9d83d; --tp-pill: #ffffff1f; --tp-gold: #e6b98f;
+}
+.home-theme-swatch :is(s, i, b, u, em) { display: block; flex: none; text-decoration: none; font-style: normal; }
+.tp-nav { display: flex; align-items: center; gap: 5px; height: 11px; padding-bottom: 5px; border-bottom: 1px solid var(--tp-line); }
+.tp-nav b { width: 9px; height: 9px; margin-right: auto; border-radius: 3px; background: var(--tp-ink); }
+.tp-nav i { width: 26px; height: 7px; border-radius: 4px; background: var(--tp-soft); }
+.tp-nav i[data-on='true'] { background: var(--tp-pill); box-shadow: 0 0 0 0.5px var(--tp-soft); }
+.tp-nav u { width: 7px; height: 7px; border-radius: 50%; background: var(--tp-soft); }
+.tp-band { display: flex; align-items: center; justify-content: space-between; height: 22px; padding: 0 8px; border-radius: 5px; background: var(--tp-card); box-shadow: 0 0 0 0.5px var(--tp-line); }
+.tp-band > span { display: grid; gap: 3px; }
+.tp-band s { width: 70px; height: 4px; border-radius: 2px; background: var(--tp-ink); }
+.tp-band s + s { width: 112px; height: 3px; background: var(--tp-soft); }
+.tp-band em { width: 26px; height: 9px; border-radius: 3px; background: var(--tp-gold); }
+.tp-cols { display: grid; grid-template-columns: 1fr 0.42fr; gap: 5px; flex: 1; min-height: 0; }
+.tp-card { display: grid; align-content: start; gap: 4px; padding: 6px 8px; border-radius: 5px 5px 0 0; background: var(--tp-card); box-shadow: 0 0 0 0.5px var(--tp-line); }
+.tp-card s { height: 3px; border-radius: 2px; background: var(--tp-soft); }
+.tp-card s:first-child { width: 60%; background: var(--tp-ink); }
+.tp-card em { width: 22px; height: 9px; border-radius: 3px; background: var(--tp-gold); }
+.settings .background-option:hover .background-swatch { border-color: var(--app-accent); }
+.settings .background-option input:checked + .background-swatch {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 1px var(--app-accent);
+}
+.settings .app-secondary:is(:hover:enabled, a:hover) { border-color: var(--app-accent); }
+/* Calendar */
+.calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px 20px;
+  align-items: start;
+}
+/* The calendar takes the whole width and the height of the screen, so the days are big */
+.plan-main.app-page:has(.calendar) {
+  width: 100%;
+  padding: clamp(18px, 3dvh, 32px) 36px 24px;
+}
+.calendar-month {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-height: 0;
+}
+.month-wrap {
+  flex: 1;
+  min-height: 0;
+}
+.calendar-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+/* Resets the landing page's table styles, which are written for the plan preview */
+.month-grid {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin-inline: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 4px);
+}
+.month-grid th,
+.month-grid td,
+.month-grid th:last-child,
+.month-grid td:last-child {
+  padding: 0;
+  text-align: left;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.month-grid thead th,
+.month-grid thead th:last-child {
+  padding: 0 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.month-grid tbody tr {
+  border: 0;
+}
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-divider);
+  border-radius: 10px;
+  background: var(--s-wash);
+  color: var(--ink);
+  text-align: left;
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.day:hover {
+  border-color: var(--glass-edge);
+  background: var(--s-line);
+}
+.day:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+}
+.day-number {
+  font:
+    600 14px Outfit,
+    Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.day.today .day-number {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -3px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: var(--page-bg);
+}
+.day.closed {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--s-line) 0 6px,
+    transparent 6px 12px
+  );
+  color: var(--muted);
+}
+.day[data-past='true'] {
+  color: var(--muted);
+  opacity: 0.45;
+}
+.day[data-past='true']:is(:hover, [aria-pressed='true']) {
+  opacity: 0.75;
+}
+.day[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.day-marks {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.mark {
+  overflow: hidden;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mark.holiday {
+  background: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  color: var(--accent-ink);
+}
+.month-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.month-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.month-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.month-legend i.holiday {
+  background: color-mix(in srgb, var(--app-accent) 50%, transparent);
+}
+.month-legend i.closed {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--glass-edge) 0 3px,
+    transparent 3px 6px
+  );
+  border: 1px solid var(--glass-edge);
+}
+
+.day-note {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--s-wash);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.day-items {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.day-items li {
+  padding: 10px 12px;
+  border-left: 3px solid var(--app-accent);
+  border-radius: 4px 10px 10px 4px;
+  background: color-mix(in srgb, var(--app-accent) 8%, transparent);
+}
+.day-items div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.day-items strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.day-items span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.calendar-weather {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-divider);
+}
+.calendar-weather h3 { margin: 0 0 4px; font-size: 14px; }
+.calendar-weather p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.upcoming {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+.upcoming li + li {
+  border-top: 1px solid var(--app-divider);
+}
+.upcoming button {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+}
+.upcoming button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.upcoming time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.upcoming span {
+  font-weight: 600;
+}
+.upcoming span.holiday {
+  color: var(--accent-ink);
+}
+
+/* No page scrolls on a laptop or tablet: the signed-in screens size themselves to the window. On phones
+   (850px and under) the page stacks and may scroll like any phone page. */
+@media (min-width: 851px) {
+  .plan-main.app-page:has(.calendar) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .calendar {
+    flex: 1;
+    min-height: 0;
+  }
+  .plan-main.app-page:has(.settings) {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: clamp(18px, 3dvh, 32px) 36px 24px;
+    overflow: hidden;
+  }
+  .settings {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .calendar-side .upcoming-card {
+    display: none;
+  }
+}
+@media (min-width: 851px) and (max-height: 820px) {
+  .plan-main.app-page {
+    padding-bottom: 16px;
+  }
+  .app-card,
+  .prep-sheet {
+    padding: 18px 20px;
+  }
+  .card-heading {
+    margin-bottom: 10px;
+  }
+  .setting {
+    padding-block: 10px;
+  }
+  .background-swatch {
+    height: 40px;
+  }
+}
+@media (max-width: 850px) {
+  .calendar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calendar-side {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .app-card {
+    padding: 22px 20px;
+  }
+  .setting {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .background-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Small cells show a dot per mark instead of the label */
+  .month-grid {
+    border-spacing: 2px;
+    margin-inline: -2px;
+    width: calc(100% + 4px);
+  }
+  .month-grid thead th,
+  .month-grid thead th:last-child {
+    padding-inline: 0;
+    text-align: center;
+    letter-spacing: 0;
+  }
+  .day {
+    align-items: center;
+    min-height: 52px;
+    padding: 6px 2px;
+  }
+  .day.today .day-number {
+    margin: -3px 0 0;
+  }
+  .day-marks {
+    display: flex;
+    gap: 3px;
+  }
+  .mark {
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  .mark.holiday {
+    background: var(--app-accent);
+  }
+}
+@media (max-width: 380px) {
+  .plan-date .plan-today {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-secondary,
+  .day {
+    transition: none;
+  }
+}
+
+/* Calendar: days lift a little on hover, and holidays carry a gold tint */
+.day { transition: border-color 0.15s, background 0.15s, transform 0.2s, box-shadow 0.2s; }
+.day:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--hover-gold) 60%, transparent); background: color-mix(in srgb, var(--hover-gold) 10%, var(--s-wash)); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--hover-gold) 55%, transparent); }
+.day:has(.mark.holiday) { background: color-mix(in srgb, var(--app-accent) 9%, var(--s-wash)); border-color: color-mix(in srgb, var(--app-accent) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .day:hover { transform: none; } }

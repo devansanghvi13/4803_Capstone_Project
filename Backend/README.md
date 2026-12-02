@@ -49,3 +49,35 @@ or the same-origin `/api/auth` path. Browser POST requests include
 `X-Stocksavvy-Request: 1` and credentials. Configure `SUPABASE_URL` and
 `SUPABASE_PUBLISHABLE_KEY` on the backend; the existing `SUPABASE_SECRET`
 setting is supported as a fallback.
+
+## GitHub Actions and Cloud Run
+
+The [backend workflow](../.github/workflows/backend.yml) builds the Docker image
+and checks that the API starts and rejects an unauthenticated session request.
+It runs for backend pull requests, pushes to `main`, and manual runs. The smoke
+test uses placeholder credentials and makes no request to Supabase.
+
+To enable deployment:
+
+1. Create the Cloud Run service with container port `8000`. Configure the app's
+   runtime settings there, including its Supabase and Clover credentials,
+   `FRONTEND_URL`, and `BACKEND_URL`. The workflow deploys revisions to that
+   service and uses its existing runtime configuration.
+2. Configure [Workload Identity Federation](https://github.com/google-github-actions/auth#workload-identity-federation-through-a-service-account)
+   for GitHub Actions. Restrict the provider to this repository and `main`.
+   Give the deployment service account and Cloud Build identity the
+   [Cloud Run source deployment roles](https://docs.cloud.google.com/run/docs/deploying-source-code#required_roles).
+3. In the GitHub `production` environment, add these Actions variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `GCP_PROJECT_ID` | Google Cloud project ID |
+   | `GCP_REGION` | Cloud Run service region |
+   | `CLOUD_RUN_SERVICE` | Existing Cloud Run service name |
+   | `GCP_WORKLOAD_IDENTITY_PROVIDER` | Full resource name of the federation provider |
+   | `GCP_DEPLOY_SERVICE_ACCOUNT` | Deployment service account email |
+
+4. Run **Backend CI/CD → Run workflow** against `main` for the first
+   deployment. After verifying the service, set the **repository-level**
+   Actions variable `CLOUD_RUN_AUTO_DEPLOY` to `true` to deploy backend pushes
+   to `main` automatically after CI passes.

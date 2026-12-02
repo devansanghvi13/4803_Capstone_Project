@@ -1,24 +1,36 @@
 import os
-import uvicorn
+from dotenv import load_dotenv
+
+from urllib.parse import urlencode
+from secrets import token_urlsafe
+
+import requests
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.responses import RedirectResponse
+import uvicorn
+
 from pydantic import BaseModel
-from dotenv import load_dotenv
 from supabase import create_client, AuthApiError
+
+from weather.weather import get_weather
+from webscraper.location import geocode
+
+from datetime import time
+
 
 load_dotenv()
 
-# API Key secrets
+# API Key secrets - Might want to move this lowkey to a different file for prod
 SUPABASE_SECRET = os.environ.get("SUPABASE_SECRET")
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 
 app = FastAPI() # create application object
 SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET) # create client for supabase
+SupabaseDB = create_client(SUPABASE_URL, SUPABASE_SECRET) # for read and writes to not have row level security errors
 
 TRUSTED_ORIGINS = ["https://www.trystocksavvy.com", "http://localhost:5173"]
-SESSION_COOKIE = "stocksavvy_session"
-COOKIE_SECURE = os.getenv("STOCKSAVVY_ENV", "production") != "development"
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,14 +55,6 @@ async def protect_cookie_requests(request: Request, call_next):
     response.headers["Cache-Control"] = "no-store"
     return response
 
-def auto_logout():
-    """
-    This is where I will check if the cookie
-    to see if it has expired. If it has then
-    log the person out.
-    """
-    pass
-
 @app.get("/session")
 async def session(request: Request):
     # This checks if the person's cookie has expired or exists
@@ -64,7 +68,7 @@ async def session(request: Request):
 
         email_verified = response.user.email_confirmed_at is not None
 
-        return {"email_verified": email_verified}
+        return {"connected_pos": has_pos(response.user.id), "email_verified": email_verified}
 
     except AuthApiError:
         raise HTTPException(status_code=401, detail="Error")
@@ -73,16 +77,17 @@ class AccessToken(BaseModel):
     access_token: str
 
 @app.post("/session")
-# Creates cookie for an google sign in / up user
+# Creates cookie for an google sign in / up user, checks if they have connected their POS system.
 async def create_cookie(cred: AccessToken, response: Response):
     try:
         result = SupabaseClient.auth.get_user(cred.access_token)
-        
-        if result.user.email_confirmed_at is not None:
+
+        if not result or not result.user or result.user.email_confirmed_at is None:
             raise HTTPException(status_code=401, detail="Error cannot access user.")
-        
-        response.set_cookie(key="session_id", value=cred.access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
-        return {"email_verified": result.user.email_confirmed_at is not None}
+
+        response.set_cookie(key="session_id", value=cred.access_token, httponly=True, secure=True, samesite="lax", max_age=1800) # 30 minutes (1800 seconds)
+
+        return {"connected_pos": has_pos(result.user.id), "email_verified": result.user.email_confirmed_at is not None}
     except AuthApiError:
         raise HTTPException(status_code=401, detail="Error cannot access user.")
 
@@ -91,7 +96,7 @@ class Credentials(BaseModel):
     password: str
 
 @app.post("/signup")
-async def signup(cred: Credentials):
+async def signup(cred: Credentials, response: Response):
     # This is the sign up form backend api
     email = cred.email
     password = cred.password
@@ -104,8 +109,7 @@ async def signup(cred: Credentials):
             }
         )
         email_verified = credential_response.user.email_confirmed_at is not None
-
-        return {"email_verified": email_verified}
+        return {"email_verified": email_verified, "connected_pos": False}
 
     except AuthApiError:
         raise HTTPException(status_code=401, detail="Account already exists.")
@@ -128,12 +132,95 @@ async def login(cred: Credentials , response: Response):
         access_token = credential_response.session.access_token
 
         # secure means https only, samesite means cors is used
-        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="lax", max_age=1800) # 30 minutes (1800 seconds)
 
-        return {"email_verified": credential_response.user.email_confirmed_at is not None}
+        return {"email_verified": credential_response.user.email_confirmed_at is not None, "connected_pos": has_pos(credential_response.user.id)}
 
     except AuthApiError:
         raise HTTPException(status_code=401, detail="Incorrect email or password.")
+
+@app.get("/auth/google/start")
+async def begin_auth_google():
+    params = {
+        "client_id": os.environ["GOOGLE_CLIENT_ID"],
+        "response_type": "code",
+        "redirect_uri": f"{os.environ.get("BACKEND_URL")}/auth/google/callback", # redirect back here
+        "scope": "openid email profile",
+        # Add your per-request state, PKCE challenge, and nonce here.
+    }
+
+    state = token_urlsafe(32)
+    params["state"] = state  # for safety so we know that the person that started the oauth is the one signing in
+
+    google_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
+    response = RedirectResponse(google_url)
+    response.set_cookie("google_oauth_state", state, httponly=True, samesite="lax",
+                        max_age=300, secure=False)  # Use secure=True in production.
+    
+    return response # Redirect to OUR google sign in application
+
+@app.get("/auth/google/callback")
+async def callback_auth_google(request: Request, code: str, state: str):
+    expected_state = request.cookies.get("google_oauth_state") # get the cookie we set
+    if not expected_state or state != expected_state: # google sends state back as a check
+        raise HTTPException(status_code=400, detail="Invalid or expired Google sign-in.")
+    
+    data = { # request parameters to get the google token back
+        "code": code,
+        "client_id": os.environ["GOOGLE_CLIENT_ID"],
+        "client_secret": os.environ["GOOGLE_CLIENT_SECRET"],
+        "redirect_uri": f"{os.environ.get("BACKEND_URL")}/auth/google/callback",
+        "grant_type": "authorization_code",
+    }
+
+    try:
+        google_response = requests.post(
+            "https://oauth2.googleapis.com/token",
+            data=data,
+            timeout=10,
+        )
+        google_response.raise_for_status()
+
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not complete Google sign-in. Please try again.",
+        ) from exc
+
+    google_id_token = google_response.json().get("id_token") # this is the id_token is temporary
+    if not google_id_token:
+        raise HTTPException(status_code=502, detail="Google did not return an ID token.")
+
+    # Pass google_id_token to Supabase next.
+    google_tokens = google_response.json()
+
+    credentials = {
+        "provider": "google",
+        "token": google_tokens["id_token"],
+    }
+
+    if google_tokens.get("access_token"):
+        credentials["access_token"] = google_tokens["access_token"]
+
+    auth_response = SupabaseClient.auth.sign_in_with_id_token(credentials)
+    session_token = auth_response.session.access_token
+
+    destination = "/home" if has_pos(auth_response.user.id) else "/connectPOS"
+    redirect = RedirectResponse(f"{os.environ['FRONTEND_URL']}{destination}")
+
+    redirect.set_cookie( # create the session_id cookie
+        "session_id",
+        session_token,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        max_age=1800,
+    )
+
+    redirect.delete_cookie("google_oauth_state")
+
+    return redirect 
+
 
 class EmailVerify(BaseModel):
     email: str
@@ -149,8 +236,9 @@ async def verify_email(verify: EmailVerify, response: Response):
             'type': 'email',
         })
         access_token = emailResponse.session.access_token
-        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="strict", max_age=1800) # 30 minutes (1800 seconds)
+        response.set_cookie(key="session_id", value=access_token, httponly=True, secure=True, samesite="lax", max_age=1800) # 30 minutes (1800 seconds)
         return {"email_verified": True}
+    
     except AuthApiError:
         raise HTTPException(status_code=401, detail="Incorrect code, try again.")
 
@@ -170,15 +258,178 @@ async def resend_email(body: Email):
 
 
 @app.post("/logout", status_code=204)
-async def logout(request: Request, response: Response):
+def logout(request: Request, response: Response):
     # When a user logs out it deletes their cookie from the frontend
     if request.cookies.get("session_id"):
         response.delete_cookie(
             key="session_id",
             secure=True, 
-            samesite="strict"
+            samesite="lax"
         )
     return
+
+@app.post("/clover/start") # Step 1
+async def clover_begin(request: Request):
+    # Check the login first, so an expired session is caught before the person leaves for Clover
+    try:
+        user_response = SupabaseClient.auth.get_user(request.cookies.get("session_id") or "")
+    except AuthApiError:
+        user_response = None
+    if not user_response or not user_response.user:
+        raise HTTPException(status_code=401, detail="Your session expired. Please log in again.")
+
+    # This is where the merchant ID will be received
+    CLOVER_APP_ID = os.environ.get("CLOVER_APP_ID")
+    BACKEND_URL = os.environ.get("BACKEND_URL")
+
+    # Change this url from sandbox later
+    redirect = f"https://sandbox.dev.clover.com/oauth/v2/authorize?client_id={CLOVER_APP_ID}&redirect_uri={BACKEND_URL}/clover/callback"
+    return {"authorization_url" : redirect}
+
+
+@app.get("/clover/launch") # Step 2
+async def clover_launch(merchant_id: str):
+    # Change this url from sandbox later
+    return RedirectResponse(f"https://sandbox.dev.clover.com/oauth/v2/authorize?client_id={os.environ["CLOVER_APP_ID"]}&merchant_id={merchant_id}&redirect_uri={f"{os.environ["BACKEND_URL"]}/clover/callback"}")
+
+@app.get("/clover/callback") # Step 3
+async def clover_connected(merchant_id: str, employee_id: str, client_id: str, code: str, request: Request):
+    expired = RedirectResponse(f"{os.environ.get("FRONTEND_URL")}/login?reason=session_expired", status_code=303)
+    token = request.cookies.get("session_id")
+    if not token:
+        return expired
+
+    try:
+        user_response = SupabaseClient.auth.get_user(token)
+    except AuthApiError:
+        return expired
+    if not user_response or not user_response.user:
+        return expired
+
+    try:
+        data = requests.post(
+            "https://apisandbox.dev.clover.com/oauth/v2/token",
+            json={
+                "client_id": os.environ["CLOVER_APP_ID"],
+                "client_secret": os.environ["CLOVER_APP_SECRET"],
+                "code": code,
+            }
+        )
+
+        token = data.json()["access_token"] # This + merchant_id is how I will get the data
+
+        print(token)
+
+        SupabaseDB.table("pos_information").upsert({
+            "UUID": user_response.user.id,
+            "merchant_id": merchant_id, # needed also called mId
+            "pos_type": "Clover",
+            "token": token # needed also called bearer
+        }).execute()
+
+        await dummy_create_store(request) # TODO: CHANGE THIS FUNCTION FROM DUMMPY DATA 
+
+    except:
+        raise HTTPException(status_code=502, detail="Backend error occured.")
+
+    return RedirectResponse(f"{os.environ.get('FRONTEND_URL')}/home")
+
+
+@app.get("/weather")
+async def weather(lat: float, lon: float):
+    try:
+        return await get_weather(lat, lon) # this returns a pandas dataframe, look at weather.py for more details
+    except Exception as error:
+        raise HTTPException(status_code=502, detail="Could not load the weather forecast.") from error
+
+@app.get("/store/details")
+async def store_details(requests: Request): # get the store details from backend
+    session_id = requests.cookies.get("session_id")
+    try:
+        db_response = SupabaseClient.auth.get_user(session_id)
+        UUID = db_response.user.id
+
+        columns = [
+            "store_name",
+            "store_address",
+            "store_lat",
+            "store_lon",
+            "monday_open",
+            "monday_close",
+            "tuesday_open",
+            "tuesday_close",
+            "wednesday_open",
+            "wednesday_close",
+            "thursday_open",
+            "thursday_close",
+            "friday_open",
+            "friday_close",
+            "saturday_open",
+            "saturday_close",
+            "sunday_open",
+            "sunday_close",
+        ]
+        store_data = SupabaseDB.table("store_data").select(*columns).eq("UUID", UUID).execute().data[0]
+        return store_data
+    except:
+        raise HTTPException(status_code=502, detail="Error: Store does not exist.")
+
+# HELPER FUNCTIONS TODO: Move to different files eventually
+
+async def dummy_create_store(request: Request):
+    # This is for the demo
+    # If we go further with the project we can pull the data from POS
+
+    access_token = request.cookies.get("session_id")
+    response = SupabaseClient.auth.get_user(access_token)
+
+    UUID = response.user.id
+
+    # DUMMY DATA
+    open = time(8, 0, 0) # open at 8am
+    close = time(18, 0, 0) # close at 6pm
+    name = "Sublime Doughnuts"
+    address = "535 10th St NW, Atlanta, GA 30318"
+    lat, lon = geocode(address)
+
+    try:
+        SupabaseDB.table("store_data").upsert({
+            # Necessary information
+            "UUID" : UUID,
+            "store_name" : name,
+            "store_address": address,
+            "store_lat": lat,
+            "store_lon": lon,
+
+            # Times the store opens/closes every week
+            "monday_open" : open,
+            "monday_close" : close,
+
+            "tuesday_open" : open,
+            "tuesday_close" : close,
+
+            "wednesday_open" : open,
+            "wednesday_close" : close,
+
+            "thursday_open" : open,
+            "thursday_close" : close,
+
+            "friday_open" : open,
+            "friday_close" : close,
+
+            "saturday_open" : open,
+            "saturday_close" : close,
+
+            "sunday_open" : open,
+            "sunday_close" : close,
+
+
+        }).execute()
+    except:
+        raise HTTPException(status_code=502, detail="Failed to add dummy store into the database.")
+    
+def has_pos(user_id: str) -> bool:
+    return bool(SupabaseDB.table("pos_information").select("UUID").eq("UUID", user_id).execute().data)
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)

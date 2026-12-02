@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      html[data-home-entry]:has(#root:empty),
+      html[data-home-entry] body:has(#root:empty) {
+        background: #14161b;
+      }
+      html[data-home-entry="light"]:has(#root:empty),
+      html[data-home-entry="light"] body:has(#root:empty) {
+        background: #f6f5f2;
+      }
+    </style>
+    <script>
+      // Match the workspace canvas before the app bundle can render Home.
+      if (/^\/home\/?$/i.test(window.location.pathname)) {
+        const page = document.documentElement;
+        page.dataset.homeEntry = 'dark';
+        try {
+          if (JSON.parse(localStorage.getItem('stocksavvy:home-theme')) === 'light') {
+            page.dataset.homeEntry = 'light';
+          }
+        } catch {
+          // Unavailable storage uses the default dark theme.
+        }
+      }
+    </script>
     <meta name="theme-color" content="#FFFEFA" />
     <meta
       name="description"

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StockSavvy booth card</title>
+<style>
+  @font-face { font-family: Outfit; src: url('outfit.ttf'); font-weight: 100 900; }
+  @font-face { font-family: Manrope; src: url('manrope.ttf'); font-weight: 200 800; }
+  @page { size: 8.5in 11in; margin: 0; }
+  :root { --cream: #f4e9d8; --gold: #e6b98f; --bg: #14161b; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 8.5in; height: 11in; background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card {
+    width: 8.5in; height: 11in; padding: 0.85in 0.8in; background: var(--bg); color: var(--cream);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { width: 62px; height: 62px; border-radius: 22%; }
+  .name { font: 700 40px/1 Outfit, sans-serif; letter-spacing: -0.03em; }
+  .name span { color: var(--gold); }
+  h1 { font: 700 138px/0.95 Outfit, sans-serif; letter-spacing: -0.045em; }
+  h1 .less { display: block; color: var(--cream); }
+  h1 .more { display: block; margin-top: 0.22em; color: var(--gold); }
+  .note { border-top: 1px solid #f4e9d833; padding-top: 22px; margin-top: 56px;
+    font: 500 21px/1.45 Manrope, sans-serif; color: #f4e9d8c4; }
+  .note b { color: var(--cream); font-weight: 700; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <header class="brand">
+      <img src="logo.png" alt="">
+      <div class="name">StockSavvy<span>.</span></div>
+    </header>
+    <section>
+      <h1><span class="less">Less<br>guesswork.</span><span class="more">More<br>certainty.</span></h1>
+      <p class="note">Built for <b>independent restaurants, cafés, and doughnut shops</b> that want a more consistent way to decide how much to prepare.</p>
+    </section>
+  </main>
+</body>
+</html>
