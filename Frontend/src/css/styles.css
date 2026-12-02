@@ -1325,13 +1325,4 @@ body:has(.theme-dark)::after {
 @media (prefers-reduced-motion: no-preference) {
   .loading-spinner::before { animation: loading-turn 720ms linear infinite; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle,
-  .theme-knob {
-    transition: none;
-  }
-}
-
-.footer-base {
-  align-items: center;
-}
+@keyframes loading-turn { to { transform: rotate(1turn); } }
