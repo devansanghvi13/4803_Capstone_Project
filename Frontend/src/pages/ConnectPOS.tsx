@@ -73,7 +73,9 @@ export default function ConnectPOS() {
     setNotice('Toast POS connection is coming soon.');
   }
 
-  if (!sessionReady) return <div className="session-loading" aria-hidden="true" />;
+  if (!sessionReady) {
+    return <div className="session-loading"><Spinner label="Getting your account ready" /></div>;
+  }
   if (!emailConfirmed) return <Navigate to="/login" replace />;
 
   return (

@@ -82,7 +82,18 @@
 .auth-choice:hover:enabled { border-color: color-mix(in srgb, var(--hover-gold) 60%, transparent); background: #f0bd5a1a; }
 .auth-choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .auth-choice:disabled { cursor: default; }
-.auth-google { justify-content: flex-start; gap: 12px; color: var(--fg-2); }
+.auth-choice.auth-google {
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 0;
+  border-radius: 999px;
+  border-color: #8e918f;
+  background: #131314;
+  color: #e3e3e3;
+  font: 500 14px/20px "Google Sans", Arial, sans-serif;
+}
+.auth-choice.auth-google:hover:enabled { background: #242425; border-color: #b1b4b2; }
+.auth-google img { flex: none; object-fit: contain; }
 
 /* POS choices: a tile with the provider's logo on a white chip */
 .pos-list { display: grid; gap: 12px; }
@@ -162,7 +173,6 @@ button.auth-link {
 .auth-status { min-height: 0; }
 .auth-status:not(:empty) { margin-top: 12px; }
 .auth-content form + button.auth-link { margin-top: 16px; }
-.google-signin { position: relative; width: 100%; }
 
 /* ---- The art: the photo, or the next steps, as one rounded box with a warm glow behind it ---- */
 .auth-layout .auth-art {

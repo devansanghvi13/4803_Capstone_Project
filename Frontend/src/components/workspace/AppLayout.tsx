@@ -20,7 +20,7 @@ export default function AppLayout() {
   const [workspaceTheme, setWorkspaceTheme] = useState(loadHomeTheme);
   useTabLoading(!session.sessionReady); // the load shows on the tab; the page waits quietly
 
-  if (session.sessionReady && !session.emailConfirmed && !session.user) return <Navigate to="/login" replace />;
+  if (session.sessionReady && !session.emailConfirmed) return <Navigate to="/login" replace />;
 
   return (
     <div className={workspaceTheme === 'dark' ? 'plan-page workspace-dark' : 'plan-page'}>

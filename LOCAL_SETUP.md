@@ -24,6 +24,11 @@ Create `Backend/.env` next to `server.py` and `Frontend/.env` next to `package.j
 SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 SUPABASE_SECRET=YOUR_SUPABASE_SERVER_KEY
 
+# Optional for testing Continue with Google
+# GOOGLE_CLIENT_ID=YOUR_GOOGLE_WEB_CLIENT_ID
+# GOOGLE_CLIENT_SECRET=YOUR_GOOGLE_WEB_CLIENT_SECRET
+# FRONTEND_URL=http://localhost:5173
+
 # Optional for testing the Clover sandbox connection
 # CLOVER_APP_ID=YOUR_CLOVER_SANDBOX_APP_ID
 # CLIENT_REDIRECT_URL=http://localhost:8000/clover/callback
@@ -34,17 +39,12 @@ FastAPI reads `SUPABASE_URL` and `SUPABASE_SECRET` during startup. Get the proje
 **Frontend/.env**
 
 ```dotenv
-VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 VITE_API_URL=/api/auth
-
-# Optional for the Google sign-in button
-# VITE_GOOGLE_CLIENT_ID=YOUR_GOOGLE_WEB_CLIENT_ID
 ```
 
-Vite exposes `VITE_*` values to the browser, so use the Supabase **publishable** key here. In development, Vite forwards `/api/auth/*` to FastAPI on port 8000. For example, the browser requests `/api/auth/session` and FastAPI receives `/session`.
+Vite exposes `VITE_*` values to the browser. In development, Vite forwards `/api/auth/*` to FastAPI on port 8000. For example, the browser requests `/api/auth/session` and FastAPI receives `/session`.
 
-To test email signup with a new Supabase project, enable email/password sign-in and email confirmation. Set the email OTP length to six digits and include `{{ .Token }}` in the **Confirm signup** email template so users receive the code the form expects. To test Google sign-in, enable the Google provider in Supabase, use the same web client ID in the frontend, and add `http://localhost:5173` as an authorized JavaScript origin for that client.
+To test email signup with a new Supabase project, enable email/password sign-in and email confirmation. Set the email OTP length to six digits and include `{{ .Token }}` in the **Confirm signup** email template so users receive the code the form expects. To test Google sign-in, follow the [Google OAuth setup and callback walkthrough](GOOGLE_SIGN_IN.md#local-configuration).
 
 ## 3. Start the app
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/shared/Arrow';
 import Spinner from '../components/shared/Spinner';
 import ChatAssistant from '../components/workspace/ChatAssistant';
@@ -25,6 +25,7 @@ import {
 } from '../helpers/home/planData';
 import type { Item } from '../helpers/home/planData';
 import { useSession } from '../helpers/login/SessionContext';
+import { useTabLoading } from '../helpers/shared/tabLoading';
 import { signedQuantity } from '../helpers/home/signedQuantity';
 import type { WeatherForecast } from '../helpers/home/weatherAPI';
 import { summarizeWeather } from '../helpers/home/weatherSummary';
@@ -32,7 +33,9 @@ import '../css/home.css';
 
 export default function Home() {
   const [theme] = useState(loadHomeTheme);
-  const { homeData } = useSession();
+  const { homeData, sessionReady, emailConfirmed } = useSession();
+  const canLoad = sessionReady && emailConfirmed;
+  useTabLoading(!sessionReady);
   const [attempt, setAttempt] = useState(0);
   const [failedAttempt, setFailedAttempt] = useState<{ loader: typeof homeData; attempt: number }>();
   const [loaded, setLoaded] = useState<{
@@ -43,7 +46,7 @@ export default function Home() {
   const hasError = failedAttempt?.loader === homeData && failedAttempt.attempt === attempt;
 
   useEffect(() => {
-    if (homeData.getLoadedData()) return;
+    if (!canLoad || homeData.getLoadedData()) return;
     let active = true;
 
     void homeData.load().then(
@@ -57,13 +60,14 @@ export default function Home() {
     );
 
     return () => { active = false; };
-  }, [homeData, attempt]);
+  }, [homeData, attempt, canLoad]);
 
-  if (data) return <HomeDashboard theme={theme} weather={data.weather} />;
+  if (sessionReady && !canLoad) return <Navigate to="/login" replace />;
+  if (canLoad && data) return <HomeDashboard theme={theme} weather={data.weather} />;
 
   return (
     <main className={`plan-page home-loading${theme === 'dark' ? ' workspace-dark' : ''}`} data-theme={theme}>
-      {hasError ? (
+      {canLoad && hasError ? (
         <>
           <p role="alert">Couldn’t get your store ready.</p>
           <button className="btn btn--primary" type="button" onClick={() => setAttempt(attempt + 1)}>

@@ -36,7 +36,7 @@ export default function AuthLayout() {
           <Outlet context={session} />
         </div>
         {/* The work behind the food: prep before opening, unlike the landing page's finished dishes. */}
-        {connectMatch ? (
+        {connectMatch ? (session.sessionReady && session.emailConfirmed && (
           <div className="auth-art auth-art--connect" data-slide={activeSlide} data-pose="connect">
             <Blobs />
             <div className="auth-photo-back" aria-hidden="true" />
@@ -58,7 +58,7 @@ export default function AuthLayout() {
               </ol>
             </section>
           </div>
-        ) : (
+        )) : (
           <div className="auth-art" data-slide={activeSlide} data-pose={signupMatch ? 'signup' : 'login'} aria-hidden="true">
             <Blobs />
             {loginSlides.map((s, i) => (

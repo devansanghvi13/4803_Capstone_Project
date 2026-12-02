@@ -12,7 +12,7 @@ const SessionContext = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const session = useRestoreAuthSession();
-  const sessionKey = session.emailAccount ?? session.user?.id;
+  const sessionKey = session.emailAccount;
   const homeData = useMemo(() => createHomeDataLoader(), [sessionKey]);
   useEffect(() => homeData.cancel, [homeData]);
 

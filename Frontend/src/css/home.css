@@ -149,7 +149,7 @@
 /* Status chip: tan while a draft, peach once confirmed */
 .plan-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 
-.home-loading {
+.plan-page.home-loading {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -373,8 +373,7 @@
 .prep-row { cursor: pointer; }
 .prep-item-link { color: inherit; }
 .prep-item-link:hover { color: var(--hover-gold); text-decoration: underline; text-underline-offset: 3px; }
-.prep-table:not(.prep-week) thead th:nth-child(2) { width: 150px; }
-.prep-table:not(.prep-week) thead th:nth-child(3) { width: 118px; }
+.prep-table:not(.prep-week) thead th { width: calc(100% / 3); }
 .prep-table .prep-number, .prep-table td strong { font: 600 22px Outfit, sans-serif; letter-spacing: -0.02em; }
 .prep-bar { display: block; width: 96px; height: 4px; margin-top: 7px; border-radius: 2px; background: var(--s-wash); overflow: hidden; }
 .prep-bar i { display: block; height: 100%; border-radius: 2px; background: var(--gold-text); transform-origin: left; }
@@ -495,6 +494,7 @@ th[data-selected='true'] .week-day {
   .plan-toolbar { gap: 10px; }
   .plan-nav { gap: 10px; }
   .prep-table .prep-confidence { display: none; }
+  .prep-table:not(.prep-week) thead th { width: 50%; }
   .prep-table td, .prep-table th { padding: 10px 4px; }
   .prep-table tbody th { font-size: 14px; }
   .prep-week { min-width: 600px; }

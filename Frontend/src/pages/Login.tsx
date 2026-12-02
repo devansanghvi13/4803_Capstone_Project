@@ -1,10 +1,10 @@
 import Spinner from '../components/shared/Spinner';
 import { startEmailCooldown } from '../helpers/login/emailCooldown';
 import PasswordField from '../components/login/PasswordField';
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { supabase, useAuthSession } from '../helpers/login/auth';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { useAuthSession } from '../helpers/login/auth';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
+import { startGoogleSignIn } from '../helpers/login/googleAuth';
 import ForgotPassword from '../components/login/ForgotPassword';
 import EmailVerification from '../components/login/EmailVerification';
 import { getEmailSession, postEmailAuth } from '../helpers/login/emailAuth';
@@ -18,38 +18,20 @@ export default function Login() {
   const { sessionReady, emailConfirmed, posConnected, setEmailAccount } = useAuthSession();
   const [pendingEmail, setPendingEmail] = useState('');
   const [resetOpen, setResetOpen] = useState(false);
-  // Google draws its button in an iframe, so its width has to be passed in (400px is its maximum)
-  const [googleWidth, setGoogleWidth] = useState(0);
-  const googleBox = useCallback((el: HTMLDivElement | null) => {
-    if (el) setGoogleWidth(Math.min(400, el.clientWidth));
-  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
   useTabLoading(googlePending);
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   const [notice, setNotice] = useState(
   new URLSearchParams(search).get('reason') === 'session_expired' ? 'Your session has expired. Please log in again.' : '');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const heading = useRef<HTMLHeadingElement>(null);
-  async function continueWithGoogle(token?: string) {
+  function continueWithGoogle() {
     setNotice('');
-    if (!token) {
-      setNotice('Google sign-in could not be completed. Please try again.');
-      return;
-    }
     setGooglePending(true);
     try {
-      const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
-      if (error) throw error;
-      if (!data.session) throw new Error('Google sign-in did not create a session.');
-
-      await postEmailAuth('session', { access_token: data.session.access_token });
-      const account = await getEmailSession();
-      if (!account?.email_verified) throw new Error('Could not restore your session. Please log in again.');
-      setEmailAccount(account);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Google sign-in could not be completed. Please try again.');
-    } finally {
+      startGoogleSignIn();
+    } catch {
+      setNotice('Could not start Google sign-in. Please try again.');
       setGooglePending(false);
     }
   }
@@ -59,9 +41,17 @@ export default function Login() {
     heading.current?.focus();
   }, [pathname]);
 
+  useEffect(() => {
+    function resetAfterBack(event: PageTransitionEvent) {
+      if (event.persisted) setGooglePending(false);
+    }
+    window.addEventListener('pageshow', resetAfterBack);
+    return () => window.removeEventListener('pageshow', resetAfterBack);
+  }, []);
+
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || googlePending) return;
     const data = new FormData(event.currentTarget);
     const email = String(data.get('email') ?? '').trim();
     const password = String(data.get('password') ?? '');
@@ -115,23 +105,22 @@ export default function Login() {
       <h1 ref={heading} tabIndex={-1}>
         {signup ? 'Create account.' : 'Welcome back.'}
       </h1>
-      {!sessionReady ? <div className="session-loading" aria-hidden="true" /> : googlePending ? <div className="session-loading"><Spinner label="Signing in with Google" /></div> : (
+      {!sessionReady ? <div className="session-loading" aria-hidden="true" /> : (
         <>
           <p>{signup ? 'Verify your email to get started.' : state?.verifiedEmail ? 'Your email is verified. Log in to continue.' : 'Log in to your Stocksavvy account.'}</p>
-          {googleClientId ? (
-            <GoogleOAuthProvider clientId={googleClientId} onScriptLoadError={() => setNotice('Could not load Google sign-in. Please reload and try again.')}>
-              <div className="google-signin" ref={googleBox}>
-                <GoogleLogin
-                  text={signup ? 'signup_with' : 'signin_with'}
-                  ux_mode="popup"
-                  shape="pill"
-                  width={googleWidth || undefined}
-                  onSuccess={response => void continueWithGoogle(response.credential)}
-                  onError={() => setNotice('Google sign-in could not be completed. Please try again.')}
-                />
-              </div>
-            </GoogleOAuthProvider>
-          ) : <button type="button" className="auth-choice auth-google" disabled>Google sign-in unavailable</button>}
+          <button
+            className="auth-choice auth-google"
+            type="button"
+            disabled={googlePending || submitting}
+            onClick={continueWithGoogle}
+          >
+            {googlePending ? <Spinner label="Opening Google sign-in" /> : (
+              <>
+                <img src="/images/google-g.png" alt="" width="18" height="18" />
+                Continue with Google
+              </>
+            )}
+          </button>
           <div className="auth-divider">or use email</div>
           <form key={pathname} noValidate onChange={() => setNotice('')} onSubmit={submitEmail}>
             <label>Email address
@@ -141,7 +130,7 @@ export default function Login() {
             </label>
             <PasswordField label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'}
               error={errors.password} onChange={() => errors.password && setErrors(e => ({ ...e, password: undefined }))} />
-            <button className="btn btn--primary btn--lg btn--block" type="submit" disabled={submitting}>{submitting ? <Spinner label={signup ? "Creating account" : "Logging in"} /> : signup ? 'Sign up with email' : 'Log in'}</button>
+            <button className="btn btn--primary btn--lg btn--block" type="submit" disabled={submitting || googlePending}>{submitting ? <Spinner label={signup ? "Creating account" : "Logging in"} /> : signup ? 'Sign up with email' : 'Log in'}</button>
           </form>
           {notice && <div className="auth-error auth-form-error" role="alert">{notice}</div>}
           {!signup && <button type="button" className="auth-link" onClick={() => setResetOpen(true)}>Forgot password?</button>}

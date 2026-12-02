@@ -8,7 +8,7 @@ import { useStoreProfile } from '../helpers/settings/storeProfile';
 const supportEmail = 'support@trystocksavvy.com';
 
 export default function Settings() {
-  const { user, signOut, setWorkspaceTheme } = useOutletContext<AppLayoutContext>();
+  const { signOut, setWorkspaceTheme } = useOutletContext<AppLayoutContext>();
   const business = useStoreProfile().name.trim();
   const [savedTheme, setSavedTheme] = useState(loadHomeTheme);
   const [theme, setTheme] = useState(savedTheme);
@@ -130,7 +130,7 @@ export default function Settings() {
           </span>
           <span className="settings-account">
             <span className="storage-note">
-              {user?.email ? <>Signed in as <strong>{user.email}</strong></> : 'Signed in with email'}
+              Signed in to Stocksavvy
             </span>
             <button type="button" className="btn btn--soft btn--sm" onClick={handleSignOut} disabled={signingOut}>
               {signingOut ? <Spinner label="Signing out" /> : 'Sign out'}
