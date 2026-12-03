@@ -291,14 +291,7 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
                 </button>
               </div>
             )}
-            <div className="plan-view" role="group" aria-label="Plan range">
-              <button aria-pressed={!week} onClick={() => setView('day')}>
-                Day
-              </button>
-              <button aria-pressed={week} onClick={() => setView('week')}>
-                Week
-              </button>
-            </div>
+            {/* The week picker takes the Today/Tomorrow slot, so Day / Week stays put when switching */}
             {week && (
               <div className="plan-date">
                 <button
@@ -318,6 +311,14 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
                 </button>
               </div>
             )}
+            <div className="plan-view" role="group" aria-label="Plan range">
+              <button aria-pressed={!week} onClick={() => setView('day')}>
+                Day
+              </button>
+              <button aria-pressed={week} onClick={() => setView('week')}>
+                Week
+              </button>
+            </div>
           </div>
         </header>
 

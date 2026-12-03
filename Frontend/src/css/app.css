@@ -397,9 +397,11 @@ a.app-secondary:hover {
 .day[data-past='true']:is(:hover, [aria-pressed='true']) {
   opacity: 0.75;
 }
-.day[aria-pressed='true'] {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+.day[aria-pressed='true'],
+.day[aria-pressed='true']:hover {
+  border-color: transparent;
+  background: var(--glass-on);
+  box-shadow: var(--glass-on-lit);
 }
 .day-marks {
   display: grid;
@@ -528,6 +530,103 @@ a.app-secondary:hover {
 .upcoming span.holiday {
   color: var(--accent-ink);
 }
+.upcoming span.event small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Your own events: a neutral chip with a gold edge that is stronger the bigger the impact */
+.mark.event,
+.month-legend i.event,
+.day-items li.event {
+  --impact-edge: color-mix(in srgb, var(--hover-gold) 65%, transparent);
+}
+:is(.mark, li).event[data-impact='low'] { --impact-edge: color-mix(in srgb, var(--hover-gold) 35%, transparent); }
+:is(.mark, li).event[data-impact='high'] { --impact-edge: var(--hover-gold); }
+.mark.event {
+  padding-left: 8px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--impact-edge);
+  color: var(--ink);
+}
+.month-legend i.event {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--impact-edge);
+}
+.day-items li.event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  border-left-color: var(--impact-edge);
+  background: var(--s-wash);
+}
+.day-items li.event > div > span {
+  display: inline-flex;
+  align-items: center;
+}
+.day-items .prep-meter i { width: 8px; height: 8px; }
+.day-items .impact-picker {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.calendar .impact-picker button {
+  padding: 5px 11px;
+  font-size: 12.5px;
+}
+.event-remove {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.event-remove svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.event-remove:hover {
+  color: var(--ink);
+  background: var(--glass-hover);
+}
+.event-remove:focus-visible {
+  outline: 2px solid var(--hover-gold);
+  outline-offset: 1px;
+}
+.event-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-divider);
+}
+.event-form h3 { margin: 0; font-size: 14px; }
+.app-page .event-form label { font-size: 13px; }
+.app-page .event-form input { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+.event-form-impact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.event-form .btn { justify-self: start; }
+.event-form .app-status { margin: 0; font-size: 13px; }
 
 /* No page scrolls on a laptop or tablet: the signed-in screens size themselves to the window. On phones
    (850px and under) the page stacks and may scroll like any phone page. */
@@ -540,6 +639,13 @@ a.app-secondary:hover {
   .calendar {
     flex: 1;
     min-height: 0;
+  }
+  .calendar-side {
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    margin: -12px;
+    padding: 12px; /* room for the cards' shadows inside the scroll area */
   }
   .plan-main.app-page:has(.settings) {
     display: flex;
@@ -630,6 +736,11 @@ a.app-secondary:hover {
   }
   .mark.holiday {
     background: var(--app-accent);
+  }
+  .mark.event {
+    padding: 0;
+    background: var(--impact-edge);
+    box-shadow: none;
   }
 }
 @media (max-width: 380px) {
