@@ -28,13 +28,16 @@
   --recommendation-colors: #875032, #874f69, #705483, #486988, #875032;
   --shimmer-a: #704426;
   --shimmer-b: #b3653a;
-  /* Controls: a plain raised pill, no glare */
+  /* Controls: a plain raised pill at rest. Hover and the chosen option take the landing's
+     Weather / Local event toggle: a gold outline, a faint gold wash and a soft gold glow. */
   --glass-body: #ffffff;
-  --glass-hover: #fbf4e6;
+  --glass-hover: linear-gradient(180deg, #f0bd5a24, #f0bd5a0a), #ffffff;
   --glass-cap: transparent;
   --glass-edge: #00000024;
   --glass-lit: 0 0 0 0.5px #0000001f, 0 1px 2px #0000000f;
-  --glass-lit-hover: 0 0 0 0.5px #b9791f80, 0 2px 8px #b9791f1f;
+  --glass-lit-hover: 0 0 0 1px #b9791f99, 0 10px 24px -14px #b9791f80;
+  --glass-on: linear-gradient(180deg, #f0bd5a2e, #f0bd5a0d), #ffffff;
+  --glass-on-lit: 0 0 0 1px #b9791f80, 0 10px 24px -14px #b9791f80;
   --app-glass-hover: #faf9f6;
   --app-glass-edge: #00000014;
   --app-divider: #0000000f;
@@ -88,7 +91,7 @@
 .workspace-settings { width: 36px; padding: 0 !important; margin-right: -8px; }
 .workspace-settings svg { width: 18px; height: 18px; }
 .workspace-nav :is(nav a, .workspace-settings):hover { color: var(--hover-gold); background: var(--glass-hover); }
-.workspace-nav [aria-current] { color: var(--ink); background: var(--glass-body); box-shadow: var(--glass-lit); }
+.workspace-nav [aria-current] { color: var(--ink); background: var(--glass-on); box-shadow: var(--glass-on-lit); }
 .workspace-nav [aria-current]:hover { color: var(--hover-gold); }
 .workspace-nav :is(a):focus-visible { outline: 2px solid var(--hover-gold); outline-offset: 2px; }
 
@@ -184,8 +187,8 @@
 .plan-view button[aria-pressed='true'] {
   color: var(--ink);
   border-color: var(--glass-edge);
-  background: var(--glass-body);
-  box-shadow: var(--glass-lit);
+  background: var(--glass-on);
+  box-shadow: var(--glass-on-lit);
 }
 .plan-view button[aria-pressed='true']:before {
   content: '';
@@ -252,7 +255,7 @@
 .plan-answer .answer-headline { margin: 0; font: 700 clamp(26px, 2.9vw, 42px) / 1.04 Outfit, Manrope, sans-serif; letter-spacing: -0.04em; color: var(--s-text); }
 .plan-answer .answer-headline em { font-style: normal; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .answer-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0 0; padding: 0; list-style: none; }
-.answer-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--s-wash); box-shadow: 0 0 0 0.5px var(--glass-edge); color: var(--s-soft); font-size: 12.5px; }
+.answer-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--glass-on); box-shadow: var(--glass-on-lit); color: var(--s-soft); font-size: 12.5px; }
 .answer-chips span { color: var(--app-accent); font-size: 11.5px; font-weight: 700; }
 .answer-drivers { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--s-soft); }
 .answer-figures { display: flex; flex: none; gap: 36px; margin: 0; }
@@ -423,9 +426,9 @@
 .week-day small { font-size: 11px; font-weight: 600; color: var(--s-muted); }
 /* Today's column is the lit one */
 th[data-selected='true'] .week-day {
-  border-color: var(--glass-edge);
-  background: var(--glass-body);
-  box-shadow: var(--glass-lit);
+  border-color: transparent;
+  background: var(--glass-on);
+  box-shadow: var(--glass-on-lit);
 }
 .prep-week [data-past='true'] { color: var(--s-muted); opacity: 0.45; }
 .prep-week thead th[data-past='true'] { opacity: 1; }
@@ -549,11 +552,14 @@ th[data-selected='true'] .week-day {
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f4e9d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
     /* Controls: the landing's dark glass, with its light top edge and glare */
     --glass-body: #ffffff12;
-    --glass-hover: #f0bd5a24;
+    --glass-hover: linear-gradient(180deg, #f0bd5a2e, #f0bd5a0f);
     --glass-cap: transparent;
     --glass-edge: #ffffff26;
     --glass-lit: 0 0 0 0.5px #ffffff2e, 0 1px 2px #00000040, inset 0 0.5px #ffffff1f;
-    --glass-lit-hover: 0 0 0 0.5px #f0bd5aa6, 0 2px 10px #f0bd5a26, inset 0 0.5px #f0bd5a40;
+    /* Hover and the chosen option: the landing's Weather / Local event toggle */
+    --glass-lit-hover: 0 0 0 1px #f0bd5acc, 0 10px 24px -14px #f0bd5a99;
+    --glass-on: linear-gradient(180deg, #f0bd5a2e, #f0bd5a0f);
+    --glass-on-lit: 0 0 0 1px #f0bd5a99, 0 10px 24px -14px #f0bd5a99;
     --app-glass-hover: linear-gradient(180deg, #ffffff24 0%, #ffffff12 100%);
     --app-glass-edge: #ffffff24;
     --app-divider: #ffffff14;
