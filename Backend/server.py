@@ -19,7 +19,7 @@ from webscraper.location import geocode
 
 from datetime import time
 
-from forecast.ml_helper import ForecastRequest, build_features, preprocessor, gbm
+from forecast.ml_helpers import ForecastRequest, build_features, preprocessor, gbm
 
 load_dotenv()
 
