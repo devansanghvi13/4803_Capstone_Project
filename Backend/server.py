@@ -19,6 +19,7 @@ from webscraper.location import geocode
 
 from datetime import time
 
+from forecast.ml_helper import ForecastRequest, build_features, preprocessor, gbm
 
 load_dotenv()
 
@@ -430,6 +431,25 @@ async def dummy_create_store(request: Request):
     
 def has_pos(user_id: str) -> bool:
     return bool(SupabaseDB.table("pos_information").select("UUID").eq("UUID", user_id).execute().data)
+
+@app.post("/forecast")
+async def forecast_demand(req: ForecastRequest):
+    try:
+        X = build_features(req)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="No sales history for that store and product.")
+
+    day = X["day"].iloc[0]
+    X = preprocessor.transform(X).fillna(0)
+    prediction = max(float(gbm.predict(X)[0]), 0.0)
+
+    return {
+        "store_id": req.store_id,
+        "product_category": req.product_category,
+        "date": str(day.date()),
+        "predicted_qty": round(prediction, 2),
+    }
+
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)
