@@ -22,7 +22,7 @@ FastAPI generates a random `state` with `token_urlsafe(32)`, includes it in the 
 
 ## 3. Google redirects to FastAPI
 
-After the user signs in, Google opens [`GET /auth/google/callback`](Backend/server.py#L161) with `code` and `state` in the query string. FastAPI compares the returned `state` with the cookie. A missing cookie or a mismatch returns `400` before the code exchange. Both query parameters are required by the route signature, so an omitted parameter can return `422` before the handler runs.
+Google opens [`GET /auth/google/callback`](Backend/server.py#L162) with `state` and either an authorization `code` or an `error`. FastAPI compares the returned `state` with the cookie first. Missing or mismatched state returns `400`. If Google returns `access_denied`, FastAPI clears the temporary cookie and redirects to `/login?reason=google_cancelled` so the user can try again or use email. The code exchange only runs for a callback with a valid state and a code.
 
 ## 4. FastAPI exchanges the code with Google
 

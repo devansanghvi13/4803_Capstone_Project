@@ -1,6 +1,10 @@
 /* Predictions: the owner's controls over the model, with the weekly item forecast reacting as they change. */
 .predictions { display: grid; flex: 1; min-height: 0; gap: clamp(8px, 1.6dvh, 16px); grid-template-rows: minmax(0, 1fr); }
 .pred-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 24px; align-items: start; }
+.workspace-dark .pred-main {
+  --muted: #c4baac;
+  --panel-reflection: #e8ddd114;
+}
 
 /* Forecast table */
 .pred-chart-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; }

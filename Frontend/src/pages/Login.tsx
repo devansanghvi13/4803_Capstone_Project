@@ -21,8 +21,13 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
   useTabLoading(googlePending);
-  const [notice, setNotice] = useState(
-  new URLSearchParams(search).get('reason') === 'session_expired' ? 'Your session has expired. Please log in again.' : '');
+  const [notice, setNotice] = useState(() => {
+    const reason = new URLSearchParams(search).get('reason');
+    if (reason === 'session_expired') return 'Your session has expired. Please log in again.';
+    if (reason === 'google_cancelled') return 'Google sign-in was cancelled. Try again or continue with email.';
+    if (reason === 'google_failed') return 'Could not finish Google sign-in. Try again or continue with email.';
+    return '';
+  });
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const heading = useRef<HTMLHeadingElement>(null);
   function continueWithGoogle() {

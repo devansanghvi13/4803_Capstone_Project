@@ -160,6 +160,10 @@ a.app-secondary:hover {
   flex-direction: column;
   overflow: auto;
 }
+.workspace-dark .settings-list {
+  --muted: #c4baac;
+  --panel-reflection: #e8ddd114;
+}
 .setting {
   display: flex;
   align-items: center;
@@ -299,6 +303,8 @@ a.app-secondary:hover {
   align-self: stretch;
   min-height: 0;
 }
+.workspace-dark .calendar .app-card { --muted: #c4baac; }
+.workspace-dark .calendar-month { --panel-reflection: #e8ddd114; }
 .month-wrap {
   flex: 1;
   min-height: 0;

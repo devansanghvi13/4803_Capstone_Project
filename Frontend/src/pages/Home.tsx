@@ -324,6 +324,7 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
         {!week && (
           <PageBand
             id="answer-heading"
+            compact
             eyebrow={clockAndStatus}
             live={storeStatus.startsWith('Closes in')}
             headline={headline}
