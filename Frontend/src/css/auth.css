@@ -28,6 +28,10 @@
   background: linear-gradient(180deg, #ffffff0f 0%, #ffffff06 100%), #181b21;
   box-shadow: inset 0 1px #ffffff0f, 0 30px 60px -30px #000000cc;
 }
+.credentials-panel {
+  --fg-2: #dbd0c0;
+  --fg-3: #c8bfb1;
+}
 @media (prefers-reduced-motion: no-preference) {
   .account-panel { animation: account-enter 180ms ease-out; }
   @keyframes account-enter {

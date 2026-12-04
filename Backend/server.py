@@ -161,11 +161,25 @@ async def begin_auth_google():
     return response # Redirect to OUR google sign in application
 
 @app.get("/auth/google/callback")
-async def callback_auth_google(request: Request, code: str, state: str):
-    expected_state = request.cookies.get("google_oauth_state") # get the cookie we set
-    if not expected_state or state != expected_state: # google sends state back as a check
+async def callback_auth_google(
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+):
+    expected_state = request.cookies.get("google_oauth_state")
+    if not expected_state or state != expected_state:
         raise HTTPException(status_code=400, detail="Invalid or expired Google sign-in.")
-    
+
+    if error:
+        reason = "google_cancelled" if error == "access_denied" else "google_failed"
+        redirect = RedirectResponse(f"{os.environ['FRONTEND_URL']}/login?reason={reason}", status_code=303)
+        redirect.delete_cookie("google_oauth_state")
+        return redirect
+
+    if not code:
+        raise HTTPException(status_code=400, detail="Google did not return an authorization code.")
+
     data = { # request parameters to get the google token back
         "code": code,
         "client_id": os.environ["GOOGLE_CLIENT_ID"],
@@ -375,6 +389,30 @@ async def store_details(requests: Request): # get the store details from backend
     except:
         raise HTTPException(status_code=502, detail="Error: Store does not exist.")
 
+@app.post("/events")
+def get_events():
+    # Get the store address from the frontend
+    pass
+
+@app.post("/forecast")
+async def forecast_demand(req: ForecastRequest):
+    try:
+        X = build_features(req)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="No sales history for that store and product.")
+
+    day = X["day"].iloc[0]
+    X = preprocessor.transform(X).fillna(0)
+    prediction = max(float(gbm.predict(X)[0]), 0.0)
+
+    return {
+        "store_id": req.store_id,
+        "product_category": req.product_category,
+        "date": str(day.date()),
+        "predicted_qty": round(prediction, 2),
+    }
+
+
 # HELPER FUNCTIONS TODO: Move to different files eventually
 
 async def dummy_create_store(request: Request):
@@ -431,25 +469,6 @@ async def dummy_create_store(request: Request):
     
 def has_pos(user_id: str) -> bool:
     return bool(SupabaseDB.table("pos_information").select("UUID").eq("UUID", user_id).execute().data)
-
-@app.post("/forecast")
-async def forecast_demand(req: ForecastRequest):
-    try:
-        X = build_features(req)
-    except KeyError:
-        raise HTTPException(status_code=404, detail="No sales history for that store and product.")
-
-    day = X["day"].iloc[0]
-    X = preprocessor.transform(X).fillna(0)
-    prediction = max(float(gbm.predict(X)[0]), 0.0)
-
-    return {
-        "store_id": req.store_id,
-        "product_category": req.product_category,
-        "date": str(day.date()),
-        "predicted_qty": round(prediction, 2),
-    }
-
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)

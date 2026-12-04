@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 // on what is behind it, and the two numbers that matter. Wrap the phrase to stress in <em>.
 type Figure = { label: string; value: string | number; gold?: boolean };
 
-export default function PageBand({ id, eyebrow, live = false, headline, detail, chips, figures }: {
+export default function PageBand({ id, eyebrow, live = false, headline, detail, chips, figures, compact = false }: {
   id: string;
   eyebrow: ReactNode;
   live?: boolean; // a pulsing dot beside the eyebrow, for things that are happening now
@@ -12,9 +12,10 @@ export default function PageBand({ id, eyebrow, live = false, headline, detail, 
   detail: string;
   chips?: { label: string; text: string; title?: string }[]; // small facts under the detail line, such as today's factors
   figures: Figure[];
+  compact?: boolean;
 }) {
   return (
-    <section aria-labelledby={id} className="plan-answer">
+    <section aria-labelledby={id} className={compact ? 'plan-answer plan-answer--compact' : 'plan-answer'}>
       <div className="answer-copy">
         <p className="answer-status" data-open={live}><i aria-hidden="true" />{eyebrow}</p>
         <h2 id={id} className="answer-headline">{headline}</h2>

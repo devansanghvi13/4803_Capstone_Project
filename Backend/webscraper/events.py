@@ -50,6 +50,9 @@ async def events(address): # Async with (await) when called since it takes a lon
 
     for url in urls: # This function can be integrated in the other function TBH 
         html = HtmlFetcher().fetch(url)
+
+        # Parse the HTML with claude Hiaku to extract import information like venue, address, etc
+
         print(html)
         print()
         events = EventExtractor(api_key=llm_api_key).extract(html, url=url)

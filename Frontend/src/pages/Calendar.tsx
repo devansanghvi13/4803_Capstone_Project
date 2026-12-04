@@ -189,7 +189,7 @@ export default function Calendar() {
           </button>
         </div>
       </header>
-      <PageBand id="next-heading" eyebrow="Next four weeks"
+      <PageBand id="next-heading" eyebrow="Next four weeks" compact
         headline={next ? <><em>{next.label}</em> is {when}.</> : <>No holidays in the <em>next four weeks</em>.</>}
         detail={next ? `${upcoming.length} ${upcoming.length === 1 ? 'holiday' : 'holidays'} ahead. Choose a day below to see what is on it.` : 'Choose a day below to see what is on it.'}
         figures={next ? [

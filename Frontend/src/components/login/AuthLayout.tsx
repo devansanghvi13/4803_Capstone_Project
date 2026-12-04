@@ -20,6 +20,7 @@ export default function AuthLayout() {
   const signupMatch = useMatch('/signup');
   const connectMatch = useMatch('/connectPOS');
   const accountRoute = loginMatch ?? signupMatch ?? connectMatch;
+  const panelClass = connectMatch ? 'auth-content account-panel' : 'auth-content account-panel credentials-panel';
   const session = useSession();
   useTabLoading(!session.sessionReady);
   const { firstSlide, activeSlide } = useSlideshow(loginSlides.length);
@@ -32,7 +33,7 @@ export default function AuthLayout() {
         <Wordmark />
       </Link>
       <div className="auth-layout">
-        <div key={accountRoute?.pathname} className={accountRoute ? 'auth-content account-panel' : 'auth-content'}>
+        <div key={accountRoute?.pathname} className={accountRoute ? panelClass : 'auth-content'}>
           <Outlet context={session} />
         </div>
         {/* The work behind the food: prep before opening, unlike the landing page's finished dishes. */}
