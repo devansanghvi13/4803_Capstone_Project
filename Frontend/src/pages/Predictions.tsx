@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Arrow from '../components/Arrow';
-import { glowPointer } from '../helpers/glowPointer';
-import { usePlans } from '../helpers/PlanContext';
-import { confidenceLevel, defaultSettings, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays } from '../helpers/planData';
-import type { Settings } from '../helpers/planData';
-import { useStoreProfile } from '../helpers/storeProfile';
+import Arrow from '../components/shared/Arrow';
+import PageBand from '../components/workspace/PageBand';
+import { usePlans } from '../helpers/home/PlanContext';
+import { confidenceLevel, defaultSettings, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays } from '../helpers/home/planData';
+import type { Settings } from '../helpers/home/planData';
+import { useStoreProfile } from '../helpers/settings/storeProfile';
 import '../css/predictions.css';
 
 const gtMiles = 0.8; // the sample's one local event
@@ -44,6 +44,13 @@ export default function Predictions() {
     setStatus(saveSettings(draft) ? 'Saved. Your Daily plan now uses these settings.' : 'Could not save. Your browser may be blocking site storage.');
   }
 
+  // The week at a glance, from the same numbers as the table. It moves as the controls on the right move.
+  const dayTotals = days.map(day => sum(sampleItems.map(item => recommended(item, day, draft))));
+  const weekTotal = sum(dayTotals);
+  const savedTotal = sum(days.map(day => sum(sampleItems.map(item => recommended(item, day, settings)))));
+  const busiest = dayTotals.indexOf(Math.max(...dayTotals));
+  const weekday = (day: Date) => day.toLocaleDateString(undefined, { weekday: 'long' });
+
   const factors: { key: 'events' | 'weather' | 'holidays'; label: string; detail: string; works: boolean }[] = [
     { key: 'events', label: 'Local events', detail: inside ? '' : `Nearest event is ${miles(gtMiles)} away, outside your radius`, works: true },
     { key: 'weather', label: 'Weather', detail: '', works: true },
@@ -51,22 +58,27 @@ export default function Predictions() {
   ];
 
   return (
+    <>
+      <header className="plan-toolbar">
+        <div className="plan-heading">
+          <h1 id="predictions-title">Predictions</h1>
+          <span className="plan-date-label">{short(days[0])} – {short(days[6])}</span>
+        </div>
+        <div className="plan-date">
+          <button type="button" aria-label="Previous week" disabled={!canGoPrev} onClick={() => canGoPrev && setAnchor(new Date(weekStart.getTime() - 7 * 864e5))}><Arrow className="plan-arrow-back" /></button>
+          <button type="button" aria-label="Next week" disabled={!canGoNext} onClick={() => canGoNext && setAnchor(new Date(weekStart.getTime() + 7 * 864e5))}><Arrow /></button>
+        </div>
+      </header>
+      <PageBand id="week-heading" eyebrow={`Forecast, ${short(days[0])} – ${short(days[6])}`}
+        headline={<>Expect about <em>{weekTotal.toLocaleString()} units</em> this week.</>}
+        detail={`${weekday(days[busiest])} is the busiest day, at ${dayTotals[busiest]}.${dirty ? ' These numbers use your unsaved settings.' : ''}`}
+        figures={[
+          { label: 'Units this week', value: weekTotal.toLocaleString() },
+          { label: 'vs your saved settings', value: weekTotal === savedTotal ? 0 : signed(weekTotal - savedTotal), gold: weekTotal !== savedTotal },
+        ]} />
     <div className="predictions">
-      <div className="pred-main">
-        <section className="app-card pred-chart-card" aria-labelledby="predictions-title">
-          <div className="app-intro">
-            <div className="pred-top-bar">
-              <div className="pred-title-row">
-                <h1 id="predictions-title">Predictions</h1>
-                <span className="pred-date-range">{short(days[0])} – {short(days[6])}</span>
-              </div>
-              <div className="pred-week">
-                <button type="button" className="app-icon" aria-label="Previous week" disabled={!canGoPrev} onClick={() => canGoPrev && setAnchor(new Date(weekStart.getTime() - 7 * 864e5))}><Arrow className="plan-arrow-back" /></button>
-                <button type="button" className="app-icon" aria-label="Next week" disabled={!canGoNext} onClick={() => canGoNext && setAnchor(new Date(weekStart.getTime() + 7 * 864e5))}><Arrow /></button>
-              </div>
-            </div>
-          </div>
-
+      <div className="app-card pred-main">
+        <section className="pred-chart-card" aria-labelledby="predictions-title">
           <div className="pred-table-wrap">
             <table className="pred-table">
               <thead>
@@ -116,7 +128,7 @@ export default function Predictions() {
           </div>
         </section>
 
-        <section className="app-card pred-controls" aria-labelledby="tune-title">
+        <section className="pred-controls" aria-labelledby="tune-title">
           <div className="card-heading">
             <h2 id="tune-title">Tune your predictions</h2>
           </div>
@@ -143,12 +155,13 @@ export default function Predictions() {
           </div>
 
           <div className="pred-actions">
-            <button type="button" className="button button-small button-glow" {...glowPointer} disabled={!dirty} onClick={save}>Save changes</button>
-            <button type="button" className="app-secondary" disabled={isDefault} onClick={() => { setDraft(defaultSettings); setStatus(''); }}>Reset to defaults</button>
+            <button type="button" className="btn btn--primary btn--sm" disabled={!dirty} onClick={save}>Save changes</button>
+            <button type="button" className="btn btn--soft btn--sm" disabled={isDefault} onClick={() => { setDraft(defaultSettings); setStatus(''); }}>Reset to defaults</button>
             <span role="status" className="app-status">{status || (dirty ? 'You have unsaved changes.' : '')}</span>
           </div>
         </section>
       </div>
     </div>
+    </>
   );
 }

@@ -5,13 +5,17 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import Arrow from '../components/shared/Arrow';
+import PageBand from '../components/workspace/PageBand';
 import {
   dateKey,
   fromKey,
   holidaysFor,
   type Holiday,
-} from '../helpers/holidays';
-import { dayNames, loadProfile, useStoreProfile } from '../helpers/storeProfile';
+} from '../helpers/calendar/holidays';
+import { summarizeWeather } from '../helpers/home/weatherSummary';
+import { useSession } from '../helpers/login/SessionContext';
+import { dayNames, useStoreProfile } from '../helpers/settings/storeProfile';
 
 const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -37,14 +41,32 @@ export default function Calendar() {
     const today = new Date();
     return { year: today.getFullYear(), month: today.getMonth() };
   });
-  const [hours] = useState(() => loadProfile().hours); // later: the POS's hours
-  const business = useStoreProfile().name.trim();
+  const { name, hours } = useStoreProfile();
+  const { homeData } = useSession();
+  const [forecastResult, setForecastResult] = useState<{
+    loader: typeof homeData;
+    data: Awaited<ReturnType<typeof homeData.load>> | null;
+  }>();
+  const forecastData = forecastResult?.loader === homeData
+    ? forecastResult.data
+    : homeData.getLoadedData();
+  const business = name.trim();
   const grid = useRef<HTMLTableElement>(null);
   const moveFocus = useRef(false);
 
   useEffect(() => {
     document.title = `Calendar · ${business || 'Stocksavvy'}`;
   }, [business]);
+
+  useEffect(() => {
+    if (homeData.getLoadedData()) return;
+    let active = true;
+    void homeData.load().then(
+      (data) => { if (active) setForecastResult({ loader: homeData, data }); },
+      () => { if (active) setForecastResult({ loader: homeData, data: null }); },
+    );
+    return () => { active = false; };
+  }, [homeData]);
 
   // After arrow-key navigation, focus follows the selected day, even into another month.
   useEffect(() => {
@@ -99,6 +121,11 @@ export default function Calendar() {
     return items.slice(0, 5);
   }, [todayKey]);
 
+  // The next holiday, as the page's answer
+  const next = upcoming[0];
+  const daysToNext = next ? Math.round((fromKey(next.date).getTime() - fromKey(todayKey).getTime()) / 864e5) : 0;
+  const when = daysToNext === 0 ? 'today' : daysToNext === 1 ? 'tomorrow' : `in ${daysToNext} days`;
+
   function select(key: string, focus = false) {
     const date = fromKey(key);
     moveFocus.current = focus;
@@ -132,6 +159,7 @@ export default function Calendar() {
 
   const selectedDate = fromKey(selected);
   const selectedHolidays = holidays.get(selected) ?? [];
+  const weather = summarizeWeather(forecastData?.weather, selected);
   const usuallyClosed = !hours[selectedDate.getDay()].open;
   // The selected day is the one tab stop; if it is in another month, the first day takes it.
   const tabStop =
@@ -141,50 +169,38 @@ export default function Calendar() {
       : dateKey(new Date(view.year, view.month, 1));
 
   return (
+    <>
+      <header className="plan-toolbar">
+        <div className="plan-heading">
+          <h1>Calendar</h1>
+          <h2 id="month-title" className="plan-date-label" aria-live="polite">
+            {monthTitle.format(new Date(view.year, view.month, 1))}
+          </h2>
+        </div>
+        <div className="plan-date">
+          <button type="button" className="plan-today" onClick={() => select(todayKey)}>
+            Today
+          </button>
+          <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+            <Arrow className="plan-arrow-back" />
+          </button>
+          <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month">
+            <Arrow />
+          </button>
+        </div>
+      </header>
+      <PageBand id="next-heading" eyebrow="Next four weeks"
+        headline={next ? <><em>{next.label}</em> is {when}.</> : <>No holidays in the <em>next four weeks</em>.</>}
+        detail={next ? `${upcoming.length} ${upcoming.length === 1 ? 'holiday' : 'holidays'} ahead. Choose a day below to see what is on it.` : 'Choose a day below to see what is on it.'}
+        figures={next ? [
+          { label: daysToNext === 1 ? 'Day to go' : 'Days to go', value: daysToNext, gold: true },
+          { label: 'Holidays ahead', value: upcoming.length },
+        ] : [{ label: 'Holidays ahead', value: 0 }]} />
     <div className="calendar">
       <section
         className="app-card calendar-month"
         aria-labelledby="month-title"
       >
-        <div className="app-intro">
-          <div className="month-bar">
-            <div className="calendar-title-row">
-              <h1>Calendar</h1>
-              <h2 id="month-title" aria-live="polite">
-                {monthTitle.format(new Date(view.year, view.month, 1))}
-              </h2>
-            </div>
-            <div className="month-controls">
-              <button
-                type="button"
-                className="app-secondary"
-                onClick={() => select(todayKey)}
-              >
-                Today
-              </button>
-              <button
-                type="button"
-                className="app-icon"
-                onClick={() => shiftMonth(-1)}
-                aria-label="Previous month"
-              >
-                <span aria-hidden="true">‹</span>
-              </button>
-              <button
-                type="button"
-                className="app-icon"
-                onClick={() => shiftMonth(1)}
-                aria-label="Next month"
-              >
-                <span aria-hidden="true">›</span>
-              </button>
-            </div>
-          </div>
-          <p>
-            Holidays and closures that change how much you prep. Choose a day to
-            see what is on it.
-          </p>
-        </div>
         <div className="month-wrap">
           <table className="month-grid" ref={grid} aria-labelledby="month-title">
             <thead>
@@ -286,8 +302,16 @@ export default function Calendar() {
               ))}
             </ul>
           ) : (
-            <p className="empty-note">Nothing on this day.</p>
+            <p className="empty-note">No events on this day.</p>
           )}
+          <div className="calendar-weather">
+            <h3>Weather forecast</h3>
+            <p>
+              {weather || (forecastData === undefined
+                ? 'Loading forecast…'
+                : 'No forecast available for this day.')}
+            </p>
+          </div>
         </section>
 
         <section className="app-card upcoming-card" aria-labelledby="upcoming-title">
@@ -314,5 +338,6 @@ export default function Calendar() {
         </section>
       </div>
     </div>
+    </>
   );
 }

@@ -1,65 +1,235 @@
-import { Fragment, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import Arrow from '../components/Arrow';
-import ChatAssistant from '../components/ChatAssistant';
-import PlanSidebar from '../components/PlanSidebar';
-import { loadHomeTheme } from '../helpers/background';
-import { dateKey } from '../helpers/holidays';
-import { usePlans } from '../helpers/PlanContext';
-import { confidenceLevel, emptyPlan, latestWeekStart, mondayOf, recommended, sampleItems, slugOf, weekDays, whyText } from '../helpers/planData';
-import type { Item } from '../helpers/planData';
-import { openStatus, useStoreProfile } from '../helpers/storeProfile';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import Arrow from '../components/shared/Arrow';
+import Spinner from '../components/shared/Spinner';
+import ChatAssistant from '../components/workspace/ChatAssistant';
+import DailyPlanTable from '../components/home/DailyPlanTable';
+import WeeklyPlanTable from '../components/home/WeeklyPlanTable';
+import ItemPanel from '../components/home/ItemPanel';
+import PageBand from '../components/workspace/PageBand';
+import WorkspaceNav from '../components/workspace/WorkspaceNav';
+import { openStatus, useStoreProfile } from '../helpers/settings/storeProfile';
+import { loadHomeTheme, type HomeTheme } from '../helpers/settings/background';
+import { dateKey } from '../helpers/calendar/holidays';
+import { usePlans } from '../helpers/home/PlanContext';
+import {
+  factors,
+  emptyPlan,
+  planSummary,
+  latestWeekStart,
+  mondayOf,
+  recommended,
+  sampleItems,
+  slugOf,
+  weekDays,
+} from '../helpers/home/planData';
+import type { Item } from '../helpers/home/planData';
+import { useSession } from '../helpers/login/SessionContext';
+import { useTabLoading } from '../helpers/shared/tabLoading';
+import { signedQuantity } from '../helpers/home/signedQuantity';
+import type { WeatherForecast } from '../helpers/home/weatherAPI';
+import { summarizeWeather } from '../helpers/home/weatherSummary';
 import '../css/home.css';
-
-// Sample factors for the demo shop. Upgrade path: the weather, local events and holiday feeds.
-const factors = [
-  { label: 'Weather', title: 'Rain likely \u00b7 58\u00b0F', detail: '70% chance after 11 AM', icon: 'M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 7.5 4.5 4.5 0 0 1 17.5 15M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5' },
-  { label: 'Local event', title: 'GT home football', detail: '0.8 mi \u00b7 kickoff 3:30 PM', icon: 'M5 21V4m0 1h11l-2 4 2 4H5' },
-  { label: 'Campus', title: 'Georgia Tech in session', detail: 'Normal student traffic', icon: 'M3 10l9-5 9 5-9 5-9-5zM7 12.5V17c0 1 2.2 2 5 2s5-1 5-2v-4.5' },
-  { label: 'Holiday', title: 'No holiday today', detail: 'No holiday effect', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
-];
 
 export default function Home() {
   const [theme] = useState(loadHomeTheme);
+  const { homeData, sessionReady, emailConfirmed } = useSession();
+  const canLoad = sessionReady && emailConfirmed;
+  useTabLoading(!sessionReady);
+  const [attempt, setAttempt] = useState(0);
+  const [failedAttempt, setFailedAttempt] = useState<{ loader: typeof homeData; attempt: number }>();
+  const [loaded, setLoaded] = useState<{
+    loader: typeof homeData;
+    data: Awaited<ReturnType<typeof homeData.load>>;
+  }>();
+  const data = loaded?.loader === homeData ? loaded.data : homeData.getLoadedData();
+  const hasError = failedAttempt?.loader === homeData && failedAttempt.attempt === attempt;
+
+  useEffect(() => {
+    if (!canLoad || homeData.getLoadedData()) return;
+    let active = true;
+
+    void homeData.load().then(
+      (result) => { if (active) setLoaded({ loader: homeData, data: result }); },
+      (error) => {
+        if (active) {
+          console.error('Could not load Home data.', error);
+          setFailedAttempt({ loader: homeData, attempt });
+        }
+      },
+    );
+
+    return () => { active = false; };
+  }, [homeData, attempt, canLoad]);
+
+  if (sessionReady && !canLoad) return <Navigate to="/login" replace />;
+  if (canLoad && data) return <HomeDashboard theme={theme} weather={data.weather} />;
+
+  return (
+    <main className={`plan-page home-loading${theme === 'dark' ? ' workspace-dark' : ''}`} data-theme={theme}>
+      {canLoad && hasError ? (
+        <>
+          <p role="alert">Couldn’t get your store ready.</p>
+          <button className="btn btn--primary" type="button" onClick={() => setAttempt(attempt + 1)}>
+            Try again
+          </button>
+        </>
+      ) : (
+        <>
+          <Spinner label="Getting your store ready" />
+          <p aria-hidden="true">Getting your store ready</p>
+        </>
+      )}
+    </main>
+  );
+}
+
+function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: WeatherForecast }) {
   const [showAiIntro, setShowAiIntro] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [weekAnchor, setWeekAnchor] = useState(() => new Date());
   const { plans, settings } = usePlans();
-  const [search, setSearch] = useState('');
-  const [expanded, setExpanded] = useState('');
-  const [view, setView] = useState<'day' | 'week'>('day');
   const store = useStoreProfile();
-  const closesIn = openStatus(store, now);
+  const [search, setSearch] = useState('');
+  const [selectedName, setSelectedName] = useState('');
+  const [view, setView] = useState<'day' | 'week'>('day');
   const [searchParams] = useSearchParams();
   const [dayOffset, setDayOffset] = useState<0 | 1>(() => {
     const requested = searchParams.get('day');
     if (requested === dateKey(now)) return 0;
-    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrow = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+    );
     if (requested === dateKey(tomorrow)) return 1;
-    const status = openStatus(store, now);
-    return status === 'Closed for the day' || status === 'Closed today' ? 1 : 0;
+    return 0;
   });
-  const navigate = useNavigate();
-  const targetDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
+
+  // Dates and labels shared by the daily and weekly views.
+  const targetDay = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + dayOffset,
+  );
   const dayParam = dateKey(targetDay);
   const isTomorrow = dayOffset === 1;
   const key = targetDay.toDateString();
-  const todayKey = now.toDateString();
   const plan = plans[key] ?? emptyPlan;
   const week = view === 'week';
   const weekStart = mondayOf(weekAnchor);
   const canGoPrev = weekStart.getTime() > mondayOf(now).getTime();
   const canGoNext = weekStart.getTime() < latestWeekStart(now).getTime();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const days = weekDays(weekStart);
-  const short = (day: Date) => day.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const short = (day: Date) =>
+    day.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const weekLabel = `${short(days[0])} – ${short(days[6])}`;
-  const timeLabel = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  const dateLabel = targetDay.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
-  useEffect(() => { document.title = `Daily plan · ${isTomorrow ? 'Tomorrow' : 'Today'}, ${dateLabel}`; }, [isTomorrow, dateLabel]);
-  const plannedQuantity = (item: Item, day: Date) => Number(plans[day.toDateString()]?.quantities[item.name] || recommended(item, day, settings));
-  const items = sampleItems.filter(item => item.name.toLowerCase().includes(search.trim().toLowerCase()));
-  const valid = Object.values(plan.quantities).every(value => /^\d+$/.test(value) && Number.isSafeInteger(Number(value)));
+  const timeLabel = now.toLocaleTimeString(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const storeStatus = store.name.trim() ? openStatus(store, now) : '';
+  const clockAndStatus = (
+    <span>
+      <time dateTime={now.toISOString()}>{timeLabel}</time>
+      {storeStatus && (
+        <>
+          <span aria-hidden="true">&nbsp;·&nbsp;</span>
+          {storeStatus}
+        </>
+      )}
+    </span>
+  );
+  const dateLabel = targetDay.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  });
+
+  // Build the prep list and daily summary from the current plan.
+  const plannedQuantity = (item: Item, day: Date) =>
+    Number(
+      plans[day.toDateString()]?.quantities[item.name] ||
+        recommended(item, day, settings),
+    );
+  const items = sampleItems.filter((item) =>
+    item.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const weekdayName = targetDay.toLocaleDateString(undefined, {
+    weekday: 'long',
+  });
+  const {
+    rows: itemRows,
+    usualTotal,
+    planTotal,
+    pct: planPct,
+    drivers,
+  } = planSummary(sampleItems, targetDay, settings, (item) =>
+    plannedQuantity(item, targetDay),
+  );
+  const headline =
+    Math.abs(planPct) < 3 ? (
+      <>
+        A <em>usual {weekdayName}</em>: prep your normal amounts.
+      </>
+    ) : (
+      <>
+        Prep{' '}
+        <em>
+          {Math.abs(planPct)}% {planPct > 0 ? 'more' : 'less'}
+        </em>{' '}
+        than a usual {weekdayName}.
+      </>
+    );
+  const maxRec = Math.max(...itemRows.map((row) => row.total), 1);
+  const biggestLift = itemRows.reduce(
+    (best, row) =>
+      row.total - row.baseline > best.change
+        ? { name: row.item.name, change: row.total - row.baseline }
+        : best,
+    { name: '', change: 0 },
+  ).name;
+  const selected = sampleItems.find((item) => item.name === selectedName); // nothing is open until the owner picks an item
+  // The panel stays mounted while it slides away, so it keeps showing the last item it had
+  const lastSelected = useRef(selected);
+  if (selected) lastSelected.current = selected;
+  const shown = selected ?? lastSelected.current;
+  const activeFactors = factors
+    .filter((factor) => !('quiet' in factor) && factor.label !== 'Weather')
+    .map((factor) => ({
+      label: factor.label,
+      text: factor.title,
+      title: factor.detail,
+    }));
+  const weatherSummary = summarizeWeather(weather, dayParam, store.hours[targetDay.getDay()]);
+  if (weatherSummary) {
+    activeFactors.unshift({
+      label: 'Weather forecast',
+      text: weatherSummary,
+      title: 'Forecast during store hours',
+    });
+  }
+  const valid = Object.values(plan.quantities).every(
+    (value) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value)),
+  );
+
+  useEffect(() => {
+    document.title = `Daily plan · ${isTomorrow ? 'Tomorrow' : 'Today'}, ${dateLabel}`;
+  }, [isTomorrow, dateLabel]);
+
+  // Keep the chosen row in view when the table scrolls. Only the table moves, never the page.
+  useEffect(() => {
+    const row = document.querySelector<HTMLElement>(
+      '.prep-row[data-selected="true"]',
+    );
+    const box = row?.closest<HTMLElement>('.prep-body');
+    if (!row || !box || box.scrollHeight <= box.clientHeight) return;
+    const rowBox = row.getBoundingClientRect(),
+      view = box.getBoundingClientRect();
+    if (rowBox.top < view.top) box.scrollTop -= view.top - rowBox.top;
+    else if (rowBox.bottom > view.bottom)
+      box.scrollTop += rowBox.bottom - view.bottom;
+  }, [selectedName]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
@@ -77,120 +247,193 @@ export default function Home() {
     const next = new Date(weekAnchor);
     next.setDate(next.getDate() + offset * 7);
     setWeekAnchor(next);
-    setExpanded('');
     setSearch('');
   }
 
   return (
-    <div className={theme === 'dark' ? 'plan-page home-page workspace-dark' : 'plan-page home-page'} data-theme={theme}>
-      <PlanSidebar />
+    <div
+      className={
+        theme === 'dark'
+          ? 'plan-page home-page workspace-dark'
+          : 'plan-page home-page'
+      }
+      data-theme={theme}
+    >
+      <WorkspaceNav />
 
       <main className="plan-main">
-        <div className="prep-sheet" data-daily={!week}>
         <header className="plan-toolbar">
-            <div className="plan-heading">
-              <h1>{week ? 'Weekly plan' : 'Daily plan'}</h1>
-              {!week && (
-                <span className="plan-date-label">
-                  <strong className="plan-day-emphasis">
-                    {isTomorrow ? 'Tomorrow' : 'Today'}
-                  </strong>, {dateLabel}
-                </span>
-              )}
-            </div>
-            <div className="plan-nav">
-              {!week && (
-                <div className="plan-view" role="group" aria-label="Plan day">
-                  <button aria-pressed={!isTomorrow} onClick={() => setDayOffset(0)}>Today</button>
-                  <button aria-pressed={isTomorrow} onClick={() => setDayOffset(1)}>Tomorrow</button>
-                </div>
-              )}
-              <div className="plan-view" role="group" aria-label="Plan range">
-                <button aria-pressed={!week} onClick={() => setView('day')}>Day</button>
-                <button aria-pressed={week} onClick={() => { setView('week'); setExpanded(''); }}>Week</button>
+          <div className="plan-heading">
+            <h1>{week ? 'Weekly plan' : 'Daily plan'}</h1>
+            {!week && (
+              <span className="plan-date-label">
+                <strong className="plan-day-emphasis">
+                  {isTomorrow ? 'Tomorrow' : 'Today'}
+                </strong>
+                , {dateLabel}
+              </span>
+            )}
+          </div>
+          <div className="plan-nav">
+            {!week && (
+              <div className="plan-view" role="group" aria-label="Plan day">
+                <button
+                  aria-pressed={!isTomorrow}
+                  onClick={() => setDayOffset(0)}
+                >
+                  Today
+                </button>
+                <button
+                  aria-pressed={isTomorrow}
+                  onClick={() => setDayOffset(1)}
+                >
+                  Tomorrow
+                </button>
               </div>
-              {week && <div className="plan-date">
-                <button aria-label="Previous week" disabled={!canGoPrev} onClick={() => changeWeek(-1)}><Arrow className="plan-arrow-back" /></button>
-                <span>{weekLabel}</span>
-                <button aria-label="Next week" disabled={!canGoNext} onClick={() => changeWeek(1)}><Arrow /></button>
-              </div>}
+            )}
+            <div className="plan-view" role="group" aria-label="Plan range">
+              <button aria-pressed={!week} onClick={() => setView('day')}>
+                Day
+              </button>
+              <button aria-pressed={week} onClick={() => setView('week')}>
+                Week
+              </button>
             </div>
+            {week && (
+              <div className="plan-date">
+                <button
+                  aria-label="Previous week"
+                  disabled={!canGoPrev}
+                  onClick={() => changeWeek(-1)}
+                >
+                  <Arrow className="plan-arrow-back" />
+                </button>
+                <span>{weekLabel}</span>
+                <button
+                  aria-label="Next week"
+                  disabled={!canGoNext}
+                  onClick={() => changeWeek(1)}
+                >
+                  <Arrow />
+                </button>
+              </div>
+            )}
+          </div>
         </header>
 
-        {!week && <section aria-labelledby="factors-heading" className="factors">
-          <h2 id="factors-heading">{isTomorrow ? 'Tomorrow’s factors' : 'Today’s factors'}</h2>
-          <ul className="factor-list">
-            {factors.map(factor => <li className="factor" key={factor.label} title={factor.detail}>
-              <span className="factor-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none"><path d={factor.icon} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </span>
-              <span className="factor-text">
-                <strong><span className="sr-only">{factor.label}: </span>{factor.title}</strong>
-                <span>{factor.detail}</span>
-              </span>
-            </li>)}
-          </ul>
-        </section>}
+        {!week && (
+          <PageBand
+            id="answer-heading"
+            eyebrow={clockAndStatus}
+            live={storeStatus.startsWith('Closes in')}
+            headline={headline}
+            detail={`Sample forecast · ${drivers}`}
+            chips={activeFactors}
+            figures={[
+              { label: 'Units to prep', value: planTotal },
+              {
+                label: `vs usual ${weekdayName}`,
+                value: signedQuantity(planTotal - Math.round(usualTotal)),
+                gold: planTotal > usualTotal,
+              },
+            ]}
+          />
+        )}
 
-        <section aria-labelledby="prep-heading" className="prep-section">
-          <div className="prep-heading">
-            <div>
-              <h2 id="prep-heading">{week ? 'What to prepare this week' : <span className="prep-ai" data-intro={showAiIntro}>AI Recommendations</span>}</h2>
+        <div className="plan-grid" data-single={week || !selected}>
+          <section
+            aria-labelledby="prep-heading"
+            className="prep-sheet"
+            data-daily={!week}
+          >
+            <div className="prep-heading">
+              <div>
+                <h2 id="prep-heading">
+                  {week ? (
+                    'What to prepare this week'
+                  ) : (
+                    <span className="prep-ai" data-intro={showAiIntro}>
+                      AI Recommendations
+                    </span>
+                  )}
+                </h2>
+              </div>
+              <input
+                type="search"
+                aria-label="Search items"
+                placeholder="Search items"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
             </div>
-            <input type="search" aria-label="Search items" placeholder="Search items" value={search} onChange={event => setSearch(event.target.value)} />
-          </div>
-          <div className="prep-body">
-          {week ? <div className="prep-scroll"><table className="prep-table prep-week">
-            <thead><tr><th scope="col">Item</th>
-              {days.map(day => <th scope="col" key={day.toDateString()} data-selected={day.toDateString() === todayKey} data-past={day.getTime() < todayStart || undefined}>
-                <div className="week-day">
-                  <span>{day.toLocaleDateString(undefined, { weekday: 'short' })}</span>
-                  <strong>{day.getDate()}</strong>
-                  <small>{plans[day.toDateString()]?.confirmed ? 'Confirmed' : 'Draft'}</small>
-                </div>
-              </th>)}
-              <th scope="col" className="prep-total">Week total</th>
-            </tr></thead>
-            <tbody>{items.map(item => <tr key={item.name}>
-              <th scope="row">{item.name}<small>{item.unit}</small></th>
-              {days.map(day => <td className="prep-number" key={day.toDateString()} data-selected={day.toDateString() === todayKey} data-past={day.getTime() < todayStart || undefined}>{plannedQuantity(item, day)}</td>)}
-              <td className="prep-number prep-total">{days.reduce((sum, day) => sum + plannedQuantity(item, day), 0)}</td>
-            </tr>)}</tbody>
-          </table></div> : <table className="prep-table">
-            <thead><tr><th scope="col">Item</th>
-              <th scope="col">Recommended</th><th scope="col" className="prep-confidence">Confidence</th>
-              <th scope="col">Details</th>
-            </tr></thead>
-            <tbody>{items.map(item => {
-              const rec = recommended(item, targetDay, settings);
-              const quantity = plan.quantities[item.name] ?? String(rec);
-              const isAdjusted = quantity !== '' && Number(quantity) !== rec;
-              return <Fragment key={item.name}>
-                <tr className="prep-row" onClick={event => { if (!(event.target as HTMLElement).closest('input, button, a')) navigate(`/home/${slugOf(item.name)}?day=${dayParam}`); }}>
-                  <th scope="row"><Link className="prep-item-link" to={`/home/${slugOf(item.name)}?day=${dayParam}`}>{item.name}</Link><small>{item.unit}{isAdjusted && <span className="prep-adjusted"> · Adjusted</span>}</small></th>
-                  <td className="prep-number">{rec}</td>
-                  <td className="prep-confidence">
-                    <span className="prep-meter" data-level={confidenceLevel[item.confidence]} aria-hidden="true"><i /><i /><i /></span>
-                    {item.confidence}
-                  </td>
-                  <td><button className="prep-why" aria-label={'Why this quantity for ' + item.name + '?'} aria-expanded={expanded === item.name}
-                    onClick={() => setExpanded(expanded === item.name ? '' : item.name)}>
-                    Why?<span className="prep-chevron" aria-hidden="true" />
-                  </button></td>
-                </tr>
-                <tr className="prep-detail" data-open={expanded === item.name}>
-                  <td colSpan={4}><div className="prep-detail-body" inert={expanded !== item.name}><div><p><strong>{item.confidence} confidence.</strong> {whyText(item, settings)}</p></div></div></td>
-                </tr>
-              </Fragment>;
-            })}</tbody>
-          </table>}
-          {items.length === 0 && <p role="status">No items match “{search}”. Clear the search to see all {sampleItems.length} items.</p>}
-          {!valid && !week && <p role="status">Open the item details and enter a whole number for each quantity to confirm the plan.</p>}
-          </div>
-          <div className="prep-foot">
-            <p className="plan-note"><time dateTime={now.toISOString()}>{timeLabel}</time> · {closesIn}</p>
-          </div>
-        </section>
+            <div className="prep-body">
+              {week ? (
+                <WeeklyPlanTable
+                  days={days}
+                  items={items}
+                  plans={plans}
+                  now={now}
+                  plannedQuantity={plannedQuantity}
+                />
+              ) : (
+                <DailyPlanTable
+                  items={items}
+                  day={targetDay}
+                  plan={plan}
+                  settings={settings}
+                  selectedName={selectedName}
+                  biggestLift={biggestLift}
+                  maxRecommended={maxRec}
+                  onSelect={(name) => setSelectedName(selectedName === name ? '' : name)}
+                />
+              )}
+              {items.length === 0 && (
+                <p role="status">
+                  No items match “{search}”. Clear the search to see all{' '}
+                  {sampleItems.length} items.
+                </p>
+              )}
+              {!valid && !week && (
+                <p role="status">
+                  Open the item details and enter a whole number for each
+                  quantity to confirm the plan.
+                </p>
+              )}
+            </div>
+            {week && (
+              <div className="prep-foot">
+                <p className="plan-note">
+                  {clockAndStatus}
+                </p>
+              </div>
+            )}
+          </section>
+          {!week && (
+            <aside
+              className="plan-detail"
+              aria-label="Selected item"
+              data-open={!!selected}
+              inert={!selected}
+            >
+              {shown && (
+                <ItemPanel
+                  key={shown.name + key}
+                  item={shown}
+                  day={targetDay}
+                  headingId="detail-title"
+                  footer={
+                    <Link
+                      className="plan-detail-more"
+                      to={`/home/${slugOf(shown.name)}?day=${dayParam}`}
+                    >
+                      Full history and details
+                      <Arrow />
+                    </Link>
+                  }
+                />
+              )}
+            </aside>
+          )}
         </div>
       </main>
       <ChatAssistant />

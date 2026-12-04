@@ -4,28 +4,28 @@ import ReactDOM from 'react-dom/client';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
 import ItemDetail from './pages/ItemDetail';
-import { PlanProvider } from './helpers/PlanContext';
-import { SessionProvider, useSession } from './helpers/SessionContext';
-import { useTabLoading } from './helpers/tabLoading';
+import { PlanProvider } from './helpers/home/PlanContext';
+import { SessionProvider, useSession } from './helpers/login/SessionContext';
+import { useTabLoading } from './helpers/shared/tabLoading';
+import { loadHomeTheme } from './helpers/settings/background';
 import Calendar from './pages/Calendar';
 import Predictions from './pages/Predictions';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
-import AuthLayout from './components/AuthLayout';
-import AppLayout from './components/AppLayout';
+import AuthLayout from './components/login/AuthLayout';
+import AppLayout from './components/workspace/AppLayout';
 import ConnectPOS from './pages/ConnectPOS';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
-import { applyBackground, loadBackground } from './helpers/background';
 import './css/styles.css';
-
-applyBackground(loadBackground());
+import './css/buttons.css';
 
 function RequireAuth() {
   const session = useSession();
   useTabLoading(!session.sessionReady);
-  if (!session.sessionReady) return <div className="session-loading" aria-hidden="true" />;
-  if (!session.emailConfirmed && !session.user) return <Navigate to="/login" replace />;
+  // While the session loads, show an empty workspace in the chosen theme so the page never flashes white
+  if (!session.sessionReady) return <div className={loadHomeTheme() === 'dark' ? 'plan-page workspace-dark' : 'plan-page'} aria-hidden="true" />;
+  if (!session.emailConfirmed) return <Navigate to="/login" replace />;
   return <Outlet />;
 }
 
@@ -36,8 +36,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <PlanProvider>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/home" element={<Home />} />
         <Route element={<RequireAuth />}>
-          <Route path="/home" element={<Home />} />
           <Route path="/home/:item" element={<ItemDetail />} />
         </Route>
         <Route element={<AppLayout />}>
