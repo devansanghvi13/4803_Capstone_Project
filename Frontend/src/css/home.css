@@ -24,6 +24,8 @@
   --mark-bg: #1c1b19;
   --mark-ink: #f2f1ee;
   --app-accent: #b3653a;
+  --status-open: #2f8a58;
+  --status-closed: #c24b4b;
   --gold-fill: linear-gradient(180deg, #f3cd78 0%, #d49b35 100%);
   --gold-text: linear-gradient(180deg, #c8793f 0%, #8f512b 100%);
   --recommendation-colors: #875032, #874f69, #705483, #486988, #875032;
@@ -266,8 +268,8 @@
 .answer-copy { display: grid; gap: 4px; min-width: 0; }
 .answer-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; color: var(--s-muted); }
 .answer-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--s-muted); }
-.answer-status[data-status='open'] i { background: #48b87a; }
-.answer-status[data-status='closed'] i { background: #d96b6b; }
+.answer-status[data-status='open'] i { background: var(--status-open); }
+.answer-status[data-status='closed'] i { background: var(--status-closed); }
 @media (prefers-reduced-motion: no-preference) {
   .answer-chips li[data-pulse='true']::before { animation: answer-pulse 2.4s ease-out infinite; }
 }
@@ -315,7 +317,10 @@
 /* Each row's change from a usual day, so a number comes with its context */
 .prep-th-note { display: block; font-size: 11px; font-weight: 500; color: var(--s-muted); }
 .prep-delta { margin-left: 10px; font: 700 12px Manrope, sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--s-muted); }
-.prep-delta[data-sign='up'] { padding: 2px 7px; border-radius: 7px; color: var(--app-accent); background: color-mix(in srgb, var(--app-accent) 16%, transparent); }
+.prep-delta[data-sign='up'],
+.prep-delta[data-sign='down'] { padding: 2px 7px; border-radius: 7px; }
+.prep-delta[data-sign='up'] { color: var(--status-open); background: color-mix(in srgb, var(--status-open) 16%, transparent); }
+.prep-delta[data-sign='down'] { color: var(--status-closed); background: color-mix(in srgb, var(--status-closed) 16%, transparent); }
 
 /* Right column: what is moving today's plan. A plain list on one card, not a row of tiles. A quiet
    factor (nothing unusual today) is dimmed so the ones that change the plan stand out. */
@@ -642,6 +647,8 @@ th[data-selected='true'] .week-day {
     --mark-ink: #fffefa;
     --accent-ink: #f0cfa8;
     --app-accent: #e6b98f;
+    --status-open: #48b87a;
+    --status-closed: #d96b6b;
     --recommendation-colors: #f6d9bd, #efc4cf, #d4c7e6, #b9cdea, #f6d9bd;
     --shimmer-a: #efc7ad;
     --shimmer-b: #fffaf0;
