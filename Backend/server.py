@@ -15,9 +15,9 @@ from pydantic import BaseModel
 from supabase import create_client, AuthApiError
 
 from weather.weather import get_weather
-from webscraper.location import geocode
+from webscraper.location import geocode, haversine_mile
 
-from datetime import time
+from datetime import time, date
 
 from forecast.ml_helpers import ForecastRequest, build_features, preprocessor, gbm
 
@@ -64,7 +64,6 @@ async def session(request: Request):
         raise HTTPException(status_code=401, detail="Please log in.")
     
     try:
-        access_token = request.cookies.get("session_id")
         response = SupabaseClient.auth.get_user(access_token)
 
         email_verified = response.user.email_confirmed_at is not None
@@ -389,10 +388,30 @@ async def store_details(requests: Request): # get the store details from backend
     except:
         raise HTTPException(status_code=502, detail="Error: Store does not exist.")
 
-@app.post("/events")
-def get_events():
+@app.get("/events")
+async def get_events(lat: float, long: float, start_date: date, end_date: date):
+    if end_date <= start_date:
+        raise HTTPException(status_code=400, detail="end_date must be after start_date.")
+
+    lat = float(lat)
+    long = float(long)
+
     # Get the store address from the frontend
-    pass
+    response = SupabaseDB.rpc("nearby_events",
+                   {
+                    "lat": lat,
+                    "long": long,      
+                   }
+                ).gte("local_date", start_date.isoformat()).lt("local_date", end_date.isoformat()).execute()
+    # print(response.data)
+
+    events = []
+    for row in response.data:
+        event_long, event_lat = row["long"], row["lat"]
+        row["distance_apart"] = haversine_mile(event_lat, event_long, lat, long)
+        events.append(row)
+    return events
+
 
 @app.post("/forecast")
 async def forecast_demand(req: ForecastRequest):

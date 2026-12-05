@@ -7,6 +7,7 @@ export type WeatherForecast = {
     temperature_f: number | null;
     precipitation_mm: number | null;
     precipitation_probability_pct: number | null;
+    weather_code?: number | null;
   }[];
 };
 

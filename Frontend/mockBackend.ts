@@ -38,9 +38,38 @@ function weather() {
         temperature_f: Math.round(55 + 12 * Math.sin(((localHour - 9) / 24) * 2 * Math.PI) + day),
         precipitation_mm: rainy && localHour >= 11 ? 1.2 : 0,
         precipitation_probability_pct: rainy ? 70 : 10,
+        weather_code: rainy && localHour >= 11 ? 61 : day % 3 === 2 ? 2 : 0,
       };
     }),
   };
+}
+
+// Sample listings for the calendar, dated from the start of the requested window. They cover what the scraper can
+// produce: a recurring show, an event with an end, one past midnight, one with no time, and a bare listing.
+function mockEvents(startDate: string) {
+  const day = (offset: number) => {
+    const date = new Date(`${startDate}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + offset);
+    return date.toISOString().slice(0, 10);
+  };
+  const at = (offset: number, hour: number, minute = 0, nextDay = 0) => // hour in New York (UTC-5)
+    new Date(`${day(offset + nextDay)}T00:00:00Z`).getTime() + ((hour + 5) * 60 + minute) * 60_000;
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const seen = new Date().toISOString();
+  const base = { timezone: 'America/New_York', city: 'Atlanta', last_seen_at: seen };
+  return [
+    { ...base, id: 'fox-1', name: 'Holiday Pops Concert', local_date: day(0), venue: 'Fox Theatre', address: '660 Peachtree St NE, Atlanta, GA 30308', starts_at: iso(at(0, 14)), ends_at: iso(at(0, 16, 15)), distance_apart: 1.4, price: '$35-90', organizer: 'Atlanta Symphony Orchestra', url: 'https://www.foxtheatre.org/events/holiday-pops', description: 'The orchestra plays seasonal favorites with a full choir. Doors open one hour early and the lobby bar is open all evening.' },
+    { ...base, id: 'fox-2', name: 'Holiday Pops Concert', local_date: day(0), venue: 'Fox Theatre', address: '660 Peachtree St NE, Atlanta, GA 30308', starts_at: iso(at(0, 19, 30)), ends_at: iso(at(0, 21, 45)), distance_apart: 1.4 },
+    { ...base, id: 'market-1', name: 'Westside Night Market', local_date: day(0), venue: 'Westside Provisions District', starts_at: iso(at(0, 17)), ends_at: iso(at(0, 23)), distance_apart: 0.4, price: 'Free', organizer: 'Westside Merchants', description: 'Local vendors, food trucks and live music.' },
+    { ...base, id: 'club-1', name: 'Late Night Showcase', local_date: day(0), venue: 'Terminal West', starts_at: iso(at(0, 21)), ends_at: iso(at(0, 1, 0, 1)), distance_apart: 0.9, price: '$20' },
+    { ...base, id: 'museum-1', name: 'Winter Lights Walk', local_date: day(0), venue: 'Atlanta Botanical Garden', address: '1345 Piedmont Ave NE, Atlanta, GA 30309', distance_apart: 3.2, price: '$24', url: 'https://atlantabg.org/winter-lights', description: 'A walk through the garden lit for the season.' },
+    { ...base, id: 'arena-1', name: 'Hawks vs. Celtics', local_date: day(0), venue: 'State Farm Arena', starts_at: iso(at(0, 19, 30)), distance_apart: 1.9, url: 'javascript:alert(1)' },
+    { ...base, id: 'park-1', name: 'Community Yoga', local_date: day(0), venue: 'Piedmont Park', distance_apart: 4.6 },
+    { ...base, id: 'bare-1', name: 'Pop-up Vintage Sale', local_date: day(0), venue: null },
+    { ...base, id: 'fest-1', name: 'Peachtree Food Festival', local_date: day(1), venue: 'Centennial Olympic Park', starts_at: iso(at(1, 11)), ends_at: iso(at(1, 18, 0, 2)), distance_apart: 2.2, price: 'Free', organizer: 'Atlanta Food Society' },
+    { ...base, id: 'brew-1', name: 'Trivia Night', local_date: day(2), venue: 'Monday Night Brewing', starts_at: iso(at(2, 19)), distance_apart: 0.7 },
+    { ...base, id: 'brew-2', name: 'Trivia Night', local_date: day(2), venue: 'Monday Night Brewing', starts_at: iso(at(2, 19)), distance_apart: 0.7, description: 'Teams of up to six. Prizes for the top three.' },
+  ];
 }
 
 function send(res: ServerResponse, status: number, body?: unknown) {
@@ -112,6 +141,8 @@ export function mockBackend(): Plugin {
             return send(res, 200, route.startsWith('POST') ? { authorization_url: '/home' } : null);
           case 'GET /store/details':
             return hasPos ? send(res, 200, store) : send(res, 502, { detail: 'Error: Store does not exist.' });
+          case 'GET /events':
+            return send(res, 200, mockEvents(new URL(req.url ?? '', 'http://mock').searchParams.get('start_date') ?? new Date().toISOString().slice(0, 10)));
           case 'GET /weather':
             return send(res, 200, weather());
           default:

@@ -3,10 +3,11 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type KeyboardEvent,
 } from 'react';
+import DayPanel, { type UpcomingItem } from '../components/calendar/DayPanel';
 import Arrow from '../components/shared/Arrow';
+import Spinner from '../components/shared/Spinner';
 import PageBand from '../components/workspace/PageBand';
 import {
   dateKey,
@@ -14,51 +15,14 @@ import {
   holidaysFor,
   type Holiday,
 } from '../helpers/calendar/holidays';
-import {
-  addEvent,
-  impactLabel,
-  impacts,
-  maxEventName,
-  removeEvent,
-  setEventImpact,
-  useCustomEvents,
-  type CustomEvent,
-  type Impact,
-} from '../helpers/calendar/customEvents';
-import { summarizeWeather } from '../helpers/home/weatherSummary';
+import { impactLabel, useCustomEvents, type CustomEvent } from '../helpers/calendar/customEvents';
+import { longDate, monthTitle, nearbyDetail } from '../helpers/calendar/eventFormat';
+import { dayWeatherBadge, summarizeWeather, weatherIcon } from '../helpers/home/weatherSummary';
 import { useSession } from '../helpers/login/SessionContext';
+import { useTabLoading } from '../helpers/shared/tabLoading';
 import { dayNames, useStoreProfile } from '../helpers/settings/storeProfile';
 
 const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-const longDate = new Intl.DateTimeFormat(undefined, {
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-});
-const shortDate = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
-});
-const monthTitle = new Intl.DateTimeFormat(undefined, {
-  month: 'long',
-  year: 'numeric',
-});
-const impactLevel: Record<Impact, number> = { low: 1, medium: 2, high: 3 };
-
-// Low / Medium / High, as the same pill switch as Day / Week
-function ImpactPicker({ value, label, onChange }: { value: Impact; label: string; onChange: (impact: Impact) => void }) {
-  return (
-    <div className="plan-view impact-picker" role="group" aria-label={label}>
-      {impacts.map((level) => (
-        <button type="button" key={level} aria-pressed={value === level} onClick={() => onChange(level)}>
-          {impactLabel[level]}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export default function Calendar() {
   const todayKey = dateKey(new Date());
@@ -69,34 +33,40 @@ export default function Calendar() {
   });
   const { name, hours } = useStoreProfile();
   const { homeData } = useSession();
+  const [attempt, setAttempt] = useState(0);
+  const [failedAttempt, setFailedAttempt] = useState<{ loader: typeof homeData; attempt: number }>();
   const [forecastResult, setForecastResult] = useState<{
     loader: typeof homeData;
-    data: Awaited<ReturnType<typeof homeData.load>> | null;
+    data: Awaited<ReturnType<typeof homeData.load>>;
   }>();
   const forecastData = forecastResult?.loader === homeData
     ? forecastResult.data
     : homeData.getLoadedData();
+  const hasError = failedAttempt?.loader === homeData && failedAttempt.attempt === attempt;
+  const nearbyEvents = forecastData?.nearbyEvents ?? [];
+  const nearbyError = forecastData?.nearbyError ?? false;
   const business = name.trim();
   const grid = useRef<HTMLTableElement>(null);
   const moveFocus = useRef(false);
   const customEvents = useCustomEvents();
-  const [draftName, setDraftName] = useState('');
-  const [draftImpact, setDraftImpact] = useState<Impact>('medium');
-  const [eventStatus, setEventStatus] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false); // the day panel fills the page over a blurred backdrop
 
   useEffect(() => {
     document.title = `Calendar · ${business || 'Stocksavvy'}`;
   }, [business]);
 
+  useTabLoading(!forecastData && !hasError);
+
   useEffect(() => {
     if (homeData.getLoadedData()) return;
     let active = true;
-    void homeData.load().then(
+    void homeData.load(todayKey).then(
       (data) => { if (active) setForecastResult({ loader: homeData, data }); },
-      () => { if (active) setForecastResult({ loader: homeData, data: null }); },
+      () => { if (active) setFailedAttempt({ loader: homeData, attempt }); },
     );
     return () => { active = false; };
-  }, [homeData]);
+  }, [homeData, todayKey, attempt]);
 
   // After arrow-key navigation, focus follows the selected day, even into another month.
   useEffect(() => {
@@ -142,33 +112,54 @@ export default function Calendar() {
     );
   }, [view]);
 
-  // The next four weeks of holidays and your own events, for a quick read without paging months.
+  // The next four weeks, day by day: holidays, then your own events, then nearby events nearest first.
+  // A busy day shows its two nearest and one line for the rest, so nearby listings cannot crowd out the others.
   const upcoming = useMemo(() => {
     const start = fromKey(todayKey);
     const year = start.getFullYear();
     const nearby = [...holidaysFor(year), ...holidaysFor(year + 1)];
-    const items: { date: string; label: string; impact?: Impact }[] = [];
+    const items: UpcomingItem[] = [];
     for (let offset = 0; offset < 28; offset++) {
       const key = dateKey(
         new Date(year, start.getMonth(), start.getDate() + offset),
       );
       for (const h of nearby)
-        if (h.date === key) items.push({ date: key, label: h.name });
+        if (h.date === key) items.push({ id: `holiday-${key}-${h.name}`, date: key, label: h.name, kind: 'holiday' });
       for (const e of eventsByDate.get(key) ?? [])
-        items.push({ date: key, label: e.name, impact: e.impact });
+        items.push({ id: `own-${e.id}`, date: key, label: e.name, kind: 'own', impact: e.impact, detail: `${impactLabel[e.impact]} impact` });
+      const local = nearbyEvents.filter(event => event.local_date === key);
+      for (const event of local.slice(0, 2))
+        items.push({ id: `nearby-${event.id}`, date: key, label: event.name, kind: 'nearby', eventId: event.id, detail: nearbyDetail(event, forecastData?.weather?.timezone) });
+      if (local.length > 2)
+        items.push({ id: `more-${key}`, date: key, label: `${local.length - 2} more nearby`, kind: 'more' });
     }
-    return items.slice(0, 5);
-  }, [todayKey, eventsByDate]);
+    return items;
+  }, [todayKey, eventsByDate, nearbyEvents, forecastData]);
 
-  // The next holiday, as the page's answer
-  const next = upcoming[0];
-  const daysToNext = next ? Math.round((fromKey(next.date).getTime() - fromKey(todayKey).getTime()) / 864e5) : 0;
-  const when = daysToNext === 0 ? 'today' : daysToNext === 1 ? 'tomorrow' : `in ${daysToNext} days`;
+  // The page's answer is a count, never a listing's name: scraped titles are long and are not ours to headline.
+  // Events are nearby listings and your own; holidays are mentioned beside the count rather than added to it.
+  const soon = useMemo(() => {
+    const start = fromKey(todayKey);
+    const days = new Set(
+      [0, 1, 2].map(offset => dateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset))),
+    );
+    return {
+      nearby: nearbyEvents.filter(event => days.has(event.local_date)).length,
+      own: customEvents.filter(event => days.has(event.date)).length,
+      holidays: upcoming.filter(item => item.kind === 'holiday' && days.has(item.date)).length,
+    };
+  }, [todayKey, nearbyEvents, customEvents, upcoming]);
+  const soonCount = soon.nearby + soon.own;
+  const soonDetail = [
+    soon.nearby > 0 && `${soon.nearby} nearby`,
+    soon.own > 0 && `${soon.own} of your own`,
+    soon.holidays > 0 && `${soon.holidays} ${soon.holidays === 1 ? 'holiday' : 'holidays'}`,
+  ].filter(Boolean).join(', ');
 
-  function select(key: string, focus = false) {
+  function select(key: string, focus = false, eventId: string | null = null) {
     const date = fromKey(key);
     moveFocus.current = focus;
-    if (key !== selected) setEventStatus('');
+    setExpandedId(eventId);
     setSelected(key);
     setView({ year: date.getFullYear(), month: date.getMonth() });
   }
@@ -197,21 +188,13 @@ export default function Calendar() {
     );
   }
 
+  const selectedNearby = nearbyEvents.filter(event => event.local_date === selected);
   const selectedDate = fromKey(selected);
   const selectedHolidays = holidays.get(selected) ?? [];
   const selectedEvents = eventsByDate.get(selected) ?? [];
 
-  function handleAddEvent(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const name = draftName.trim();
-    if (!name) return;
-    const saved = addEvent(selected, name, draftImpact);
-    setDraftName('');
-    setEventStatus(saved
-      ? `Added ${name} to ${shortDate.format(selectedDate)}.`
-      : `Added ${name}, but this browser would not save it, so it will be gone after a reload.`);
-  }
   const weather = summarizeWeather(forecastData?.weather, selected);
+  const selectedWeatherIcon = weatherIcon(forecastData?.weather, selected);
   const usuallyClosed = !hours[selectedDate.getDay()].open;
   // The selected day is the one tab stop; if it is in another month, the first day takes it.
   const tabStop =
@@ -219,6 +202,26 @@ export default function Calendar() {
     dateKey(new Date(view.year, view.month, 1)).slice(0, 7)
       ? selected
       : dateKey(new Date(view.year, view.month, 1));
+
+  if (!forecastData) {
+    return (
+      <div className="calendar-loading">
+        {hasError ? (
+          <>
+            <p role="alert">Couldn’t load the calendar.</p>
+            <button className="btn btn--primary" type="button" onClick={() => setAttempt(attempt + 1)}>
+              Try again
+            </button>
+          </>
+        ) : (
+          <>
+            <Spinner label="Loading calendar" />
+            <p aria-hidden="true">Loading calendar</p>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -241,13 +244,15 @@ export default function Calendar() {
           </button>
         </div>
       </header>
-      <PageBand id="next-heading" eyebrow="Next four weeks"
-        headline={next ? <><em>{next.label}</em> is {when}.</> : <>Nothing on the calendar in the <em>next four weeks</em>.</>}
-        detail={next ? `${upcoming.length} coming up. Choose a day below to see what is on it or to add your own event.` : 'Choose a day below to add your own event.'}
-        figures={next ? [
-          { label: daysToNext === 1 ? 'Day to go' : 'Days to go', value: daysToNext, gold: true },
-          { label: 'Coming up', value: upcoming.length },
-        ] : [{ label: 'Coming up', value: 0 }]} />
+      <PageBand id="next-heading" eyebrow="Next 3 days"
+        headline={soonCount > 0
+          ? <><em>{soonCount} {soonCount === 1 ? 'nearby event' : 'nearby events'}</em> in the next 3 days.</>
+          : <>No events in the <em>next 3 days</em>.</>}
+        detail={`${soonDetail ? `${soonDetail}. ` : ''}Choose a day below to see what is on it or to add your own event.`}
+        figures={[
+          { label: 'Nearby', value: soon.nearby, gold: soon.nearby > 0 },
+          { label: 'Your events', value: soon.own },
+        ]} />
     <div className="calendar">
       <section
         className="app-card calendar-month"
@@ -272,12 +277,16 @@ export default function Calendar() {
                     const date = fromKey(key);
                     const dayHolidays = holidays.get(key) ?? [];
                     const dayEvents = eventsByDate.get(key) ?? [];
+                    const localListings = nearbyEvents.filter(event => event.local_date === key);
+                    const dayWeather = dayWeatherBadge(forecastData?.weather, key);
                     const closed = !hours[date.getDay()].open;
                     const description = [
                       longDate.format(date),
                       key === todayKey ? 'today' : '',
                       closed ? 'closed' : '',
+                      dayWeather ? `${dayWeather.temp}, ${dayWeather.summary}` : '',
                       ...dayHolidays.map((h) => h.name),
+                      ...localListings.map(event => event.name),
                       ...dayEvents.map((e) => `${e.name}, ${e.impact} impact`),
                     ]
                       .filter(Boolean)
@@ -301,13 +310,22 @@ export default function Calendar() {
                           onClick={() => select(key)}
                           onKeyDown={(e) => handleGridKey(e, key)}
                         >
-                          <span className="day-number">{date.getDate()}</span>
+                          <span className="day-top">
+                            <span className="day-number">{date.getDate()}</span>
+                            {dayWeather && (
+                              <span className="day-cell-weather" aria-hidden="true" title={dayWeather.summary}>
+                                {dayWeather.icon && <img src={dayWeather.icon.src} alt="" />}
+                                <span>{dayWeather.temp}</span>
+                              </span>
+                            )}
+                          </span>
                           <span className="day-marks" aria-hidden="true">
                             {dayHolidays.map((h) => (
                               <span key={h.name} className="mark holiday">
                                 {h.name}
                               </span>
                             ))}
+                            {localListings.length > 0 && <span className="mark nearby">{localListings.length} nearby</span>}
                             {dayEvents.map((e) => (
                               <span key={e.id} className="mark event" data-impact={e.impact}>
                                 {e.name}
@@ -333,6 +351,10 @@ export default function Calendar() {
             Your event
           </li>
           <li>
+            <i className="nearby" />
+            Nearby
+          </li>
+          <li>
             <i className="closed" />
             Closed
           </li>
@@ -340,101 +362,25 @@ export default function Calendar() {
       </section>
 
       <div className="calendar-side">
-        <section className="app-card day-detail" aria-labelledby="day-title">
-          <div className="card-heading">
-            <h2 id="day-title">{longDate.format(selectedDate)}</h2>
-            {selected === todayKey && <p>Today</p>}
-          </div>
-
-          {usuallyClosed && (
-            <p className="day-note">
-              Your store is usually closed on {dayNames[selectedDate.getDay()]}
-              s.
-            </p>
-          )}
-
-          {selectedHolidays.length + selectedEvents.length > 0 ? (
-            <ul className="day-items">
-              {selectedHolidays.map((h) => (
-                <li key={h.name} className="holiday">
-                  <div>
-                    <strong>{h.name}</strong>
-                    <span>Holiday</span>
-                  </div>
-                </li>
-              ))}
-              {selectedEvents.map((e) => (
-                <li key={e.id} className="event" data-impact={e.impact}>
-                  <div>
-                    <strong>{e.name}</strong>
-                    <span>
-                      <span className="prep-meter" data-level={impactLevel[e.impact]} aria-hidden="true"><i /><i /><i /></span>
-                      {impactLabel[e.impact]} impact
-                    </span>
-                  </div>
-                  <button type="button" className="event-remove" aria-label={`Remove ${e.name}`}
-                    onClick={() => { removeEvent(e.id); setEventStatus(`Removed ${e.name}.`); }}>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
-                  </button>
-                  <ImpactPicker value={e.impact} label={`Impact of ${e.name}`} onChange={(impact) => setEventImpact(e.id, impact)} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="empty-note">No events on this day.</p>
-          )}
-
-          <form className="event-form" onSubmit={handleAddEvent}>
-            <h3>Add an event</h3>
-            <label>
-              Event name
-              <input value={draftName} maxLength={maxEventName} placeholder="e.g. Farmers market next door"
-                onChange={(e) => setDraftName(e.target.value)} />
-            </label>
-            <div className="event-form-impact">
-              <span aria-hidden="true">Expected impact</span>
-              <ImpactPicker value={draftImpact} label="Expected impact" onChange={setDraftImpact} />
-            </div>
-            <button className="btn btn--primary btn--sm" disabled={!draftName.trim()}>
-              Add to {shortDate.format(selectedDate)}
-            </button>
-            <p className="app-status" role="status">{eventStatus}</p>
-          </form>
-          <div className="calendar-weather">
-            <h3>Weather forecast</h3>
-            <p>
-              {weather || (forecastData === undefined
-                ? 'Loading forecast…'
-                : 'No forecast available for this day.')}
-            </p>
-          </div>
-        </section>
-
-        <section className="app-card upcoming-card" aria-labelledby="upcoming-title">
-          <div className="card-heading">
-            <h2 id="upcoming-title">Next four weeks</h2>
-          </div>
-          {upcoming.length > 0 ? (
-            <ul className="upcoming">
-              {upcoming.map((item, i) => (
-                <li key={`${item.date}-${i}`}>
-                  <button type="button" onClick={() => select(item.date)}>
-                    <time dateTime={item.date}>
-                      {shortDate.format(fromKey(item.date))}
-                    </time>
-                    <span className={item.impact ? 'event' : 'holiday'}>
-                      {item.label}
-                      {item.impact && <small> · {impactLabel[item.impact]} impact</small>}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="empty-note">Nothing in the next four weeks.</p>
-          )}
-          <small className="storage-note">Holidays are U.S. dates. Your events are saved in this browser.</small>
-        </section>
+        <DayPanel
+          selected={selected}
+          todayKey={todayKey}
+          holidays={selectedHolidays}
+          nearby={selectedNearby}
+          nearbyError={nearbyError}
+          customEvents={selectedEvents}
+          storeZone={forecastData?.weather?.timezone}
+          usuallyClosed={usuallyClosed}
+          weather={weather}
+          weatherIcon={selectedWeatherIcon}
+          forecastLoading={false}
+          upcoming={upcoming}
+          expandedId={expandedId}
+          onExpand={setExpandedId}
+          onSelectDate={(date, eventId) => select(date, false, eventId ?? null)}
+          expanded={expanded}
+          onToggleExpanded={() => setExpanded(value => !value)}
+        />
       </div>
     </div>
     </>

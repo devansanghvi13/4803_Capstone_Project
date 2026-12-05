@@ -13,7 +13,7 @@ async def get_weather(lat, lon):
     params = {
         "latitude": lat,
         "longitude": lon,
-        "hourly": ["temperature_2m", "precipitation", "precipitation_probability"],
+        "hourly": ["temperature_2m", "precipitation", "precipitation_probability", "weather_code"],
         "forecast_days": 7,
         "temperature_unit": "fahrenheit",
         "timezone": "auto",
@@ -35,6 +35,7 @@ async def get_weather(lat, lon):
         "temperature_f": hourly.Variables(0).ValuesAsNumpy(),
         "precipitation_mm": hourly.Variables(1).ValuesAsNumpy(),
         "precipitation_probability_pct": hourly.Variables(2).ValuesAsNumpy(),
+        "weather_code": hourly.Variables(3).ValuesAsNumpy(),
     })
     return {
         "timezone": response.Timezone().decode(),

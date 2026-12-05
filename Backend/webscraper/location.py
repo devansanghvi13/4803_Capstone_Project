@@ -2,7 +2,7 @@ import math
 import requests
 from fastapi import HTTPException
 
-def haversine_km(lat1, lon1, lat2, lon2):
+def haversine_mile(lat1, lon1, lat2, lon2): # Will need to change for larger distances between one another
     """Calculating the distance between two points in lat/lon therefore spherical coord."""
     earth_radius_km = 6371.0
 
@@ -13,7 +13,7 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
     a = (math.sin(delta_phi / 2) ** 2 + math.cos(phi1) *  math.cos(phi2) *  math.sin(delta_lambda / 2) ** 2)
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-    return earth_radius_km * c
+    return round((earth_radius_km * c) / 1.609344, 2)
 
 def geocode(address):
     """Query is an address which then uses a HTTP request to get the lat/lon"""

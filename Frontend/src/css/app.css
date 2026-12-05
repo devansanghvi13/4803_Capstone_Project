@@ -287,9 +287,9 @@ a.app-secondary:hover {
 /* Calendar */
 .calendar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 400px);
   grid-template-rows: minmax(0, 1fr);
-  gap: 16px 20px;
+  gap: 16px 24px;
   align-items: start;
 }
 /* The calendar takes the whole width and the height of the screen, so the days are big */
@@ -310,9 +310,8 @@ a.app-secondary:hover {
   min-height: 0;
 }
 .calendar-side {
-  display: grid;
-  gap: 16px;
-  align-content: start;
+  display: flex;
+  min-width: 0;
 }
 /* Resets the landing page's table styles, which are written for the plan preview */
 .month-grid {
@@ -370,6 +369,56 @@ a.app-secondary:hover {
 .day:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 1px;
+}
+.calendar-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 320px;
+  padding: 24px;
+  color: var(--ink);
+  text-align: center;
+}
+.calendar-loading p {
+  margin: 0;
+  font-weight: 600;
+}
+.calendar-loading .loading-spinner::before {
+  width: 28px;
+  height: 28px;
+}
+.day-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+}
+.day-cell-weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.day-cell-weather img,
+.day-weather img {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  object-fit: contain;
+  opacity: 0.85;
+}
+.workspace-dark .day-cell-weather img,
+.workspace-dark .day-weather img {
+  opacity: 1;
+  filter: brightness(0) invert(86%) sepia(24%) saturate(560%) hue-rotate(334deg) brightness(98%) contrast(92%);
 }
 .day-number {
   font:
@@ -495,16 +544,9 @@ a.app-secondary:hover {
   font-size: 12px;
   color: var(--muted);
 }
-.calendar-weather {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--app-divider);
-}
-.calendar-weather h3 { margin: 0 0 4px; font-size: 14px; }
-.calendar-weather p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 .upcoming {
   list-style: none;
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   padding: 0;
 }
 .upcoming li + li {
@@ -512,7 +554,7 @@ a.app-secondary:hover {
 }
 .upcoming button {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 84px minmax(0, 1fr);
   gap: 12px;
   width: 100%;
   padding: 10px 0;
@@ -531,15 +573,20 @@ a.app-secondary:hover {
   font-variant-numeric: tabular-nums;
 }
 .upcoming span {
+  min-width: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .upcoming span.holiday {
   color: var(--accent-ink);
 }
-.upcoming span.event small {
+.upcoming span small {
+  display: block;
+  margin-top: 2px;
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 /* Your own events: a neutral chip with a gold edge that is stronger the bigger the impact */
@@ -615,11 +662,13 @@ a.app-secondary:hover {
 .event-form {
   display: grid;
   gap: 10px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--app-divider);
 }
-.event-form h3 { margin: 0; font-size: 14px; }
+.event-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .app-page .event-form label { font-size: 13px; }
 .app-page .event-form input { min-height: 40px; padding: 8px 12px; font-size: 14px; }
 .event-form-impact {
@@ -631,8 +680,6 @@ a.app-secondary:hover {
   font-size: 13px;
   font-weight: 650;
 }
-.event-form .btn { justify-self: start; }
-.event-form .app-status { margin: 0; font-size: 13px; }
 
 /* No page scrolls on a laptop or tablet: the signed-in screens size themselves to the window. On phones
    (850px and under) the page stacks and may scroll like any phone page. */
@@ -649,9 +696,6 @@ a.app-secondary:hover {
   .calendar-side {
     align-self: stretch;
     min-height: 0;
-    overflow-y: auto;
-    margin: -12px;
-    padding: 12px; /* room for the cards' shadows inside the scroll area */
   }
   .plan-main.app-page:has(.settings) {
     display: flex;
@@ -666,11 +710,6 @@ a.app-secondary:hover {
     grid-template-rows: minmax(0, 1fr);
   }
 }
-@media (min-width: 851px) and (max-width: 1150px) {
-  .calendar-side .upcoming-card {
-    display: none;
-  }
-}
 @media (min-width: 851px) and (max-height: 820px) {
   .plan-main.app-page {
     padding-bottom: 16px;
@@ -682,6 +721,9 @@ a.app-secondary:hover {
   .card-heading {
     margin-bottom: 10px;
   }
+  .day-head { padding: 16px 20px 12px; }
+  .day-body { padding-inline: 20px; }
+  .day-foot { padding: 10px 20px 14px; }
   .setting {
     padding-block: 10px;
   }
@@ -693,14 +735,14 @@ a.app-secondary:hover {
   .calendar {
     grid-template-columns: minmax(0, 1fr);
   }
-  .calendar-side {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  }
 }
 @media (max-width: 760px) {
   .app-card {
     padding: 22px 20px;
   }
+  .day-head { padding: 18px 20px 12px; }
+  .day-body { padding-inline: 20px; }
+  .day-foot { padding: 12px 20px 16px; }
   .setting {
     flex-direction: column;
     align-items: flex-start;
@@ -725,6 +767,12 @@ a.app-secondary:hover {
     align-items: center;
     min-height: 52px;
     padding: 6px 2px;
+  }
+  .day-top {
+    justify-content: center;
+  }
+  .day-cell-weather {
+    display: none;
   }
   .day.today .day-number {
     margin: -3px 0 0;
@@ -766,3 +814,508 @@ a.app-secondary:hover {
 .day:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--hover-gold) 60%, transparent); background: color-mix(in srgb, var(--hover-gold) 10%, var(--s-wash)); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--hover-gold) 55%, transparent); }
 .day:has(.mark.holiday) { background: color-mix(in srgb, var(--app-accent) 9%, var(--s-wash)); border-color: color-mix(in srgb, var(--app-accent) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .day:hover { transform: none; } }
+
+/* Nearby events come from listings, not from the owner: a quiet outline chip with a dot, so they never
+   read as your own gold-edged events */
+.mark.nearby {
+  position: relative;
+  padding-left: 16px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+  color: var(--ink-soft);
+}
+.mark.nearby::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.month-legend i.nearby {
+  background: radial-gradient(circle, var(--muted) 0 2px, transparent 2.5px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+@media (max-width: 760px) {
+  .mark.nearby {
+    padding: 0;
+    background: var(--muted);
+    box-shadow: none;
+  }
+  .mark.nearby::before {
+    display: none;
+  }
+}
+
+/* The day panel: a fixed header, a body that scrolls, and a footer that keeps Add event in reach */
+.app-card.day-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.day-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--app-divider);
+}
+.day-head-main {
+  min-width: 0;
+}
+.panel-expand {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  background: var(--glass-body);
+  box-shadow: var(--glass-lit);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.panel-expand:hover {
+  background: var(--glass-hover);
+  box-shadow: var(--glass-lit-hover);
+}
+.panel-expand:focus-visible {
+  outline: 2px solid var(--hover-gold);
+  outline-offset: 2px;
+}
+.panel-expand[data-on] {
+  background: var(--glass-on);
+  box-shadow: var(--glass-on-lit);
+}
+.panel-expand svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.day-head-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.day-head h2 {
+  margin: 0;
+}
+.day-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  color: var(--accent-ink);
+  font: 600 11.5px / 1.3 Manrope, sans-serif;
+}
+.day-badge[data-quiet] {
+  background: var(--s-line);
+  color: var(--ink-soft);
+}
+.day-weather {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.day-weather img {
+  width: 16px;
+  height: 16px;
+}
+.day-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 24px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.day-body > .day-note,
+.day-body > .empty-note {
+  margin: 14px 0 6px;
+}
+.day-foot {
+  display: grid;
+  gap: 10px;
+  padding: 12px 24px 20px;
+  border-top: 1px solid var(--app-divider);
+}
+.day-foot .app-status {
+  margin: 0;
+  font-size: 13px;
+}
+/* Left-aligned and only as wide as its label, so the chat bubble in the corner never sits on it */
+.add-event-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  justify-self: start;
+}
+
+/* A section of the day panel that folds away, with its count beside the title */
+.disclosure + .disclosure {
+  border-top: 1px solid var(--app-divider);
+}
+.disclosure h3 {
+  margin: 0;
+}
+.disclosure h3 button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 700 13px Outfit, Manrope, sans-serif;
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
+}
+.disclosure h3 button:hover {
+  color: var(--hover-gold);
+}
+.disclosure > div {
+  padding-bottom: 14px;
+}
+.disclosure-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--s-line);
+  color: var(--ink-soft);
+  font: 600 12px / 1.5 Manrope, sans-serif;
+  text-align: center;
+}
+.chevron {
+  flex: none;
+  width: 12px;
+  height: 8px;
+  margin-left: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+[aria-expanded='true'] > .chevron {
+  transform: rotate(180deg);
+}
+.disclosure button:focus-visible,
+.nearby-head:focus-visible,
+.show-more:focus-visible,
+.nearby-more:focus-visible,
+.upcoming button:focus-visible {
+  outline: 2px solid var(--hover-gold);
+  outline-offset: 2px;
+}
+
+/* A nearby event: name, place and distance, and the times as chips. It opens to everything the listing says. */
+.nearby-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nearby {
+  border: 1px solid var(--app-divider);
+  border-radius: 12px;
+  background: var(--s-wash);
+  transition: border-color 0.15s;
+}
+.nearby[data-open='true'] {
+  border-color: var(--glass-edge);
+}
+.nearby-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.nearby-head:hover {
+  background: color-mix(in srgb, var(--hover-gold) 8%, transparent);
+}
+.nearby-head .chevron {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.nearby-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.nearby-main strong {
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.nearby-sub,
+.nearby-notime,
+.nearby-zone {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.nearby-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font: 600 11.5px / 1.5 Manrope, sans-serif;
+  white-space: nowrap;
+}
+.chip--more {
+  color: var(--muted);
+}
+.nearby-detail {
+  display: grid;
+  gap: 10px;
+  margin: 0 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--app-divider);
+}
+.nearby-detail[hidden] {
+  display: none;
+}
+.nearby-detail dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.nearby-detail dl > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+}
+.nearby-detail dt {
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.nearby-detail dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.nearby-detail dd small,
+.nearby-foot small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.nearby-detail dd .chip {
+  justify-self: start;
+}
+.showtimes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.showtimes small {
+  margin-left: 8px;
+}
+.nearby-detail a {
+  width: fit-content;
+  color: var(--accent-ink);
+  font-size: 13px;
+}
+.nearby-description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.nearby-description[data-clamped] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.nearby-more,
+.show-more {
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 600 12.5px Manrope, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.show-more {
+  margin-top: 6px;
+}
+.nearby-more:hover,
+.show-more:hover {
+  color: var(--ink);
+}
+.nearby-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .nearby,
+  .nearby-head {
+    transition: none;
+  }
+}
+
+/* Expanded panel (desktop only): the day panel fills almost the whole page over a blurred, dimmed backdrop.
+   Events sit in columns, and an opened event takes the full width so its details are not squeezed. */
+@media (min-width: 851px) {
+  .panel-expand {
+    display: grid;
+  }
+  /* <main> isolates its own stacking, so while the panel is open the whole page body has to rise above the
+     chat bubble (z-index 30), which sits beside it, for the blur to cover the bubble too */
+  .plan-main:has(.day-panel[data-expanded]) {
+    z-index: 50;
+  }
+  .panel-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--page-bg) 58%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .calendar .app-card.day-panel[data-expanded] {
+    position: fixed;
+    z-index: 41;
+    inset: clamp(12px, 3dvh, 32px) clamp(12px, 3vw, 48px);
+    max-width: 1800px;
+    margin-inline: auto;
+    box-shadow: 0 40px 120px -30px #000000cc, 0 0 0 1px var(--glass-edge);
+  }
+  /* The dark theme keeps its smoky glass (styles.css), a little clearer so the blurred page shows through */
+  .workspace-dark .calendar .app-card.day-panel[data-expanded] {
+    background:
+      radial-gradient(72% 100% at 0% 0%, var(--panel-reflection, #e6b98f1f), transparent 75%),
+      linear-gradient(180deg, #ffffff18 0%, #ffffff0f 100%),
+      #1c1f26b8;
+    box-shadow: inset 0 1px #ffffff38, inset 0 -1px #0000002e, 0 40px 120px -30px #000000cc;
+  }
+  .day-panel[data-expanded] .day-head,
+  .day-panel[data-expanded] .day-foot {
+    padding-inline: 32px;
+  }
+  .day-panel[data-expanded] .day-body {
+    padding-inline: 32px;
+  }
+  .day-panel[data-expanded] .nearby-list {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    align-items: stretch;
+  }
+  .day-panel[data-expanded] .nearby[data-open='false'] .nearby-head {
+    height: 100%;
+    min-height: 112px;
+  }
+  .day-panel[data-expanded] .nearby[data-open='false'] .nearby-main {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    height: 100%;
+  }
+  .day-panel[data-expanded] .nearby[data-open='false'] .nearby-main strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .day-panel[data-expanded] .nearby[data-open='false'] .nearby-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .day-panel[data-expanded] .nearby[data-open='false'] .nearby-times {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    margin-top: auto;
+    padding-top: 3px;
+  }
+  .day-panel[data-expanded] .nearby[data-open='true'] {
+    grid-column: 1 / -1;
+    grid-row: var(--open-row, auto);
+  }
+  .day-panel[data-expanded] .nearby-detail dl > div {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .day-panel[data-expanded] .upcoming {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 0 32px;
+  }
+  .day-panel[data-expanded] .upcoming li + li {
+    border-top: 0;
+  }
+  .day-panel[data-expanded] .upcoming li {
+    border-top: 1px solid var(--app-divider);
+  }
+}
+@media (min-width: 851px) and (prefers-reduced-motion: no-preference) {
+  .panel-backdrop {
+    animation: backdrop-in 0.25s ease backwards;
+  }
+  .calendar .app-card.day-panel[data-expanded] {
+    animation: panel-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+}
