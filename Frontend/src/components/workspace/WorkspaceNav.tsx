@@ -3,7 +3,6 @@ import { useStoreProfile } from '../../helpers/settings/storeProfile';
 
 const navLinks = [
   { to: '/home', label: 'Daily plan' },
-  { to: '/predictions', label: 'Predictions' },
   { to: '/calendar', label: 'Calendar' },
 ];
 

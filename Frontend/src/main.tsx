@@ -9,7 +9,6 @@ import { SessionProvider, useSession } from './helpers/login/SessionContext';
 import { useTabLoading } from './helpers/shared/tabLoading';
 import { loadHomeTheme } from './helpers/settings/background';
 import Calendar from './pages/Calendar';
-import Predictions from './pages/Predictions';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
 import AuthLayout from './components/login/AuthLayout';
@@ -41,7 +40,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/home/:item" element={<ItemDetail />} />
         </Route>
         <Route element={<AppLayout />}>
-          <Route path="/predictions" element={<Predictions />} />
+          <Route path="/predictions" element={<Navigate to="/home" replace />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/settings" element={<Settings />} />
         </Route>

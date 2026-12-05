@@ -19,6 +19,13 @@
 @media (min-width: 761px) {
   .theme-dark header.site-header { width: min(calc(100% - 112px), calc(1240px - var(--p) * 680px)); }
 }
+@media (max-width: 760px) {
+  .theme-dark header.site-header {
+    --pill-top: 12px;
+    --pill-h: 54px;
+    --shift: 0px;
+  }
+}
 .theme-dark header.site-header:before {
   left: -18px;
   right: -18px;

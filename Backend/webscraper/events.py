@@ -96,7 +96,7 @@ async def events(address: str) -> list[LocalEvent]:
 
     # The current scraper searches the Atlanta pilot market.
     start = datetime.now(ZoneInfo("America/New_York")).date()
-    end = start + timedelta(days=6)
+    end = start + timedelta(days=7)
     response = await asyncio.to_thread(
         requests.get, "https://app.scrapingbee.com/api/v1/google",
         params={"search": f"public events concerts festivals Atlanta, GA {start:%b %d} to {end:%b %d, %Y}",

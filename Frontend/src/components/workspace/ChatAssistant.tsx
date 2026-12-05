@@ -21,12 +21,25 @@ export default function ChatAssistant() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
+  const panel = useRef<HTMLElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open) heading.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (panel.current?.contains(target) || launcher.current?.contains(target)) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open]);
 
   useEffect(() => {
@@ -57,7 +70,7 @@ export default function ChatAssistant() {
 
   return (
     <>
-      <section id="assistant" className="chat" data-open={open} role="dialog" aria-labelledby="assistant-title" inert={!open}
+      <section id="assistant" ref={panel} className="chat" data-open={open} role="dialog" aria-labelledby="assistant-title" inert={!open}
         onKeyDown={event => {
           if (event.key === 'Escape') {
             event.stopPropagation();

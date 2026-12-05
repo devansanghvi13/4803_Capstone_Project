@@ -815,38 +815,76 @@ a.app-secondary:hover {
 .day:has(.mark.holiday) { background: color-mix(in srgb, var(--app-accent) 9%, var(--s-wash)); border-color: color-mix(in srgb, var(--app-accent) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .day:hover { transform: none; } }
 
-/* Nearby events come from listings, not from the owner: a quiet outline chip with a dot, so they never
-   read as your own gold-edged events */
+/* Nearby events come from listings, not from the owner: plain text with a traffic-colored dot (no pill).
+   Only busy days (5+) pulse red; moderate (3-4) is gold and low (1-2) is soft green, both static. */
 .mark.nearby {
+  --nearby-dot: #5ea87d;
   position: relative;
-  padding-left: 16px;
+  overflow: visible;
+  padding: 2px 0 2px 16px;
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+  box-shadow: none;
+  color: var(--muted);
+}
+.mark.nearby[data-traffic='medium'] {
+  --nearby-dot: var(--app-accent);
   color: var(--ink-soft);
+}
+.mark.nearby[data-traffic='high'] {
+  --nearby-dot: #d96b6b;
+  color: var(--ink);
 }
 .mark.nearby::before {
   content: '';
   position: absolute;
-  left: 6px;
+  left: 5px;
   top: 50%;
-  width: 5px;
-  height: 5px;
-  margin-top: -2.5px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--nearby-dot);
+}
+.mark.nearby[data-traffic='high']::before {
+  box-shadow: 0 0 0 0 color-mix(in srgb, #d96b6b 55%, transparent);
 }
 .month-legend i.nearby {
-  background: radial-gradient(circle, var(--muted) 0 2px, transparent 2.5px);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent);
+  --nearby-dot: #5ea87d;
+  background: radial-gradient(circle, var(--nearby-dot) 0 3px, transparent 3.5px);
+  box-shadow: none;
+}
+.month-legend i.nearby[data-traffic='medium'] {
+  --nearby-dot: var(--app-accent);
+}
+.month-legend i.nearby[data-traffic='high'] {
+  --nearby-dot: #d96b6b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mark.nearby[data-traffic='high']::before {
+    animation: nearby-pulse 2.4s ease-out infinite;
+  }
+}
+@keyframes nearby-pulse {
+  to {
+    box-shadow: 0 0 0 5px transparent;
+  }
 }
 @media (max-width: 760px) {
   .mark.nearby {
     padding: 0;
-    background: var(--muted);
+    background: var(--nearby-dot);
     box-shadow: none;
+  }
+  .mark.nearby[data-traffic='high'] {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #d96b6b 55%, transparent);
   }
   .mark.nearby::before {
     display: none;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .mark.nearby[data-traffic='high'] {
+    animation: nearby-pulse 2.4s ease-out infinite;
   }
 }
 
@@ -870,42 +908,6 @@ a.app-secondary:hover {
 }
 .day-head-main {
   min-width: 0;
-}
-.panel-expand {
-  display: none;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--glass-edge);
-  border-radius: 10px;
-  background: var(--glass-body);
-  box-shadow: var(--glass-lit);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
-}
-.panel-expand:hover {
-  background: var(--glass-hover);
-  box-shadow: var(--glass-lit-hover);
-}
-.panel-expand:focus-visible {
-  outline: 2px solid var(--hover-gold);
-  outline-offset: 2px;
-}
-.panel-expand[data-on] {
-  background: var(--glass-on);
-  box-shadow: var(--glass-on-lit);
-}
-.panel-expand svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .day-head-title {
   display: flex;
@@ -1216,22 +1218,6 @@ a.app-secondary:hover {
 /* Expanded panel (desktop only): the day panel fills almost the whole page over a blurred, dimmed backdrop.
    Events sit in columns, and an opened event takes the full width so its details are not squeezed. */
 @media (min-width: 851px) {
-  .panel-expand {
-    display: grid;
-  }
-  /* <main> isolates its own stacking, so while the panel is open the whole page body has to rise above the
-     chat bubble (z-index 30), which sits beside it, for the blur to cover the bubble too */
-  .plan-main:has(.day-panel[data-expanded]) {
-    z-index: 50;
-  }
-  .panel-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: color-mix(in srgb, var(--page-bg) 58%, transparent);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
   .calendar .app-card.day-panel[data-expanded] {
     position: fixed;
     z-index: 41;
@@ -1306,16 +1292,7 @@ a.app-secondary:hover {
   }
 }
 @media (min-width: 851px) and (prefers-reduced-motion: no-preference) {
-  .panel-backdrop {
-    animation: backdrop-in 0.25s ease backwards;
-  }
   .calendar .app-card.day-panel[data-expanded] {
     animation: panel-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-}
-@keyframes backdrop-in {
-  from { opacity: 0; }
-}
-@keyframes panel-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.985); }
 }
