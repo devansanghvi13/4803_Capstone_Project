@@ -6,8 +6,6 @@ import cloverLogo from '../images/clover.svg';
 import toastLogo from '../images/toast.svg';
 import Arrow from '../components/shared/Arrow';
 
-const isProd = String(import.meta.env.VITE_PROD).trim().toLowerCase() === 'true'; // 'true', 'True' and 'TRUE' all count
-
 const providers = [
   { name: 'Clover', logo: cloverLogo },
   { name: 'Toast', logo: toastLogo },
@@ -18,7 +16,7 @@ export default function ConnectPOS() {
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<'clover' | 'logout' | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const backend = import.meta.env.VITE_API_URL;
+  const backend = import.meta.env.VITE_API_URL ?? '/api/auth';
 
   useEffect(() => {
     if (emailConfirmed) heading.current?.focus();
@@ -37,18 +35,6 @@ export default function ConnectPOS() {
     if (pending) return;
     setNotice('');
     setPending('clover');
-    if (!isProd) {
-      // Development and demos: skip Clover. The backend fills in a sample store for this account, then on to the plan.
-      try {
-        const response = await fetch(`${backend}/dummy/create/store`, { credentials: 'include' });
-        if (!response.ok) throw new Error('Sample store failed');
-        window.location.assign('/home');
-      } catch {
-        setPending(null);
-        setNotice('Could not set up the sample store. Please try again.');
-      }
-      return;
-    }
     try {
       const response = await fetch(`${backend}/clover/start`, {
         method: 'POST',

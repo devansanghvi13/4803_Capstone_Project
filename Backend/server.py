@@ -28,10 +28,9 @@ SUPABASE_SECRET = os.environ.get("SUPABASE_SECRET")
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 
 app = FastAPI() # create application object
-SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET) # create client for supabase
 SupabaseDB = create_client(SUPABASE_URL, SUPABASE_SECRET) # for read and writes to not have row level security errors
 
-TRUSTED_ORIGINS = ["https://www.trystocksavvy.com", "http://localhost:5173"]
+TRUSTED_ORIGINS = [os.environ.get("FRONTEND_URL")]
 
 app.add_middleware(
     CORSMiddleware,
@@ -58,6 +57,7 @@ async def protect_cookie_requests(request: Request, call_next):
 
 @app.get("/session")
 async def session(request: Request):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     # This checks if the person's cookie has expired or exists
     access_token = request.cookies.get("session_id") # cookie does not exist
     if not access_token:
@@ -79,6 +79,7 @@ class AccessToken(BaseModel):
 @app.post("/session")
 # Creates cookie for an google sign in / up user, checks if they have connected their POS system.
 async def create_cookie(cred: AccessToken, response: Response):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     try:
         result = SupabaseClient.auth.get_user(cred.access_token)
 
@@ -97,6 +98,7 @@ class Credentials(BaseModel):
 
 @app.post("/signup")
 async def signup(cred: Credentials, response: Response):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     # This is the sign up form backend api
     email = cred.email
     password = cred.password
@@ -116,6 +118,7 @@ async def signup(cred: Credentials, response: Response):
 
 @app.post("/login")
 async def login(cred: Credentials , response: Response):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     # This is the login form backend api. Also creates a cookie for the frontend
     email = cred.email
     password = cred.password
@@ -166,6 +169,8 @@ async def callback_auth_google(
     state: str | None = None,
     error: str | None = None,
 ):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
+
     expected_state = request.cookies.get("google_oauth_state")
     if not expected_state or state != expected_state:
         raise HTTPException(status_code=400, detail="Invalid or expired Google sign-in.")
@@ -243,6 +248,7 @@ class EmailVerify(BaseModel):
 @app.post("/email/verify")
 async def verify_email(verify: EmailVerify, response: Response):
     # This backend api verifies a user's email with an OTP code (6 digits in supabase)
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     try:
         emailResponse = SupabaseClient.auth.verify_otp({
             'email': verify.email,
@@ -261,6 +267,7 @@ class Email(BaseModel):
 
 @app.post("/email/resend")
 async def resend_email(body: Email):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     email = body.email
     try:
         SupabaseClient.auth.resend({
@@ -284,6 +291,7 @@ def logout(request: Request, response: Response):
 
 @app.post("/clover/start") # Step 1
 async def clover_begin(request: Request):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     # Check the login first, so an expired session is caught before the person leaves for Clover
     try:
         user_response = SupabaseClient.auth.get_user(request.cookies.get("session_id") or "")
@@ -308,6 +316,7 @@ async def clover_launch(merchant_id: str):
 
 @app.get("/clover/callback") # Step 3
 async def clover_connected(merchant_id: str, employee_id: str, client_id: str, code: str, request: Request):
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     expired = RedirectResponse(f"{os.environ.get("FRONTEND_URL")}/login?reason=session_expired", status_code=303)
     token = request.cookies.get("session_id")
     if not token:
@@ -331,8 +340,6 @@ async def clover_connected(merchant_id: str, employee_id: str, client_id: str, c
         )
 
         token = data.json()["access_token"] # This + merchant_id is how I will get the data
-
-        print(token)
 
         SupabaseDB.table("pos_information").upsert({
             "UUID": user_response.user.id,
@@ -358,6 +365,7 @@ async def weather(lat: float, lon: float):
 
 @app.get("/store/details")
 async def store_details(requests: Request): # get the store details from backend
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
     session_id = requests.cookies.get("session_id")
     try:
         db_response = SupabaseClient.auth.get_user(session_id)
@@ -403,7 +411,6 @@ async def get_events(lat: float, long: float, start_date: date, end_date: date):
                     "long": long,      
                    }
                 ).gte("local_date", start_date.isoformat()).lt("local_date", end_date.isoformat()).execute()
-    # print(response.data)
 
     events = []
     for row in response.data:
@@ -437,6 +444,7 @@ async def forecast_demand(req: ForecastRequest):
 async def dummy_create_store(request: Request):
     # This is for the demo
     # If we go further with the project we can pull the data from POS
+    SupabaseClient = create_client(SUPABASE_URL, SUPABASE_SECRET)
 
     access_token = request.cookies.get("session_id")
     response = SupabaseClient.auth.get_user(access_token)
