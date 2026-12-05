@@ -11,7 +11,7 @@ const signed = (value: number) => (value < 0 ? '\u2212' : '+') + Math.abs(value)
 // One item's number for one day: the recommendation, how it was reached, and the owner's own quantity. A change
 // needs a reason before it saves. The item page and the Daily plan's detail pane both use this, so the rules
 // live in one place. Give it a `key` of the item and day so it starts fresh when either changes.
-export default function ItemPanel({ item, day, headingId = 'item-title', footer }: { item: Item; day: Date; headingId?: string; footer?: ReactNode }) {
+export default function ItemPanel({ item, day, headingId = 'item-title', showTitle = false, footer }: { item: Item; day: Date; headingId?: string; showTitle?: boolean; footer?: ReactNode }) {
   const { plans, setPlan, settings } = usePlans();
   const key = day.toDateString();
   const plan = plans[key] ?? emptyPlan;
@@ -51,6 +51,7 @@ export default function ItemPanel({ item, day, headingId = 'item-title', footer 
 
   return (
     <section className="item-card item-primary" aria-labelledby={headingId}>
+          {showTitle && <h2 id={headingId} className="item-title item-panel-title">{item.name}</h2>}
           <div className="item-hero-row">
             <div>
               <span className="item-label">Recommended</span>

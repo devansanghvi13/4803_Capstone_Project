@@ -14,7 +14,7 @@ async def get_weather(lat, lon):
         "latitude": lat,
         "longitude": lon,
         "hourly": ["temperature_2m", "precipitation", "precipitation_probability", "weather_code"],
-        "forecast_days": 7,
+        "forecast_days": 14,
         "temperature_unit": "fahrenheit",
         "timezone": "auto",
     }

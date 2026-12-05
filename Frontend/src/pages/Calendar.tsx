@@ -7,8 +7,8 @@ import {
 } from 'react';
 import DayPanel, { type UpcomingItem } from '../components/calendar/DayPanel';
 import Arrow from '../components/shared/Arrow';
-import Spinner from '../components/shared/Spinner';
 import PageBand from '../components/workspace/PageBand';
+import WorkspaceLoading from '../components/workspace/WorkspaceLoading';
 import {
   dateKey,
   fromKey,
@@ -23,6 +23,12 @@ import { useTabLoading } from '../helpers/shared/tabLoading';
 import { dayNames, useStoreProfile } from '../helpers/settings/storeProfile';
 
 const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function nearbyTraffic(count: number): 'high' | 'medium' | 'low' {
+  if (count >= 5) return 'high';
+  if (count >= 3) return 'medium';
+  return 'low';
+}
 
 export default function Calendar() {
   const todayKey = dateKey(new Date());
@@ -214,10 +220,7 @@ export default function Calendar() {
             </button>
           </>
         ) : (
-          <>
-            <Spinner label="Loading calendar" />
-            <p aria-hidden="true">Loading calendar</p>
-          </>
+          <WorkspaceLoading />
         )}
       </div>
     );
@@ -250,8 +253,8 @@ export default function Calendar() {
           : <>No events in the <em>next 3 days</em>.</>}
         detail={`${soonDetail ? `${soonDetail}. ` : ''}Choose a day below to see what is on it or to add your own event.`}
         figures={[
-          { label: 'Nearby', value: soon.nearby, gold: soon.nearby > 0 },
-          { label: 'Your events', value: soon.own },
+          { label: 'Nearby local events', value: soon.nearby, gold: soon.nearby > 0 },
+          { label: 'Your created events', value: soon.own },
         ]} />
     <div className="calendar">
       <section
@@ -325,7 +328,11 @@ export default function Calendar() {
                                 {h.name}
                               </span>
                             ))}
-                            {localListings.length > 0 && <span className="mark nearby">{localListings.length} nearby</span>}
+                            {localListings.length > 0 && (
+                              <span className="mark nearby" data-traffic={nearbyTraffic(localListings.length)}>
+                                {localListings.length} nearby
+                              </span>
+                            )}
                             {dayEvents.map((e) => (
                               <span key={e.id} className="mark event" data-impact={e.impact}>
                                 {e.name}
@@ -351,8 +358,16 @@ export default function Calendar() {
             Your event
           </li>
           <li>
-            <i className="nearby" />
-            Nearby
+            <i className="nearby" data-traffic="high" />
+            Busy (5+)
+          </li>
+          <li>
+            <i className="nearby" data-traffic="medium" />
+            Moderate (3–4)
+          </li>
+          <li>
+            <i className="nearby" data-traffic="low" />
+            Low (1–2)
           </li>
           <li>
             <i className="closed" />

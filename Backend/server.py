@@ -413,7 +413,7 @@ async def get_events(lat: float, long: float, start_date: date, end_date: date):
     return events
 
 
-@app.post("/forecast")
+@app.post("/forecast") # this is the predictive model post request
 async def forecast_demand(req: ForecastRequest):
     try:
         X = build_features(req)

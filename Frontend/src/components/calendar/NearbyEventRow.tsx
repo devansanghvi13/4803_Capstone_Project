@@ -89,12 +89,6 @@ export default function NearbyEventRow({ event, storeZone, open, onToggle }: {
               </dd>
             </div>
           )}
-          {event.price && (
-            <div>
-              <dt>Price</dt>
-              <dd><span className="chip">{event.price}</span></dd>
-            </div>
-          )}
           {event.organizer && (
             <div>
               <dt>Hosted by</dt>

@@ -105,7 +105,7 @@ export function groupNearbyEvents(rows: EventRow[]): NearbyEvent[] {
 
 export async function getNearbyEvents(lat: string, long: string, startDate: string, signal: AbortSignal): Promise<NearbyEvent[]> {
   const end = fromKey(startDate);
-  end.setDate(end.getDate() + 7);
+  end.setDate(end.getDate() + 30); // Looking about a month ahead
   const endDate = dateKey(end);
   const query = new URLSearchParams({ lat, long, start_date: startDate, end_date: endDate });
   const response = await fetch(`${api}/events?${query}`, { credentials: 'include', signal });

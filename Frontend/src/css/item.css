@@ -50,6 +50,10 @@
   letter-spacing: -0.025em;
   color: var(--s-text);
 }
+.item-panel-title {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--s-line);
+}
 
 /* Integrated recommendation figure */
 .item-hero-row {
@@ -62,8 +66,8 @@
 .item-hero {
   display: block;
   margin-top: 2px;
-  font: 700 clamp(44px, 4.5vw, 56px) / 1 Outfit, Manrope, sans-serif;
-  letter-spacing: -0.03em;
+  font: 700 clamp(44px, 4.5vw, 56px) / 1.15 Manrope, sans-serif;
+  letter-spacing: -0.025em;
   color: var(--s-text);
 }
 .item-hero-meta { display: grid; gap: 4px; min-width: 0; }
@@ -199,7 +203,6 @@
   --ink: var(--s-text);
   --ink-soft: var(--s-soft);
 }
-.item-history-tabs button[aria-selected='true'] { border-color: var(--app-glass-edge); }
 
 .item-chart-wrap {
   flex: 1;

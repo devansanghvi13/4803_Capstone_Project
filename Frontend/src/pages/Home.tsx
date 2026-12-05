@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/shared/Arrow';
-import Spinner from '../components/shared/Spinner';
 import ChatAssistant from '../components/workspace/ChatAssistant';
+import WorkspaceLoading from '../components/workspace/WorkspaceLoading';
 import DailyPlanTable from '../components/home/DailyPlanTable';
 import WeeklyPlanTable from '../components/home/WeeklyPlanTable';
 import ItemPanel from '../components/home/ItemPanel';
@@ -26,6 +26,7 @@ import {
 import type { Item } from '../helpers/home/planData';
 import { useSession } from '../helpers/login/SessionContext';
 import { useTabLoading } from '../helpers/shared/tabLoading';
+import { exportDailyPlan, exportWeeklyPlan } from '../helpers/home/exportPlan';
 import { signedQuantity } from '../helpers/home/signedQuantity';
 import type { WeatherForecast } from '../helpers/home/weatherAPI';
 import { summarizeWeather, weatherIcon } from '../helpers/home/weatherSummary';
@@ -83,10 +84,7 @@ export default function Home() {
           </button>
         </>
       ) : (
-        <>
-          <Spinner label="Getting your store ready" />
-          <p aria-hidden="true">Getting your store ready</p>
-        </>
+        <WorkspaceLoading />
       )}
     </main>
   );
@@ -109,6 +107,9 @@ function HomeDashboard({
   const [search, setSearch] = useState('');
   const [selectedName, setSelectedName] = useState('');
   const [view, setView] = useState<'day' | 'week'>('day');
+  const [expanded, setExpanded] = useState(false);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  const wasExpanded = useRef(false);
   const [searchParams] = useSearchParams();
   const [dayOffset, setDayOffset] = useState<0 | 1>(() => {
     const requested = searchParams.get('day');
@@ -209,7 +210,7 @@ function HomeDashboard({
   const lastSelected = useRef(selected);
   if (selected) lastSelected.current = selected;
   const shown = selected ?? lastSelected.current;
-  const activeFactors: { label: string; text: string; title?: string; icon?: { src: string; alt: string } }[] = [];
+  const activeFactors: { label: string; text: string; title?: string; icon?: { src: string; alt: string }; pulse?: boolean }[] = [];
   const storeDayHours = store.hours[targetDay.getDay()];
   const weatherSummary = summarizeWeather(weather, dayParam, storeDayHours);
   if (weatherSummary) {
@@ -227,6 +228,7 @@ function HomeDashboard({
       label: 'Local events',
       text: `${localCount} in the area`,
       title: `${localCount} local ${localCount === 1 ? 'event' : 'events'} on ${dateLabel}`,
+      pulse: localCount > 0,
     });
   }
   const valid = Object.values(plan.quantities).every(
@@ -260,6 +262,31 @@ function HomeDashboard({
     const timer = window.setTimeout(() => setShowAiIntro(false), 5600);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!expanded) {
+      if (wasExpanded.current) expandButton.current?.focus();
+      wasExpanded.current = false;
+      return;
+    }
+    wasExpanded.current = true;
+    const behind = document.querySelectorAll('.workspace-nav, .plan-toolbar, .plan-answer');
+    behind.forEach((element) => element.setAttribute('inert', ''));
+    const wide = window.matchMedia('(min-width: 851px)');
+    const closeIfNarrow = () => { if (!wide.matches) setExpanded(false); };
+    closeIfNarrow();
+    wide.addEventListener('change', closeIfNarrow);
+    return () => {
+      behind.forEach((element) => element.removeAttribute('inert'));
+      wide.removeEventListener('change', closeIfNarrow);
+    };
+  }, [expanded]);
+
+  function handleExport() {
+    if (items.length === 0) return;
+    if (week) exportWeeklyPlan(items, days, plannedQuantity);
+    else exportDailyPlan(items, targetDay, dayParam, plan, settings);
+  }
 
   function changeWeek(offset: number) {
     if (offset < 0 && !canGoPrev) return;
@@ -346,7 +373,7 @@ function HomeDashboard({
           <PageBand
             id="answer-heading"
             eyebrow={clockAndStatus}
-            live={storeStatus.startsWith('Closes in')}
+            status={storeStatus ? (storeStatus.startsWith('Closes in') ? 'open' : 'closed') : undefined}
             headline={headline}
             chips={activeFactors}
             figures={[
@@ -360,7 +387,17 @@ function HomeDashboard({
           />
         )}
 
-        <div className="plan-grid" data-single={week || !selected}>
+        {expanded && <div className="panel-backdrop" aria-hidden="true" onClick={() => setExpanded(false)} />}
+        <div
+          className="plan-grid"
+          data-single={week || !selected}
+          data-expanded={expanded || undefined}
+          role={expanded ? 'dialog' : undefined}
+          aria-modal={expanded || undefined}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && expanded) setExpanded(false);
+          }}
+        >
           <section
             aria-labelledby="prep-heading"
             className="prep-sheet"
@@ -378,13 +415,44 @@ function HomeDashboard({
                   )}
                 </h2>
               </div>
-              <input
-                type="search"
-                aria-label="Search items"
-                placeholder="Search items"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+              <div className="prep-heading-actions">
+                <input
+                  type="search"
+                  aria-label="Search items"
+                  placeholder="Search items"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="plan-secondary prep-export"
+                  onClick={handleExport}
+                  disabled={items.length === 0}
+                  title="Export prep sheet as CSV"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 2.5v8M5 7.5l3 3 3-3M3 13.5h10" />
+                  </svg>
+                  Export
+                </button>
+                <button
+                  type="button"
+                  ref={expandButton}
+                  className="panel-expand"
+                  data-on={expanded || undefined}
+                  onClick={() => setExpanded((value) => !value)}
+                  aria-label={expanded ? 'Close the expanded view' : 'Expand AI Recommendations'}
+                  title={expanded ? 'Close (Esc)' : 'Expand'}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    {expanded ? (
+                      <path d="M9.5 2.5v4h4M6.5 13.5v-4h-4M9.5 6.5l4-4M6.5 9.5l-4 4" />
+                    ) : (
+                      <path d="M10 2h4v4M6 14H2v-4M14 2l-4.5 4.5M2 14l4.5-4.5" />
+                    )}
+                  </svg>
+                </button>
+              </div>
             </div>
             <div className="prep-body">
               {week ? (
@@ -441,6 +509,7 @@ function HomeDashboard({
                   item={shown}
                   day={targetDay}
                   headingId="detail-title"
+                  showTitle
                   footer={
                     <Link
                       className="plan-detail-more"
