@@ -1,4 +1,6 @@
+import os
 import re
+
 import requests
 
 HEADERS = {
@@ -24,14 +26,19 @@ class HtmlFetcher:
     def __init__(self, timeout=20, min_text_chars=200):
         self.timeout = timeout
         self.min_text_chars = min_text_chars
-        self.method_used = None
 
     def fetch(self, url):
-        """url -> raw html. Tries requests, then curl_cffi, then playwright."""
+        """url -> raw html. Tries the cheapest method first and escalates only if the page isn't real.
+
+        requests and curl_cffi are free. The ScrapingBee tiers cost credits: 1, then 5 with JS
+        rendering, so a page costs at most 6. There is deliberately no premium-proxy tier (25 credits):
+        the only site that needed it, atlantaga.gov, returned a block page about 3 times in 4.
+        """
         for name, method in [
             ("requests", self._requests),
             ("curl_cffi", self._curl_cffi),
-            ("playwright", self._playwright),
+            ("scrapingbee", lambda u: self._scrapingbee(u)),
+            ("scrapingbee+js", lambda u: self._scrapingbee(u, render_js="true")),
         ]:
             try:
                 html = method(url)
@@ -39,7 +46,6 @@ class HtmlFetcher:
                 print(f"[{name}] failed: {e}")
                 continue
             if self.looks_real(html):
-                self.method_used = name
                 return html
             print(f"[{name}] got a JS shell / block page, escalating")
         raise RuntimeError(f"All methods failed for {url}")
@@ -74,17 +80,20 @@ class HtmlFetcher:
         r.raise_for_status()
         return r.text
 
-    def _playwright(self, url):
-        from playwright.sync_api import sync_playwright
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            try:
-                page = browser.new_page(user_agent=HEADERS["User-Agent"])
-                page.goto(url, wait_until="domcontentloaded", timeout=self.timeout * 1000)
-                try:
-                    page.wait_for_load_state("networkidle", timeout=self.timeout * 1000)
-                except Exception:
-                    pass  # some sites never go idle (polling, websockets)
-                return page.content()
-            finally:
-                browser.close()
+    def _scrapingbee(self, url, **options):
+        key = os.environ.get("ScrapeAPI")
+        if not key:
+            raise RuntimeError("ScrapeAPI is not set")
+        # Error messages from requests contain the request URL, which contains the API key,
+        # so report only the status or exception type.
+        try:
+            r = requests.get(
+                "https://app.scrapingbee.com/api/v1/",
+                params={"api_key": key, "url": url, "render_js": "false", **options},
+                timeout=90,  # rendering and premium proxies are slow
+            )
+        except requests.RequestException as e:
+            raise RuntimeError(f"ScrapingBee request failed ({type(e).__name__})") from None
+        if not r.ok:
+            raise RuntimeError(f"ScrapingBee returned {r.status_code}")
+        return r.text

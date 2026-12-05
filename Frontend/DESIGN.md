@@ -99,7 +99,7 @@ All three families are served locally. The discovery quotes use Georgia for the 
 
 ## Color, light, and depth
 
-- **Light surfaces.** Warm paper (`--cream`, `#FFFEFA`) is the page canvas. Ink (`#1B1F27`) carries headings and primary actions. Use soft ink (`#4B5058`) for supporting copy. Peach (`#EFC7AD`) marks text selections and copper (`#B3653A`) accents the headline and expanded FAQs.
+- **Light surfaces.** Warm paper (`--cream`, `#FFFEFA`) is the page canvas. Ink (`#1B1F27`) carries headings and primary actions. Use soft ink (`#4B5058`) for supporting copy. Gold (`#E8BB57`) marks text selections and copper (`#B3653A`) accents the headline and expanded FAQs.
 - **Glass controls.** Primary buttons shade from charcoal to ink, with a light top edge, a shallow reflection across the upper half, and a 10px radius. Navigation pills, input fields, and provider choices use light glass. Use a hairline border and a short shadow for controls, with a broader shadow for panels and photography.
 - **Photography.** Light comes from the upper left. Layer a warm tan shape and a charcoal shape behind the organic photo crop, and cast its shadow down and to the right. Use the same pale tan (`#F4DFCD`) and diagonal light on the closing banner.
 - **Dark landing page.** The canvas is `#14161B`, reading text is warm cream (`#F4E9D8`), and primary actions on dark surfaces use cream glass. The peach closing banner uses a dark button.

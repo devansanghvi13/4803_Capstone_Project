@@ -11,9 +11,9 @@ import WorkspaceNav from '../components/workspace/WorkspaceNav';
 import { openStatus, useStoreProfile } from '../helpers/settings/storeProfile';
 import { loadHomeTheme, type HomeTheme } from '../helpers/settings/background';
 import { dateKey } from '../helpers/calendar/holidays';
+import type { NearbyEvent } from '../helpers/calendar/eventsAPI';
 import { usePlans } from '../helpers/home/PlanContext';
 import {
-  factors,
   emptyPlan,
   planSummary,
   latestWeekStart,
@@ -28,14 +28,13 @@ import { useSession } from '../helpers/login/SessionContext';
 import { useTabLoading } from '../helpers/shared/tabLoading';
 import { signedQuantity } from '../helpers/home/signedQuantity';
 import type { WeatherForecast } from '../helpers/home/weatherAPI';
-import { summarizeWeather } from '../helpers/home/weatherSummary';
+import { summarizeWeather, weatherIcon } from '../helpers/home/weatherSummary';
 import '../css/home.css';
 
 export default function Home() {
   const [theme] = useState(loadHomeTheme);
   const { homeData, sessionReady, emailConfirmed } = useSession();
   const canLoad = sessionReady && emailConfirmed;
-  useTabLoading(!sessionReady);
   const [attempt, setAttempt] = useState(0);
   const [failedAttempt, setFailedAttempt] = useState<{ loader: typeof homeData; attempt: number }>();
   const [loaded, setLoaded] = useState<{
@@ -44,12 +43,13 @@ export default function Home() {
   }>();
   const data = loaded?.loader === homeData ? loaded.data : homeData.getLoadedData();
   const hasError = failedAttempt?.loader === homeData && failedAttempt.attempt === attempt;
+  useTabLoading(!sessionReady || (canLoad && !data && !hasError));
 
   useEffect(() => {
     if (!canLoad || homeData.getLoadedData()) return;
     let active = true;
 
-    void homeData.load().then(
+    void homeData.load(dateKey(new Date())).then(
       (result) => { if (active) setLoaded({ loader: homeData, data: result }); },
       (error) => {
         if (active) {
@@ -63,7 +63,15 @@ export default function Home() {
   }, [homeData, attempt, canLoad]);
 
   if (sessionReady && !canLoad) return <Navigate to="/login" replace />;
-  if (canLoad && data) return <HomeDashboard theme={theme} weather={data.weather} />;
+  if (canLoad && data) {
+    return (
+      <HomeDashboard
+        theme={theme}
+        weather={data.weather}
+        nearbyEvents={data.nearbyError ? null : data.nearbyEvents}
+      />
+    );
+  }
 
   return (
     <main className={`plan-page home-loading${theme === 'dark' ? ' workspace-dark' : ''}`} data-theme={theme}>
@@ -84,7 +92,15 @@ export default function Home() {
   );
 }
 
-function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: WeatherForecast }) {
+function HomeDashboard({
+  theme,
+  weather,
+  nearbyEvents,
+}: {
+  theme: HomeTheme;
+  weather?: WeatherForecast;
+  nearbyEvents: NearbyEvent[] | null;
+}) {
   const [showAiIntro, setShowAiIntro] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [weekAnchor, setWeekAnchor] = useState(() => new Date());
@@ -163,7 +179,6 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
     usualTotal,
     planTotal,
     pct: planPct,
-    drivers,
   } = planSummary(sampleItems, targetDay, settings, (item) =>
     plannedQuantity(item, targetDay),
   );
@@ -194,19 +209,24 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
   const lastSelected = useRef(selected);
   if (selected) lastSelected.current = selected;
   const shown = selected ?? lastSelected.current;
-  const activeFactors = factors
-    .filter((factor) => !('quiet' in factor) && factor.label !== 'Weather')
-    .map((factor) => ({
-      label: factor.label,
-      text: factor.title,
-      title: factor.detail,
-    }));
-  const weatherSummary = summarizeWeather(weather, dayParam, store.hours[targetDay.getDay()]);
+  const activeFactors: { label: string; text: string; title?: string; icon?: { src: string; alt: string } }[] = [];
+  const storeDayHours = store.hours[targetDay.getDay()];
+  const weatherSummary = summarizeWeather(weather, dayParam, storeDayHours);
   if (weatherSummary) {
-    activeFactors.unshift({
+    const icon = weatherIcon(weather, dayParam, storeDayHours);
+    activeFactors.push({
       label: 'Weather forecast',
       text: weatherSummary,
-      title: 'Forecast during store hours',
+      title: icon ? `${icon.alt} · Forecast during store hours` : 'Forecast during store hours',
+      icon,
+    });
+  }
+  if (nearbyEvents !== null) {
+    const localCount = nearbyEvents.filter((event) => event.local_date === dayParam).length;
+    activeFactors.push({
+      label: 'Local events',
+      text: `${localCount} in the area`,
+      title: `${localCount} local ${localCount === 1 ? 'event' : 'events'} on ${dateLabel}`,
     });
   }
   const valid = Object.values(plan.quantities).every(
@@ -325,11 +345,9 @@ function HomeDashboard({ theme, weather }: { theme: HomeTheme; weather?: Weather
         {!week && (
           <PageBand
             id="answer-heading"
-            compact
             eyebrow={clockAndStatus}
             live={storeStatus.startsWith('Closes in')}
             headline={headline}
-            detail={`Sample forecast · ${drivers}`}
             chips={activeFactors}
             figures={[
               { label: 'Units to prep', value: planTotal },

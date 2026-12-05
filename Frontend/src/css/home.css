@@ -224,15 +224,15 @@
   cursor: pointer;
 }
 
-/* The band every page opens with: the answer in big type with one gold phrase, over a warm glow. */
+/* The band every page opens with: the answer with one gold phrase, over a warm glow. One size on every page. */
 .plan-answer {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: 22px;
   margin-bottom: 12px;
-  padding: 18px 28px;
+  padding: 10px 24px;
   overflow: hidden;
 }
 .plan-answer::before {
@@ -244,7 +244,7 @@
   pointer-events: none;
 }
 .plan-answer > * { position: relative; }
-.answer-copy { display: grid; gap: 6px; min-width: 0; }
+.answer-copy { display: grid; gap: 4px; min-width: 0; }
 .answer-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; color: var(--s-muted); }
 .answer-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--s-muted); }
 .answer-status[data-open='true'] i { background: var(--app-accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-accent) 55%, transparent); }
@@ -252,37 +252,32 @@
   .answer-status[data-open='true'] i { animation: answer-pulse 2.4s ease-out infinite; }
 }
 @keyframes answer-pulse { to { box-shadow: 0 0 0 8px transparent; } }
-.plan-answer .answer-headline { margin: 0; font: 700 clamp(26px, 2.9vw, 42px) / 1.04 Outfit, Manrope, sans-serif; letter-spacing: -0.04em; color: var(--s-text); }
+.plan-answer .answer-headline { margin: 0; font: 700 clamp(20px, 1.85vw, 26px) / 1.1 Outfit, Manrope, sans-serif; letter-spacing: -0.04em; color: var(--s-text); }
 .plan-answer .answer-headline em { font-style: normal; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.answer-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0 0; padding: 0; list-style: none; }
-.answer-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--glass-on); box-shadow: var(--glass-on-lit); color: var(--s-soft); font-size: 12.5px; }
-.answer-chips span { color: var(--app-accent); font-size: 11.5px; font-weight: 700; }
-.answer-drivers { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--s-soft); }
-.answer-figures { display: flex; flex: none; gap: 36px; margin: 0; }
-.answer-figures > div { display: grid; gap: 4px; justify-items: end; }
+.answer-chips { display: grid; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; }
+.answer-chips li { position: relative; padding-left: 22px; color: var(--s-soft); font-size: 13.5px; line-height: 1.45; }
+.answer-chips li::before { content: ''; position: absolute; left: 5px; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: var(--app-accent); }
+.answer-chips li[data-has-icon='true']::before { content: none; }
+.answer-chip-icon { position: absolute; left: 0; top: 0.14em; width: 16px; height: 16px; object-fit: contain; opacity: 0.85; pointer-events: none; }
+.workspace-dark .answer-chip-icon { opacity: 1; filter: brightness(0) invert(86%) sepia(24%) saturate(560%) hue-rotate(334deg) brightness(98%) contrast(92%); }
+.answer-chips span { color: var(--app-accent); font-weight: 600; margin-right: 6px; }
+.answer-chips span::after { content: ':'; }
+.answer-drivers { margin: 0; font-size: 14px; line-height: 1.5; color: var(--s-soft); }
+.answer-figures { display: flex; flex: none; gap: 28px; margin: 0; }
+.answer-figures > div { display: grid; gap: 2px; justify-items: end; }
 .answer-figures dt { order: 2; font-size: 12px; font-weight: 600; color: var(--s-muted); }
-.answer-figures dd { margin: 0; font: 700 clamp(38px, 4.2vw, 60px) / 1 Outfit, Manrope, sans-serif; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--s-text); }
+.answer-figures dd { margin: 0; font: 700 clamp(26px, 2.65vw, 36px) / 1 Outfit, Manrope, sans-serif; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--s-text); }
 .answer-figures dd[data-sign='up'] { background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.plan-answer--compact { gap: 22px; padding: 14px 24px; }
-.plan-answer--compact .answer-copy { gap: 4px; }
-.plan-answer--compact .answer-headline { font-size: clamp(24px, 2.6vw, 38px); }
-.plan-answer--compact .answer-figures { gap: 28px; }
-.plan-answer--compact .answer-figures dd { font-size: clamp(34px, 3.8vw, 54px); }
-.plan-answer--compact .answer-chips { margin-top: 8px; }
 @media (max-width: 700px) {
-  .plan-answer { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; }
-  .plan-answer--compact { gap: 12px; padding: 14px 18px; }
+  .plan-answer { flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 18px; }
   .answer-figures > div { justify-items: start; }
 }
-/* Leave more room for the Daily plan table and its factor chips. */
-.home-page .plan-answer--compact { padding-block: 10px; }
-.home-page .plan-answer--compact .answer-headline { font-size: clamp(20px, 1.85vw, 26px); }
-.home-page .plan-answer--compact .answer-figures dd { font-size: clamp(26px, 2.65vw, 36px); }
-
 /* Entrance: the title row, the band, then the working surface rise in one after another */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .plan-main > * { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  /* backwards, not both: holding the finished animation keeps a transform on the element, and a transformed
+     ancestor traps every position: fixed descendant (such as the expanded calendar panel) inside it. */
+  .plan-main > * { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   .plan-main > :nth-child(2) { animation-delay: 0.06s; }
   .plan-main > :nth-child(3) { animation-delay: 0.12s; }
   .plan-main > :nth-child(4) { animation-delay: 0.18s; }

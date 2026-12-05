@@ -121,8 +121,8 @@ summary:focus-visible,
   outline-offset: 5px;
 }
 ::selection {
-  background: var(--peach);
-  color: var(--ink);
+  background-color: #ecc061;
+  color: #1b1f27;
 }
 .wrap {
   width: min(1240px, calc(100% - 112px));

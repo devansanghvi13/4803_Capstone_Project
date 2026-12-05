@@ -1,17 +1,31 @@
+import { dateKey } from '../calendar/holidays';
+import { getNearbyEvents, type NearbyEvent } from '../calendar/eventsAPI';
 import { saveStoreProfile } from '../settings/storeProfile';
 import { getStoreDetails } from './storeDataAPI';
 import { getWeather, type WeatherForecast } from './weatherAPI';
 
-type HomeData = { weather?: WeatherForecast };
+export type HomeData = {
+  weather?: WeatherForecast;
+  nearbyEvents: NearbyEvent[];
+  nearbyError: boolean;
+};
 
 export function createHomeDataLoader() {
   let controller: AbortController | undefined;
   let storeRequest: ReturnType<typeof getStoreDetails> | undefined;
   let weatherRequest: ReturnType<typeof getWeather> | undefined;
+  let eventsRequest: Promise<{ nearbyEvents: NearbyEvent[]; nearbyError: boolean }> | undefined;
+  let loadedDay: string | undefined;
   let loadedData: HomeData | undefined;
 
-  async function load() {
+  async function load(todayKey = dateKey(new Date())) {
+    if (loadedDay && loadedDay !== todayKey) {
+      weatherRequest = undefined;
+      eventsRequest = undefined;
+      loadedData = undefined;
+    }
     if (loadedData) return loadedData;
+    loadedDay = todayKey;
     controller ??= new AbortController();
     const { signal } = controller;
 
@@ -30,7 +44,7 @@ export function createHomeDataLoader() {
     const { store_lat: latitude, store_lon: longitude } = await storeRequest;
     signal.throwIfAborted();
     if (!latitude || !longitude) {
-      loadedData = {};
+      loadedData = { nearbyEvents: [], nearbyError: false };
       return loadedData;
     }
 
@@ -38,9 +52,17 @@ export function createHomeDataLoader() {
       if (!signal.aborted) weatherRequest = undefined;
       throw error;
     });
-    const weather = await weatherRequest;
+    eventsRequest ??= getNearbyEvents(latitude, longitude, todayKey, signal)
+      .then((nearbyEvents) => ({ nearbyEvents, nearbyError: false }))
+      .catch((error) => {
+        if (signal.aborted) throw error;
+        eventsRequest = undefined;
+        return { nearbyEvents: [] as NearbyEvent[], nearbyError: true };
+      });
+
+    const [weather, events] = await Promise.all([weatherRequest, eventsRequest]);
     signal.throwIfAborted();
-    loadedData = { weather };
+    loadedData = { weather, ...events };
     return loadedData;
   }
 
@@ -49,6 +71,8 @@ export function createHomeDataLoader() {
     controller = undefined;
     storeRequest = undefined;
     weatherRequest = undefined;
+    eventsRequest = undefined;
+    loadedDay = undefined;
     loadedData = undefined;
   }
 

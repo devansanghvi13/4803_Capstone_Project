@@ -81,3 +81,17 @@ To enable deployment:
    deployment. After verifying the service, set the **repository-level**
    Actions variable `CLOUD_RUN_AUTO_DEPLOY` to `true` to deploy backend pushes
    to `main` automatically after CI passes.
+
+### Event scraper venue cache
+
+Run [event_venues.sql](webscraper/event_venues.sql) in the Supabase SQL Editor once.
+The scraper uses the backend's existing `SUPABASE_URL` and server-side
+`SUPABASE_SECRET` from `Backend/.env`. Run the Atlanta pilot scraper with
+`python Backend/webscraper/refresh_events.py` from the project root.
+
+Use one scraper worker for scheduled runs. Store and venue lookups share a limiter.
+The default public Nominatim endpoint uses 15 seconds between requests.
+To use a Nominatim-compatible provider that permits five-second spacing and
+persistent caching, set `GEOCODER_SEARCH_URL` to its search endpoint.
+When displaying locations derived from public Nominatim, credit
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
