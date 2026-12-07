@@ -546,7 +546,8 @@ body:has(.auth-page) .auth-page { flex: 1 1 0; height: auto; min-height: 0; }
 @media (max-width: 340px) { .auth-page ~ .site-footer .footer-terms { display: none; } }
 @media (min-height: 861px) { .auth-page ~ .site-footer .footer { padding-block: 34px; } }
 
-/* Shorter screens: tighten the form so it fits without scrolling */
+/* The POS setup keeps its compact, single-screen layout. */
+@scope (body:has(.pos-list)) {
 @media (max-height: 860px) {
   .auth-content { --field-h: 44px; }
   .auth-content h1 { font-size: 46px; }
@@ -596,8 +597,43 @@ body:has(.auth-page) .auth-page { flex: 1 1 0; height: auto; min-height: 0; }
 @media (max-width: 480px) { .auth-content h1 { font-size: 38px; } }
 @media (max-width: 480px) and (max-height: 680px) { .auth-content h1 { font-size: 32px; } }
 
+}
+
 /* The logo sits exactly where the landing page's header puts it: its middle 46px from the top
    (39px on phones), whatever the screen height. */
 .auth-page, .auth-page:has(.account-panel) { padding-top: 0; }
 .auth-page > .header-brand { height: 40px; margin-top: 26px; }
 @media (max-width: 760px) { .auth-page > .header-brand { margin-top: 19px; } }
+
+/* Keep the login and signup layout proportional as browser zoom changes the viewport. */
+html:has(.credentials-panel), body:has(.credentials-panel) {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+body:has(.credentials-panel) #root { height: auto; min-height: 100dvh; }
+body:has(.credentials-panel) .auth-page {
+  flex: 1 0 auto;
+  grid-template-rows: auto 1fr;
+  padding-bottom: 0;
+}
+.auth-layout:has(> .credentials-panel) {
+  height: auto;
+  overflow: visible;
+  padding-block: clamp(1rem, 3vh, 2rem);
+}
+.auth-layout > .credentials-panel {
+  max-height: none;
+  overflow: visible;
+  padding-block: clamp(1.25rem, 3vh, 2rem);
+}
+.credentials-panel h1 { font-size: clamp(2.125rem, 3.5vw, 3rem); }
+.credentials-panel p { margin-block: 0.5rem 1rem; }
+.credentials-panel form { gap: 0.875rem; }
+.credentials-panel .auth-divider { margin-block: 1rem; }
+.credentials-panel .auth-switch { margin-top: 1rem; }
+.auth-layout:has(.credentials-panel) .auth-art {
+  width: min(92%, 34rem);
+  height: auto;
+  aspect-ratio: 1;
+}
+.auth-page:has(.credentials-panel) ~ .site-footer .footer { padding-block: 1rem; }

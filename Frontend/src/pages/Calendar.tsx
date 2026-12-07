@@ -118,8 +118,7 @@ export default function Calendar() {
     );
   }, [view]);
 
-  // The next four weeks, day by day: holidays, then your own events, then nearby events nearest first.
-  // A busy day shows its two nearest and one line for the rest, so nearby listings cannot crowd out the others.
+  // Collect the full window before ranking and paginating it.
   const upcoming = useMemo(() => {
     const start = fromKey(todayKey);
     const year = start.getFullYear();
@@ -134,12 +133,14 @@ export default function Calendar() {
       for (const e of eventsByDate.get(key) ?? [])
         items.push({ id: `own-${e.id}`, date: key, label: e.name, kind: 'own', impact: e.impact, detail: `${impactLabel[e.impact]} impact` });
       const local = nearbyEvents.filter(event => event.local_date === key);
-      for (const event of local.slice(0, 2))
-        items.push({ id: `nearby-${event.id}`, date: key, label: event.name, kind: 'nearby', eventId: event.id, detail: nearbyDetail(event, forecastData?.weather?.timezone) });
-      if (local.length > 2)
-        items.push({ id: `more-${key}`, date: key, label: `${local.length - 2} more nearby`, kind: 'more' });
+      for (const event of local)
+        items.push({ id: `nearby-${event.id}`, date: key, label: event.name, kind: 'nearby', eventId: event.id, distanceMiles: event.distanceMiles, detail: nearbyDetail(event, forecastData?.weather?.timezone) });
     }
-    return items;
+    return items.sort((a, b) => {
+      const first = a.distanceMiles ?? Infinity;
+      const second = b.distanceMiles ?? Infinity;
+      return first === second ? a.date.localeCompare(b.date) : first - second;
+    });
   }, [todayKey, eventsByDate, nearbyEvents, forecastData]);
 
   // The page's answer is a count, never a listing's name: scraped titles are long and are not ours to headline.
@@ -250,7 +251,7 @@ export default function Calendar() {
       <PageBand id="next-heading" eyebrow="Next 3 days"
         headline={soonCount > 0
           ? <><em>{soonCount} {soonCount === 1 ? 'nearby event' : 'nearby events'}</em> in the next 3 days.</>
-          : <>No events in the <em>next 3 days</em>.</>}
+          : 'No events on your calendar'}
         detail={`${soonDetail ? `${soonDetail}. ` : ''}Choose a day below to see what is on it or to add your own event.`}
         figures={[
           { label: 'Nearby local events', value: soon.nearby, gold: soon.nearby > 0 },

@@ -146,6 +146,7 @@ function HomeDashboard({
     minute: '2-digit',
   });
   const storeStatus = store.name.trim() ? openStatus(store, now) : '';
+  const openingStatus = storeStatus ? (storeStatus.startsWith('Closes in') ? 'open' : 'closed') : undefined;
   const clockAndStatus = (
     <span>
       <time dateTime={now.toISOString()}>{timeLabel}</time>
@@ -169,9 +170,6 @@ function HomeDashboard({
       plans[day.toDateString()]?.quantities[item.name] ||
         recommended(item, day, settings),
     );
-  const items = sampleItems.filter((item) =>
-    item.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
   const weekdayName = targetDay.toLocaleDateString(undefined, {
     weekday: 'long',
   });
@@ -183,6 +181,18 @@ function HomeDashboard({
   } = planSummary(sampleItems, targetDay, settings, (item) =>
     plannedQuantity(item, targetDay),
   );
+  const searchTerm = search.trim().toLowerCase();
+  const visibleRows = itemRows.filter(({ item }) =>
+    item.name.toLowerCase().includes(searchTerm),
+  );
+  const rankedRows = week
+    ? visibleRows.map(({ item }) => ({
+        item,
+        total: days.reduce((sum, day) => sum + plannedQuantity(item, day), 0),
+      }))
+    : visibleRows;
+  rankedRows.sort((a, b) => b.total - a.total || a.item.name.localeCompare(b.item.name));
+  const items = rankedRows.map(({ item }) => item);
   const headline =
     Math.abs(planPct) < 3 ? (
       <>
@@ -197,7 +207,6 @@ function HomeDashboard({
         than a usual {weekdayName}.
       </>
     );
-  const maxRec = Math.max(...itemRows.map((row) => row.total), 1);
   const biggestLift = itemRows.reduce(
     (best, row) =>
       row.total - row.baseline > best.change
@@ -373,7 +382,7 @@ function HomeDashboard({
           <PageBand
             id="answer-heading"
             eyebrow={clockAndStatus}
-            status={storeStatus ? (storeStatus.startsWith('Closes in') ? 'open' : 'closed') : undefined}
+            status={openingStatus}
             headline={headline}
             chips={activeFactors}
             figures={[
@@ -471,7 +480,6 @@ function HomeDashboard({
                   settings={settings}
                   selectedName={selectedName}
                   biggestLift={biggestLift}
-                  maxRecommended={maxRec}
                   onSelect={(name) => setSelectedName(selectedName === name ? '' : name)}
                 />
               )}
@@ -490,7 +498,8 @@ function HomeDashboard({
             </div>
             {week && (
               <div className="prep-foot">
-                <p className="plan-note">
+                <p className="plan-note answer-status" data-status={openingStatus}>
+                  {openingStatus && <i aria-hidden="true" />}
                   {clockAndStatus}
                 </p>
               </div>

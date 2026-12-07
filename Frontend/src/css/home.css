@@ -28,7 +28,7 @@
   --status-closed: #c24b4b;
   --gold-fill: linear-gradient(180deg, #f3cd78 0%, #d49b35 100%);
   --gold-text: linear-gradient(180deg, #c8793f 0%, #8f512b 100%);
-  --recommendation-colors: #875032, #874f69, #705483, #486988, #875032;
+  --recommendation-colors: #c8793f, #d49b35, #8f512b, #d49b35, #c8793f;
   --shimmer-a: #704426;
   --shimmer-b: #b3653a;
   /* Controls: a plain raised pill at rest. Hover and the chosen option take the landing's
@@ -437,10 +437,6 @@
 .prep-item-link:hover { color: var(--hover-gold); text-decoration: underline; text-underline-offset: 3px; }
 .prep-table:not(.prep-week) thead th { width: calc(100% / 3); }
 .prep-table .prep-number, .prep-table td strong { font: 600 22px Outfit, sans-serif; letter-spacing: -0.02em; }
-.prep-bar { display: block; width: 96px; height: 4px; margin-top: 7px; border-radius: 2px; background: var(--s-wash); overflow: hidden; }
-.prep-bar i { display: block; height: 100%; border-radius: 2px; background: var(--gold-text); transform-origin: left; }
-@media (prefers-reduced-motion: no-preference) { .prep-bar i { animation: bar-in 0.9s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
-@keyframes bar-in { from { transform: scaleX(0); } }
 .prep-tag { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--app-accent) 18%, transparent); color: var(--accent-ink); font: 700 11px Manrope, sans-serif; letter-spacing: 0; }
 .prep-row[data-selected='true'] > * { background: color-mix(in srgb, var(--app-accent) 10%, transparent); }
 .prep-row[data-selected='true'] > :first-child { box-shadow: inset 3px 0 0 var(--app-accent); }
@@ -649,7 +645,7 @@ th[data-selected='true'] .week-day {
     --app-accent: #e6b98f;
     --status-open: #48b87a;
     --status-closed: #d96b6b;
-    --recommendation-colors: #f6d9bd, #efc4cf, #d4c7e6, #b9cdea, #f6d9bd;
+    --recommendation-colors: #fbe7cc, #f0bd5a, #d8a145, #e6b98f, #fbe7cc;
     --shimmer-a: #efc7ad;
     --shimmer-b: #fffaf0;
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f4e9d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");

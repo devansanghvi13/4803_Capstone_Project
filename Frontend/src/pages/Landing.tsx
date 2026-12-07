@@ -10,16 +10,16 @@ import '../css/landing.css';
 
 // Three things the plan gives you. They restate the FAQ: an informed starting point, the reasons
 // behind it, and the last word with the owner. Each card is a small stack: a photo chosen for the idea
-// (rain on a window, a bakery counter with its rows of labelled bread, a hand rewriting the chalkboard menu) behind a piece of the real
+// (morning sun on a floured table, a bakery counter with its rows of labelled bread, a hand rewriting the chalkboard menu) behind a piece of the real
 // product. Hover slides the front one aside so both show.
 const features = [
   {
-    photo: '/images/weather-rain.jpg',
-    position: 'center 58%',
+    photo: '/images/before-opening.jpg',
+    position: 'center 22%',
     snippet: <ContextSnippet />,
     label: 'Context',
     title: 'Weather, events and holidays',
-    body: 'Rain after 11 AM. A home game 0.8 miles away. Each one is weighed against your own sales history.',
+    body: 'Sunny and mild. A home game 0.8 miles away. Each one is weighed against your own sales history.',
   },
   {
     photo: '/images/bakery-counter.jpg',
@@ -54,7 +54,7 @@ const questions = [
   ],
   [
     'Is the forecast assistant available?',
-    'The conversational assistant is planned for a later phase. The initial focus is demand forecasting, local context, an events calendar, and a clear daily preparation plan.',
+    'Yes, as a preview in the app. Ask what to prepare, how the weather changes your prep, or what is happening nearby. It answers from the same forecast as your plan, so check important numbers on the plan itself.',
   ],
 ];
 
@@ -203,15 +203,15 @@ export default function Landing() {
             <Link to="/signup" className="btn btn--primary btn--lg">
               Join the pilot! <Arrow className="btn-arrow" />
             </Link>
-            <a href="#approach" className="btn btn--ghost btn--lg">
-              What owners told us <Arrow className="btn-arrow" />
+            <a href="#features" className="btn btn--ghost btn--lg">
+              See how it works <Arrow className="btn-arrow" />
             </a>
           </div>
           <span className="lp-hero-note">Built around your business. Owned by you.</span>
           <DailyPlanDemo />
         </section>
 
-        <section className="lp-section wrap" aria-labelledby="features-title">
+        <section id="features" className="lp-section wrap" aria-labelledby="features-title">
           <h2 id="features-title">Every number comes with its reasons.</h2>
           <p>An informed starting point for each item. The last word is still yours.</p>
           <ul className="lp-cards">

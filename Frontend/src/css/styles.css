@@ -1243,7 +1243,7 @@ body:has(.theme-dark)::after {
   background: linear-gradient(180deg, #ffffff26 0%, #ffffff00 100%);
 }
 .theme-dark .navigation > a:not(.button):hover {
-  color: #ffffff;
+  color: #000000;
   background: linear-gradient(180deg, #ffffff2e 0%, #ffffff14 100%);
 }
 /* Buttons turn to cream glass with dark text, keeping the bright top edge and glint */

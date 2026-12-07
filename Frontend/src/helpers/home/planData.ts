@@ -5,7 +5,7 @@ import { dateKey } from '../calendar/holidays';
 import type { DayForecast, WeekForecast } from './forecastAPI';
 
 export type Confidence = 'Low' | 'Medium' | 'High';
-export type Effect = { key: 'gt' | 'rain'; pct: number; miles?: number }; // miles: how far away an event is
+export type Effect = { key: 'gt' | 'rain' | 'sun'; pct: number; miles?: number }; // miles: how far away an event is
 export type Item = {
   name: string;
   unit: string;
@@ -19,6 +19,7 @@ export type Item = {
 export const effectInfo = {
   gt: { short: 'GT game', label: 'GT home football, 0.8 mi', group: 'events' },
   rain: { short: 'Rain', label: 'Rain likely after 11 AM', group: 'weather' },
+  sun: { short: 'Sun', label: 'Sunny and mild', group: 'weather' }, // used by the landing demo's sunny day
 } as const;
 
 // What the owner tunes on the Predictions page. Upgrade path: these become inputs to the forecast API.
@@ -177,7 +178,7 @@ export function similarDays(item: Item, past: PastDay[]) {
 
 // Sample factors for the demo shop. `quiet` marks a factor that is not changing the plan today. Upgrade path: the weather, local events and holiday feeds.
 export const factors = [
-  { label: 'Weather', title: 'Rain likely \u00b7 58\u00b0F', detail: '70% chance after 11 AM' },
+  { label: 'Weather', title: 'Sunny and mild \u00b7 64\u00b0F', detail: 'Clear all day \u00b7 5% chance of rain' },
   { label: 'Local event', title: 'GT home football', detail: '0.8 mi \u00b7 kickoff 3:30 PM' },
   { label: 'Campus', title: 'Georgia Tech in session', detail: 'Normal student traffic', quiet: true },
   { label: 'Holiday', title: 'No holiday today', detail: 'No holiday effect', quiet: true },

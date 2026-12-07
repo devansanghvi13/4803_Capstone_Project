@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { demoQuestions } from '../../helpers/landing/demoReplies';
 
 export type DemoMessage = { from: 'you' | 'assistant'; text: string };
 
-// The assistant inside the landing demo: a chat panel that the tour types into. It is a preview, labelled as one.
-export default function DemoAssistant({ open, messages, thinking, draft }: {
+// The assistant inside the landing demo: a chat panel that the tour types into. It looks like the app's chat, and
+// its replies are written the way the real assistant writes them, in Markdown. It is a preview, labelled as one.
+export default function DemoAssistant({ business, open, messages, thinking, draft }: {
+  business: string;
   open: boolean;
   messages: DemoMessage[];
   thinking: boolean;
@@ -15,19 +18,22 @@ export default function DemoAssistant({ open, messages, thinking, draft }: {
   return (
     <aside id="demo-assistant" className="demo-chat" data-open={open} aria-label="Assistant preview" inert={!open}>
       <header>
-        <img src="/images/favicon-32.png" alt="" width="18" height="18" />
-        <strong>Ask StockSavvy</strong>
-        <em>Preview</em>
+        <img src="/images/stocksavvy-glass.png" alt="" width="22" height="22" />
+        <strong>Ask about {business}</strong>
         <b aria-hidden="true">&times;</b>
       </header>
       <div className="demo-chat-log" ref={log} role="log" aria-live="polite">
-        <p data-from="assistant">Ask about today’s plan: what to prepare, what could sell out, what a game does.</p>
+        <p data-from="assistant">Ask about your plan: what to prepare, the weather and nearby events. This is a preview, so check important numbers on the plan itself.</p>
         {messages.length === 0 && (
           <div className="demo-chat-suggestions">
             {demoQuestions.map(text => <span key={text}>{text}</span>)}
           </div>
         )}
-        {messages.map((message, index) => <p key={index} data-from={message.from}>{message.text}</p>)}
+        {messages.map((message, index) => (
+          <div key={index} className="demo-chat-bubble" data-from={message.from}>
+            {message.from === 'assistant' ? <ReactMarkdown>{message.text}</ReactMarkdown> : message.text}
+          </div>
+        ))}
         {thinking && <p data-from="assistant" className="demo-chat-typing" role="status"><span className="sr-only">Assistant is typing</span><i /><i /><i /></p>}
       </div>
       <div className="demo-chat-form">

@@ -14,7 +14,6 @@ type Props = {
   settings: Settings;
   selectedName: string;
   biggestLift: string;
-  maxRecommended: number;
   onSelect: (name: string) => void;
 };
 
@@ -25,7 +24,6 @@ export default function DailyPlanTable({
   settings,
   selectedName,
   biggestLift,
-  maxRecommended,
   onSelect,
 }: Props) {
   return (
@@ -85,9 +83,6 @@ export default function DailyPlanTable({
                     data-sign={change > 0 ? 'up' : change < 0 ? 'down' : 'flat'}
                   >
                     {change === 0 ? 'usual' : signedQuantity(change)}
-                  </span>
-                  <span className="prep-bar" aria-hidden="true">
-                    <i style={{ width: `${(rec / maxRecommended) * 100}%` }} />
                   </span>
                 </td>
                 <td className="prep-confidence">

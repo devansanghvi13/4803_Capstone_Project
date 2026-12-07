@@ -22,7 +22,8 @@ results or guarantees.
 The supplied capstone PDF describes historical-sales forecasting, store-specific
 variables (weather, holidays, seasonal patterns, local events), a local events
 calendar, and a shared daily plan with quantities, confidence, and driving factors.
-The conversational assistant is planned for a later phase. The landing page uses
+A conversational assistant is available as a preview: it answers questions about the
+plan from the same forecast, weather, and local events. The landing page uses
 illustrative data and does not implement the forecasting product.
 
 ## Brand Commitments

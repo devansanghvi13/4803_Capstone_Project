@@ -1,3 +1,4 @@
+import logging
 import os
 from dotenv import load_dotenv
 
@@ -11,13 +12,16 @@ from fastapi.responses import JSONResponse
 from fastapi.responses import RedirectResponse
 import uvicorn
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from supabase import create_client, AuthApiError
 
 from weather.weather import get_weather
 from webscraper.location import geocode, haversine_mile
 
-from datetime import time, date
+from datetime import time, date, timedelta
+from typing import Literal
+
+from chatbot.chat import answer_question
 
 from forecast.ml_helpers import (
     CATEGORIES,
@@ -413,24 +417,7 @@ async def get_events(lat: float, long: float, start_date: date, end_date: date):
     if end_date <= start_date:
         raise HTTPException(status_code=400, detail="end_date must be after start_date.")
 
-    lat = float(lat)
-    long = float(long)
-
-    # Get the store address from the frontend
-    response = SupabaseDB.rpc("nearby_events",
-                   {
-                    "lat": lat,
-                    "long": long,      
-                   }
-                ).gte("local_date", start_date.isoformat()).lt("local_date", end_date.isoformat()).execute()
-
-    events = []
-    for row in response.data:
-        event_long, event_lat = row["long"], row["lat"]
-        row["distance_apart"] = haversine_mile(event_lat, event_long, lat, long)
-        events.append(row)
-    return events
-
+    return events_near(float(lat), float(long), start_date, end_date)
 
 @app.post("/forecast") # this is the predictive model post request
 async def forecast_demand(req: ForecastRequest):
@@ -465,8 +452,64 @@ def forecast_week(req: WeekForecastRequest): # plain def: the weather call block
         raise HTTPException(status_code=404, detail="No sales history for those categories.")
     return {"store_id": DEMO_STORE_ID, "forecasts": forecasts}
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=2000)
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(min_length=1, max_length=20) # the whole conversation so far, oldest first
+
+@app.post("/chat")
+def chatbot(req: ChatRequest, request: Request): # plain def: the model and data calls block, so FastAPI runs this in a thread
+    if req.messages[-1].role != "user":
+        raise HTTPException(status_code=400, detail="The last message must be from the user.")
+
+    store = current_store(request) # the logged-in user's own store, so the tools below can only see that store
+
+    # Each tool the model may call. The names match TOOLS in chat.py.
+    tools = {
+        "get_store": lambda: store,
+        "get_forecast": lambda days=7: forecast_days(DEMO_STORE_ID, CATEGORIES, daily_weather(store["store_lat"], store["store_lon"], clamp_days(days))),
+        "get_weather": lambda days=7: daily_weather(store["store_lat"], store["store_lon"], clamp_days(days)),
+        "get_events": lambda days=7: events_near(store["store_lat"], store["store_lon"], date.today(), date.today() + timedelta(days=clamp_days(days))),
+    }
+
+    try:
+        reply = answer_question([message.model_dump() for message in req.messages], tools)
+    except Exception as error:
+        logging.exception("Assistant request failed") # the browser only sees a 502, so the cause goes in the server log
+        raise HTTPException(status_code=502, detail="The assistant is unavailable right now.") from error
+    return {"reply": reply}
 
 # HELPER FUNCTIONS TODO: Move to different files eventually
+
+def current_store(request: Request) -> dict:
+    # The store row of whoever is logged in (401 if the session is missing or expired)
+    try:
+        user = create_client(SUPABASE_URL, SUPABASE_SECRET).auth.get_user(request.cookies.get("session_id") or "").user
+        store = SupabaseDB.table("store_data").select("*").eq("UUID", user.id).execute().data[0]
+    except Exception:
+        raise HTTPException(status_code=401, detail="Please log in.")
+    store.pop("UUID") # the model has no use for the account id
+    return store
+
+def clamp_days(days) -> int:
+    return min(max(int(days), 1), 14) # Open-Meteo forecasts at most 16 days ahead, the app shows 14
+
+def events_near(lat: float, long: float, start_date: date, end_date: date) -> list[dict]:
+    response = SupabaseDB.rpc("nearby_events",
+                   {
+                    "lat": lat,
+                    "long": long,
+                   }
+                ).gte("local_date", start_date.isoformat()).lt("local_date", end_date.isoformat()).execute()
+
+    events = []
+    for row in response.data:
+        event_long, event_lat = row["long"], row["lat"]
+        row["distance_apart"] = haversine_mile(event_lat, event_long, lat, long)
+        events.append(row)
+    return events
 
 async def dummy_create_store(request: Request):
     # This is for the demo
@@ -481,7 +524,7 @@ async def dummy_create_store(request: Request):
     # DUMMY DATA
     open = time(8, 0, 0) # open at 8am
     close = time(18, 0, 0) # close at 6pm
-    name = "Sublime Doughnuts"
+    name = "Sublime Café"
     address = "535 10th St NW, Atlanta, GA 30318"
     lat, lon = geocode(address)
 

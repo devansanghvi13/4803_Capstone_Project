@@ -50,6 +50,17 @@ or the same-origin `/api/auth` path. Browser POST requests include
 `SUPABASE_PUBLISHABLE_KEY` on the backend; the existing `SUPABASE_SECRET`
 setting is supported as a fallback.
 
+## Assistant chat
+
+`POST /chat` answers owner questions with Claude Haiku 5.5 (`claude-haiku-5-5`). Set
+`ANTHROPIC_API_KEY` in `.env` or the Cloud Run settings. The server starts without it and
+only `/chat` fails. The prompt, tool definitions and tool loop are in [chat.py](chat.py).
+The tools (store details, forecast, weather, nearby events) are built per request in
+`chatbot()` in [server.py](server.py), bound to the logged-in user's store.
+
+To add a capability, add a tool to `TOOLS` in `chat.py` and a matching entry in the `tools`
+dict in `chatbot()`.
+
 ## GitHub Actions and Cloud Run
 
 The [backend workflow](../.github/workflows/backend.yml) builds the Docker image

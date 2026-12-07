@@ -22,7 +22,8 @@ export type UpcomingItem = {
   date: string;
   label: string;
   detail?: string;
-  kind: 'holiday' | 'own' | 'nearby' | 'more';
+  kind: 'holiday' | 'own' | 'nearby';
+  distanceMiles?: number;
   impact?: Impact;
   eventId?: string; // a nearby event, so choosing it can open its details
 };

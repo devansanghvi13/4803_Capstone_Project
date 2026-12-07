@@ -4,22 +4,32 @@ import DemoAssistant from './DemoAssistant';
 import DemoConnect from './DemoConnect';
 import type { DemoMessage } from './DemoAssistant';
 import type { Sync } from './DemoConnect';
-import { replyTo } from '../../helpers/landing/demoReplies';
+import { demoQuestions, replyTo } from '../../helpers/landing/demoReplies';
 import { breakdown, confidenceLevel, defaultSettings, planSummary, recommended, sampleItems } from '../../helpers/home/planData';
+import type { Effect } from '../../helpers/home/planData';
 import '../../css/dailyPlanDemo.css';
 
-export const saturday = new Date(2026, 10, 7);
-export const demoItems = sampleItems.filter(item =>
-  ['Butter croissant', 'Almond croissant', 'Blueberry muffin', 'Chocolate chip cookie'].includes(item.name)
-);
+// The film's "today" is the next Saturday, a game day, so the date on screen is never out of date
+const now = new Date();
+export const saturday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((6 - now.getDay() + 7) % 7));
+// The demo's day is sunny and mild, which brings morning walk-ins: where the sample data has rain taking units off,
+// the demo has sun adding as many
+export const demoItems = sampleItems
+  .filter(item => ['Butter croissant', 'Almond croissant', 'Blueberry muffin', 'Chocolate chip cookie'].includes(item.name))
+  .map(item => ({ ...item, effects: item.effects.map((effect): Effect => (effect.key === 'rain' ? { key: 'sun', pct: Math.abs(effect.pct) } : effect)) }));
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
-const dayOf = (index: number) => new Date(2026, 10, 7 + index);
+const dayOf = (index: number) => new Date(saturday.getFullYear(), saturday.getMonth(), saturday.getDate() + index);
+// What the weather and events line says on each day, as the app words it
+const conditions = [
+  { icon: '0', weather: '64°F avg · Up to 5% chance of precipitation', events: '3 in the area' },
+  { icon: '1', weather: '61°F avg · Up to 10% chance of precipitation', events: '1 in the area' },
+];
+const BUSINESS = 'Maple Street Bakery';
 const still = { s: 1, x: 0, y: 0 };
+const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 // The most factor rows any item shows on either day. The detail card always reserves that many, so the quantity
 // buttons stay where they are whichever item is chosen.
 const factorRows = Math.max(...demoItems.flatMap(item => [0, 1].map(day => breakdown(item, dayOf(day), defaultSettings).rows.length)));
-const firstQuestion = 'Why is the cookie number up today?';
-const secondQuestion = 'What does a game day do to my prep?';
 
 // Where an element sits inside an ancestor, in the ancestor's own coordinates (unaffected by any transform on it)
 function offsetWithin(el: HTMLElement, root: HTMLElement) {
@@ -28,16 +38,15 @@ function offsetWithin(el: HTMLElement, root: HTMLElement) {
   return { x, y };
 }
 
-type Step = { target: string; caption: string; hold: number; zoom?: number; zoomOut?: number; act: (later: (ms: number, fn: () => void) => void) => void };
+type Step = { target: string; hold: number; zoom?: number; zoomOut?: number; act: (later: (ms: number, fn: () => void) => void) => void };
 
 // The owner's morning, in miniature and on the same numbers as the real app: connect a point of sale in one tap,
 // read the answer for today, open an item to see what is behind its number, change a quantity with your own judgment, check tomorrow, and
-// ask the assistant. It plays by itself, a cursor and a caption walking through that morning, and cannot be
+// ask the assistant. It plays by itself, a cursor walking through that morning, and cannot be
 // touched: it is a film of the app, not a toy.
 export default function DailyPlanDemo() {
   const [scene, setScene] = useState<'connect' | 'plan'>('connect');
   const [sync, setSync] = useState<Sync>({ name: null, phase: 'idle' });
-  const [pos, setPos] = useState(''); // the connected point of sale
   const [dayIndex, setDayIndex] = useState(0); // 0 is today, 1 is tomorrow
   const [selectedName, setSelectedName] = useState('Butter croissant');
   const [offset, setOffset] = useState<Record<string, number>>({}); // the owner's changes, per day and item
@@ -48,7 +57,6 @@ export default function DailyPlanDemo() {
   const win = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
-  const [caption, setCaption] = useState('');
   const [cursor, setCursor] = useState({ x: 0, y: 0, shown: false, click: 0 });
   const [zoom, setZoom] = useState({ s: 1, x: 0, y: 0 }); // the camera: scale, and where the layer is shifted to
   const zoomEl = useRef<HTMLDivElement>(null);
@@ -80,7 +88,7 @@ export default function DailyPlanDemo() {
   function connect(name: string) {
     setSync({ name, phase: 'connecting' });
     later(1000, () => setSync({ name, phase: 'syncing' }));
-    later(2700, () => { setPos(name); setScene('plan'); setSync({ name: null, phase: 'idle' }); });
+    later(2700, () => { setScene('plan'); setSync({ name: null, phase: 'idle' }); });
   }
 
   function send(text: string) {
@@ -98,7 +106,7 @@ export default function DailyPlanDemo() {
   }
 
   function restart() {
-    setScene('connect'); setSync({ name: null, phase: 'idle' }); setPos('');
+    setScene('connect'); setSync({ name: null, phase: 'idle' });
     setDayIndex(0); setSelectedName('Butter croissant'); setOffset({});
     setChatOpen(false); setMessages([]); setThinking(false); setDraft('');
   }
@@ -136,26 +144,27 @@ export default function DailyPlanDemo() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // No motion: hold still on the finished plan
-      setScene('plan'); setPos('Clover'); setCaption('A preview of the app, with sample data.');
+      setScene('plan');
       return;
     }
-    if (!inView) { setCursor(c => ({ ...c, shown: false })); setCaption(''); setZoom(still); return; }
+    if (!inView) { setCursor(c => ({ ...c, shown: false })); setZoom(still); return; }
     const frameEl = zoomEl.current;
     if (!frameEl) return;
     const almond = '0:Almond croissant';
     const steps: Step[] = [
-      { target: 'connect-Clover', caption: 'Connecting takes one tap. The owner picks their point of sale and approves access.', hold: 3900, zoom: 1.15, zoomOut: 600, act: () => connect('Clover') },
-      { target: 'headline', caption: 'The next morning, the owner reads the answer for today.', hold: 2400, act: () => {} },
-      { target: 'figures', caption: 'Two numbers: how much to prep, and how that compares with a usual Saturday.', hold: 2800, zoom: 1.25, act: () => {} },
-      { target: 'row-Chocolate chip cookie', caption: 'Opens the biggest lift to see what is behind the number.', hold: 3000, act: () => setSelectedName('Chocolate chip cookie') },
-      { target: 'row-Almond croissant', caption: 'Almond croissant is a low-confidence call, so opens it.', hold: 2400, act: () => setSelectedName('Almond croissant') },
-      { target: 'minus', caption: 'Knows Saturday mornings run slow here. Takes two off.', hold: 1500, zoom: 1.25, act: () => setOffset(o => ({ ...o, [almond]: (o[almond] ?? 0) - 1 })) },
-      { target: 'minus', caption: 'Takes two off.', hold: 2200, zoom: 1.25, act: () => setOffset(o => ({ ...o, [almond]: (o[almond] ?? 0) - 1 })) },
-      { target: 'tomorrow', caption: 'Then checks what tomorrow looks like.', hold: 2500, act: () => setDayIndex(1) },
-      { target: 'today', caption: 'And back to today.', hold: 1900, act: () => setDayIndex(0) },
-      { target: 'ask', caption: 'Then asks the assistant, in plain words, from the bubble.', hold: 1600, act: () => setChatOpen(true) },
-      { target: 'chat-input', caption: 'Asks why the cookie number is up.', hold: 4700, zoom: 1.12, act: after => typeAndSend(firstQuestion, after) },
-      { target: 'chat-input', caption: 'And what a game day does to the rest.', hold: 4900, zoom: 1.12, act: after => typeAndSend(secondQuestion, after) },
+      { target: 'connect-Clover', hold: 3900, zoom: 1.15, zoomOut: 600, act: () => connect('Clover') },
+      { target: 'headline', hold: 2400, act: () => {} },
+      { target: 'conditions', hold: 3000, zoom: 1.3, act: () => {} },
+      { target: 'figures', hold: 2800, zoom: 1.25, act: () => {} },
+      { target: 'row-Chocolate chip cookie', hold: 3000, act: () => setSelectedName('Chocolate chip cookie') },
+      { target: 'row-Almond croissant', hold: 2400, act: () => setSelectedName('Almond croissant') },
+      { target: 'minus', hold: 1500, zoom: 1.25, act: () => setOffset(o => ({ ...o, [almond]: (o[almond] ?? 0) - 1 })) },
+      { target: 'minus', hold: 2200, zoom: 1.25, act: () => setOffset(o => ({ ...o, [almond]: (o[almond] ?? 0) - 1 })) },
+      { target: 'tomorrow', hold: 2500, act: () => setDayIndex(1) },
+      { target: 'today', hold: 1900, act: () => setDayIndex(0) },
+      { target: 'ask', hold: 1600, act: () => setChatOpen(true) },
+      { target: 'chat-input', hold: 4700, zoom: 1.12, act: after => typeAndSend(demoQuestions[0], after) },
+      { target: 'chat-input', hold: 4900, zoom: 1.12, act: after => typeAndSend(demoQuestions[1], after) },
     ];
     const local: number[] = [];
     let alive = true;
@@ -174,7 +183,6 @@ export default function DailyPlanDemo() {
       const step = steps[i % steps.length];
       const same = i > 0 && steps[(i - 1) % steps.length].target === step.target; // stay zoomed between steps on the same thing
       const target = frameEl.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
-      setCaption(step.caption);
       if (!same) setZoom(still); // pull back, then move on
       if (target) {
         // Layout positions, not screen ones, so the cursor lands right even while the window is tilted
@@ -182,7 +190,7 @@ export default function DailyPlanDemo() {
         setCursor(c => ({ x: spot.x + Math.min(target.offsetWidth * 0.55, 150), y: spot.y + target.offsetHeight * 0.55, shown: true, click: c.click }));
         if (step.zoom && !same) after(450, () => zoomOn(target, step.zoom!));
         if (step.zoomOut !== undefined) after(1000 + step.zoomOut, () => setZoom(still)); // out before the scene changes
-        after(1000, () => { if (step.target !== 'headline' && step.target !== 'figures') setCursor(c => ({ ...c, click: c.click + 1 })); step.act(after); });
+        after(1000, () => { if (!['headline', 'conditions', 'figures'].includes(step.target)) setCursor(c => ({ ...c, click: c.click + 1 })); step.act(after); });
       }
       after(1000 + step.hold, () => run(i + 1));
     };
@@ -197,32 +205,36 @@ export default function DailyPlanDemo() {
   }, [inView]);
 
   const path = scene === 'connect' ? '/connectPOS' : '/home';
-  const tabTitle = scene === 'connect' ? 'Connect your point of sale' : `Daily plan · ${dayIndex === 0 ? 'Today' : 'Tomorrow'}, ${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  const tabTitle = scene === 'connect' ? 'Connect your point of sale' : `Daily plan · ${dayIndex === 0 ? 'Today' : 'Tomorrow'}, ${dateLabel}`;
 
   return (
     <div ref={stage} className="plan-demo-stage">
       <section ref={win} className="plan-demo-window" role="img" aria-label="An animated preview of the app: connecting a point of sale, reading today's plan, and asking the assistant" inert>
-        <div className="plan-demo-chrome">
-          <div className="plan-demo-tabs" aria-hidden="true">
-            <span className="plan-demo-dots"><i /><i /><i /></span>
+        <div className="plan-demo-chrome" aria-hidden="true">
+          <div className="plan-demo-tabs">
+            <span className="plan-demo-lights"><i /><i /><i /></span>
             <span className="plan-demo-tab">
-              <img src="/images/favicon-32.png" alt="" width="14" height="14" />
+              <img src="/images/favicon-32.png" alt="" width="16" height="16" />
               <span>{tabTitle}</span>
-              <b>&times;</b>
+              <svg viewBox="0 0 24 24" {...icon}><path d="M8 8l8 8M16 8l-8 8" /></svg>
             </span>
-            <span className="plan-demo-newtab">+</span>
+            <span className="plan-demo-newtab"><svg viewBox="0 0 24 24" {...icon}><path d="M12 6v12M6 12h12" /></svg></span>
           </div>
           <div className="plan-demo-toolbar">
-            <span className="plan-demo-nav" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <svg viewBox="0 0 24 24" fill="none"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className="plan-demo-nav">
+              <svg viewBox="0 0 24 24" {...icon}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+              <svg viewBox="0 0 24 24" {...icon} data-off="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              <svg viewBox="0 0 24 24" {...icon}><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4" /></svg>
             </span>
             <span className="plan-demo-omnibox">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" strokeWidth="1.8" /><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.8" /></svg>
-              <span>trystocksavvy.com<em>{path}</em></span>
+              <span className="plan-demo-site"><svg viewBox="0 0 24 24" {...icon}><path d="M4 8h9M17 8h3M4 16h3M11 16h9M15 5v6M9 13v6" /></svg></span>
+              <span className="plan-demo-url">trystocksavvy.com<em>{path}</em></span>
+              <svg className="plan-demo-star" viewBox="0 0 24 24" {...icon}><path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z" /></svg>
             </span>
-            <span className="plan-demo-live"><i aria-hidden="true" />Live preview · sample data</span>
+            <span className="plan-demo-actions">
+              <span className="plan-demo-avatar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" /></svg></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="18.5" r="1.7" /></svg>
+            </span>
           </div>
         </div>
 
@@ -234,7 +246,7 @@ export default function DailyPlanDemo() {
               <header className="plan-demo-header">
                 <div>
                   <h3>Daily plan</h3>
-                  <time dateTime={date.toISOString().slice(0, 10)}><span><b>{dayIndex === 0 ? 'Today' : 'Tomorrow'}</b>, {dateLabel}</span>{pos && <span className="plan-demo-pos"><i aria-hidden="true" />{pos} · synced</span>}</time>
+                  <time dateTime={date.toISOString().slice(0, 10)}><span><b>{dayIndex === 0 ? 'Today' : 'Tomorrow'}</b>, {dateLabel}</span></time>
                 </div>
                 <div className="plan-demo-controls">
                   <div className="plan-demo-days" role="group" aria-label="Plan day">
@@ -248,7 +260,10 @@ export default function DailyPlanDemo() {
                 <div>
                   <p className="plan-demo-status"><i aria-hidden="true" />{dayIndex === 0 ? '6:42 AM · Opens at 7:00 AM' : `Planning ahead for ${weekday}`}</p>
                   <p className="plan-demo-headline" data-tour="headline">{headline}</p>
-                  <p className="plan-demo-drivers">{summary.drivers}</p>
+                  <p className="plan-demo-chips" data-tour="conditions">
+                    <span><img src={`/images/weather/${conditions[dayIndex].icon}.png`} alt="" width="16" height="16" /><b>Weather forecast:</b> {conditions[dayIndex].weather}</span>
+                    <span><i aria-hidden="true" /><b>Local events:</b> {conditions[dayIndex].events}</span>
+                  </p>
                 </div>
                 <dl className="plan-demo-figures" data-tour="figures">
                   <div><dt>Units to prep</dt><dd><Count value={summary.planTotal} /></dd></div>
@@ -313,14 +328,13 @@ export default function DailyPlanDemo() {
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15a2.5 2.5 0 0 1-2-2.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           </button>
         )}
-        {scene === 'plan' && <DemoAssistant open={chatOpen} messages={messages} thinking={thinking} draft={draft} />}
+        {scene === 'plan' && <DemoAssistant business={BUSINESS} open={chatOpen} messages={messages} thinking={thinking} draft={draft} />}
         <span className="plan-demo-cursor" aria-hidden="true" data-shown={cursor.shown} style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }}>
           <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.8L10.5 19z" fill="#fff" stroke="#15171c" strokeWidth="1.4" strokeLinejoin="round" /></svg>
           <i key={cursor.click} className="plan-demo-ripple" />
         </span>
         </div>
         </div>
-        <p className="plan-demo-hint" data-touring={caption !== ''} aria-hidden="true">{caption}</p>
       </section>
     </div>
   );

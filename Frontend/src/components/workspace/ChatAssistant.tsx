@@ -1,17 +1,17 @@
 import { useStoreProfile } from '../../helpers/settings/storeProfile';
 import { useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import type { FormEvent } from 'react';
 import Arrow from '../shared/Arrow';
+import { askAssistant } from '../../helpers/chat/chatAPI';
 import '../../css/chat.css';
 
-// The assistant is a later-phase feature (PRODUCT.md), so this is the interface only: it is labeled
-// Preview and says so when asked. Upgrade path: replace `reply` with a call to the assistant endpoint.
+// The assistant answers from the same forecast, weather and event data as the plan (POST /chat).
 const suggestions = [
-  'Why is the almond croissant low today?',
-  'What sells out first on game days?',
-  'How should rain change my prep?',
+  'What should I prepare this week?',
+  'How should the weather change my prep?',
+  'Is anything nearby that could affect this weekend?',
 ];
-const reply = 'I can’t answer questions yet. The assistant arrives in a later phase. For now, tap Why? on any item to see what is driving its quantity.';
 
 type Message = { from: 'you' | 'assistant'; text: string };
 
@@ -51,16 +51,21 @@ export default function ChatAssistant() {
     launcher.current?.focus();
   }
 
-  function ask(text: string) {
+  async function ask(text: string) {
     const question = text.trim();
     if (!question || thinking) return;
-    setMessages(previous => [...previous, { from: 'you', text: question }]);
+    const conversation: Message[] = [...messages, { from: 'you', text: question }];
+    setMessages(conversation);
     setDraft('');
     setThinking(true);
-    window.setTimeout(() => {
+    try {
+      const reply = await askAssistant(conversation.map(message => ({ role: message.from === 'you' ? 'user' : 'assistant', content: message.text })));
       setMessages(previous => [...previous, { from: 'assistant', text: reply }]);
+    } catch {
+      setMessages(previous => [...previous, { from: 'assistant', text: 'I couldn’t reach the assistant just now. Please try again.' }]);
+    } finally {
       setThinking(false);
-    }, 700);
+    }
   }
 
   function submit(event: FormEvent) {
@@ -86,11 +91,11 @@ export default function ChatAssistant() {
         </header>
 
         <div className="chat-log" ref={log} role="log" aria-live="polite">
-          <p className="chat-bubble" data-from="assistant">Ask about today’s plan: what to prepare, what could sell out, what could be left over. This is a preview, so I can’t answer yet.</p>
+          <p className="chat-bubble" data-from="assistant">Ask about your plan: what to prepare, the weather and nearby events. This is a preview, so check important numbers on the plan itself.</p>
           {messages.length === 0 && <div className="chat-suggestions">
             {suggestions.map(text => <button key={text} onClick={() => ask(text)}>{text}</button>)}
           </div>}
-          {messages.map((message, index) => <p key={index} className="chat-bubble" data-from={message.from}>{message.text}</p>)}
+          {messages.map((message, index) => <div key={index} className="chat-bubble" data-from={message.from}>{message.from === 'assistant' ? <ReactMarkdown>{message.text}</ReactMarkdown> : message.text}</div>)}
           {thinking && <p className="chat-bubble chat-typing" data-from="assistant" role="status"><span className="sr-only">Assistant is typing</span><i /><i /><i /></p>}
         </div>
 
