@@ -27,7 +27,9 @@ load_dotenv()
 SUPABASE_SECRET = os.environ.get("SUPABASE_SECRET")
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 
-app = FastAPI() # create application object
+app = FastAPI( # create application object
+    openapi_url=None # Change this to "/openapi.json" if I want to get the /docs route, keep none for prod
+)
 SupabaseDB = create_client(SUPABASE_URL, SUPABASE_SECRET) # for read and writes to not have row level security errors
 
 TRUSTED_ORIGINS = [os.environ.get("FRONTEND_URL")]
