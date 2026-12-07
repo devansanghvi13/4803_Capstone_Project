@@ -19,7 +19,17 @@ from webscraper.location import geocode, haversine_mile
 
 from datetime import time, date
 
-from forecast.ml_helpers import ForecastRequest, build_features, preprocessor, gbm
+from forecast.ml_helpers import (
+    CATEGORIES,
+    DEMO_STORE_ID,
+    ForecastRequest,
+    WeekForecastRequest,
+    build_features,
+    daily_weather,
+    forecast_days,
+    gbm,
+    preprocessor,
+)
 
 load_dotenv()
 
@@ -437,6 +447,21 @@ async def forecast_demand(req: ForecastRequest):
         "date": str(day.date()),
         "predicted_qty": round(prediction, 2),
     }
+
+
+@app.post("/forecast/week") # predictions per category for the next `days` days at the store's location
+def forecast_week(req: WeekForecastRequest): # plain def: the weather call blocks, so FastAPI runs this in a thread
+    if not 1 <= req.days <= 16: # Open-Meteo forecasts at most 16 days ahead
+        raise HTTPException(status_code=400, detail="days must be between 1 and 16.")
+    try:
+        weather = daily_weather(req.lat, req.lon, req.days)
+    except Exception as error:
+        raise HTTPException(status_code=502, detail="Could not load the weather forecast.") from error
+
+    forecasts = forecast_days(DEMO_STORE_ID, req.categories or CATEGORIES, weather)
+    if not forecasts:
+        raise HTTPException(status_code=404, detail="No sales history for those categories.")
+    return {"store_id": DEMO_STORE_ID, "forecasts": forecasts}
 
 
 # HELPER FUNCTIONS TODO: Move to different files eventually

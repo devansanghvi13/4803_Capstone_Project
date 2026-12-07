@@ -1,6 +1,7 @@
 import {
   breakdown,
   confidenceLevel,
+  confidenceOn,
   recommended,
 } from '../../helpers/home/planData';
 import type { Item, Plan, Settings } from '../../helpers/home/planData';
@@ -92,14 +93,14 @@ export default function DailyPlanTable({
                 <td className="prep-confidence">
                   <span
                     className="prep-meter"
-                    data-level={confidenceLevel[item.confidence]}
+                    data-level={confidenceLevel[confidenceOn(item, day)]}
                     aria-hidden="true"
                   >
                     <i />
                     <i />
                     <i />
                   </span>
-                  {item.confidence}
+                  {confidenceOn(item, day)}
                 </td>
               </tr>
           );

@@ -1,6 +1,8 @@
 import { dateKey } from '../calendar/holidays';
 import { getNearbyEvents, type NearbyEvent } from '../calendar/eventsAPI';
 import { saveStoreProfile } from '../settings/storeProfile';
+import { getWeekForecast } from './forecastAPI';
+import { applyForecast } from './planData';
 import { getStoreDetails } from './storeDataAPI';
 import { getWeather, type WeatherForecast } from './weatherAPI';
 
@@ -8,6 +10,7 @@ export type HomeData = {
   weather?: WeatherForecast;
   nearbyEvents: NearbyEvent[];
   nearbyError: boolean;
+  forecastError: boolean; // true when the model could not be reached and the plan shows sample numbers
 };
 
 export function createHomeDataLoader() {
@@ -15,6 +18,7 @@ export function createHomeDataLoader() {
   let storeRequest: ReturnType<typeof getStoreDetails> | undefined;
   let weatherRequest: ReturnType<typeof getWeather> | undefined;
   let eventsRequest: Promise<{ nearbyEvents: NearbyEvent[]; nearbyError: boolean }> | undefined;
+  let forecastRequest: Promise<{ forecastError: boolean }> | undefined;
   let loadedDay: string | undefined;
   let loadedData: HomeData | undefined;
 
@@ -22,6 +26,7 @@ export function createHomeDataLoader() {
     if (loadedDay && loadedDay !== todayKey) {
       weatherRequest = undefined;
       eventsRequest = undefined;
+      forecastRequest = undefined;
       loadedData = undefined;
     }
     if (loadedData) return loadedData;
@@ -44,7 +49,7 @@ export function createHomeDataLoader() {
     const { store_lat: latitude, store_lon: longitude } = await storeRequest;
     signal.throwIfAborted();
     if (!latitude || !longitude) {
-      loadedData = { nearbyEvents: [], nearbyError: false };
+      loadedData = { nearbyEvents: [], nearbyError: false, forecastError: true };
       return loadedData;
     }
 
@@ -60,9 +65,23 @@ export function createHomeDataLoader() {
         return { nearbyEvents: [] as NearbyEvent[], nearbyError: true };
       });
 
-    const [weather, events] = await Promise.all([weatherRequest, eventsRequest]);
+    // The model's numbers replace the sample plan. If the forecast fails, the page still loads with sample numbers.
+    forecastRequest ??= getWeekForecast(latitude, longitude, signal)
+      .then((forecast) => {
+        signal.throwIfAborted();
+        applyForecast(forecast);
+        return { forecastError: false };
+      })
+      .catch((error) => {
+        if (signal.aborted) throw error;
+        forecastRequest = undefined;
+        console.warn('Forecast unavailable, showing sample numbers.', error);
+        return { forecastError: true };
+      });
+
+    const [weather, events, forecast] = await Promise.all([weatherRequest, eventsRequest, forecastRequest]);
     signal.throwIfAborted();
-    loadedData = { weather, ...events };
+    loadedData = { weather, ...events, ...forecast };
     return loadedData;
   }
 
@@ -72,6 +91,7 @@ export function createHomeDataLoader() {
     storeRequest = undefined;
     weatherRequest = undefined;
     eventsRequest = undefined;
+    forecastRequest = undefined;
     loadedDay = undefined;
     loadedData = undefined;
   }

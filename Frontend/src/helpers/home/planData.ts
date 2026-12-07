@@ -1,6 +1,8 @@
-// Sample plan data shared by the Daily plan and the item detail page.
-// Everything here is placeholder: upgrade path is the forecast API (per-day quantities, drivers,
-// history) plus the sales history for "forecast vs actual".
+// Plan data shared by the Daily plan, Predictions and the item detail page.
+// Once homeData loads POST /forecast/week, applyForecast swaps the sample items for the model's product
+// categories and their predicted quantities. Drivers and "forecast vs actual" history are still placeholder.
+import { dateKey } from '../calendar/holidays';
+import type { DayForecast, WeekForecast } from './forecastAPI';
 
 export type Confidence = 'Low' | 'Medium' | 'High';
 export type Effect = { key: 'gt' | 'rain'; pct: number; miles?: number }; // miles: how far away an event is
@@ -33,7 +35,8 @@ export const defaultSettings: Settings = { radius: 1, events: true, weather: tru
 export const activeEffects = (item: Item, settings: Settings) =>
   item.effects.filter(effect => settings[effectInfo[effect.key].group] && (effect.miles === undefined || effect.miles <= settings.radius));
 
-export const sampleItems = ([
+// `let`: applyForecast replaces it, and every importer sees the new list (ES module live binding).
+export let sampleItems = ([
   { name: 'Butter croissant', unit: 'pieces', base: 42, confidence: 'High', effects: [{ key: 'gt', pct: 15, miles: 0.8 }, { key: 'rain', pct: -8 }], reason: 'Home games have brought more morning customers on similar Saturdays.' },
   { name: 'Almond croissant', unit: 'pieces', base: 18, confidence: 'Low', effects: [{ key: 'rain', pct: -8 }], note: 'Few similar days', reason: 'There are only a few comparable days for this item.' },
   { name: 'Blueberry muffin', unit: 'pieces', base: 30, confidence: 'Medium', effects: [{ key: 'gt', pct: 10, miles: 0.8 }], reason: 'Muffin sales have picked up before nearby afternoon games.' },
@@ -41,6 +44,31 @@ export const sampleItems = ([
   { name: 'Banana bread', unit: 'slices', base: 24, confidence: 'Medium', effects: [], note: 'Saturday pattern', reason: 'The suggested quantity follows a typical Saturday morning.' },
   { name: 'Breakfast sandwich', unit: 'pieces', base: 36, confidence: 'Medium', effects: [{ key: 'rain', pct: -12 }, { key: 'gt', pct: 6, miles: 0.8 }], reason: 'Rain in the morning has coincided with fewer breakfast orders.' },
 ] as Item[]).sort((a, b) => a.name.localeCompare(b.name)); // alphabetical everywhere
+
+// The model's predictions, by category then date. Undefined until the forecast loads.
+let live: Record<string, Map<string, DayForecast>> | undefined;
+const liveDay = (item: Item, day: Date) => live?.[item.name]?.get(dateKey(day));
+
+export function applyForecast(forecast: WeekForecast) {
+  const entries = Object.entries(forecast.forecasts).filter(([, days]) => days.length > 0);
+  if (!entries.length) return;
+  live = Object.fromEntries(entries.map(([category, days]) => [category, new Map(days.map(day => [day.date, day]))]));
+  const averageWeekday = weekdayFactor.reduce((sum, factor) => sum + factor, 0) / weekdayFactor.length;
+  sampleItems = entries
+    .map(([category, days]): Item => ({
+      name: category,
+      unit: 'units',
+      // Only used for days the model did not cover (past days): the usual weekday pattern around its average
+      base: days.reduce((sum, day) => sum + day.qty, 0) / days.length / averageWeekday,
+      confidence: days[0].confidence,
+      effects: [],
+      reason: 'Predicted by our model from recent sales, the day of the week and the weather forecast.',
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// The confidence for one day: the model's when it covers the day, otherwise the item's
+export const confidenceOn = (item: Item, day: Date): Confidence => liveDay(item, day)?.confidence ?? item.confidence;
 
 export const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const itemFromSlug = (slug?: string) => sampleItems.find(item => slugOf(item.name) === slug);
@@ -75,7 +103,9 @@ export const weekDays = (start: Date) =>
 const weekdayFactor = [0.85, 0.7, 0.7, 0.75, 0.85, 0.95, 1]; // Sunday to Saturday
 const effectSum = (effects: Effect[]) => effects.reduce((all, effect) => all + effect.pct, 0) / 100;
 // What a usual weekday sells, before events and weather. With every factor included the total is exactly base x weekday.
-const baselineOf = (item: Item, day: Date) => (item.base * weekdayFactor[day.getDay()]) / (1 + effectSum(item.effects));
+// When the model covers the day, its prediction is the baseline (live items have no effects on top).
+const baselineOf = (item: Item, day: Date) =>
+  liveDay(item, day)?.qty ?? (item.base * weekdayFactor[day.getDay()]) / (1 + effectSum(item.effects));
 export const recommended = (item: Item, day: Date, settings: Settings = defaultSettings) =>
   Math.round(baselineOf(item, day) * (1 + effectSum(activeEffects(item, settings))) * (1 + settings.buffer / 100));
 
@@ -98,6 +128,11 @@ export function breakdown(item: Item, day: Date, settings: Settings = defaultSet
 }
 
 export const likelyRange = (item: Item, day: Date, settings: Settings = defaultSettings) => {
+  const model = liveDay(item, day);
+  if (model) {
+    const scale = 1 + settings.buffer / 100;
+    return [Math.round(model.low * scale), Math.round(model.high * scale)] as const;
+  }
   const total = recommended(item, day, settings);
   const spread = { High: 0.1, Medium: 0.15, Low: 0.25 }[item.confidence];
   return [Math.round(total * (1 - spread)), Math.round(total * (1 + spread))] as const;

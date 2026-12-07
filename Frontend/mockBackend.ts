@@ -44,6 +44,32 @@ function weather() {
   };
 }
 
+// Shaped like POST /forecast/week: 14 days per product category, starting today.
+function mockForecast() {
+  const categories = { Bakery: 68, Coffee: 215, 'Drinking Chocolate': 45, Tea: 160 };
+  const confidences = ['High', 'Medium', 'Low'] as const;
+  const forecasts = Object.fromEntries(
+    Object.entries(categories).map(([category, usual], c) => [
+      category,
+      Array.from({ length: 14 }, (_, d) => {
+        const date = new Date();
+        date.setDate(date.getDate() + d);
+        const qty = Math.round(usual * (1 + 0.08 * Math.sin(d + c)) * 10) / 10;
+        const confidence = confidences[(d + c) % 3];
+        const spread = { High: 0.15, Medium: 0.3, Low: 0.45 }[confidence];
+        return {
+          date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
+          qty,
+          low: Math.round(qty * (1 - spread) * 10) / 10,
+          high: Math.round(qty * (1 + spread) * 10) / 10,
+          confidence,
+        };
+      }),
+    ]),
+  );
+  return { store_id: 5, forecasts };
+}
+
 // Sample listings for the calendar, dated from the start of the requested window. They cover what the scraper can
 // produce: a recurring show, an event with an end, one past midnight, one with no time, and a bare listing.
 function mockEvents(startDate: string) {
@@ -145,6 +171,8 @@ export function mockBackend(): Plugin {
             return send(res, 200, mockEvents(new URL(req.url ?? '', 'http://mock').searchParams.get('start_date') ?? new Date().toISOString().slice(0, 10)));
           case 'GET /weather':
             return send(res, 200, weather());
+          case 'POST /forecast/week':
+            return send(res, 200, mockForecast());
           default:
             return send(res, 404, { detail: `Mock backend has no route for ${route}` });
         }
