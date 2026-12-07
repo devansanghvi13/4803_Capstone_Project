@@ -1,5 +1,5 @@
 import { dateKey } from '../calendar/holidays';
-import { breakdown, recommended, whyText } from './planData';
+import { breakdown, confidenceOn, recommended, whyText } from './planData';
 import type { Item, Plan, Settings } from './planData';
 
 function csvCell(value: string | number) {
@@ -39,7 +39,7 @@ export function exportDailyPlan(
       baseline,
       delta > 0 ? `+${delta}` : delta,
       custom,
-      item.confidence,
+      confidenceOn(item, day),
       whyText(item, settings),
     ];
   });

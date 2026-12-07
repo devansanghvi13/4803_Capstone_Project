@@ -4,11 +4,13 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Arrow from '../components/shared/Arrow';
 import ChatAssistant from '../components/workspace/ChatAssistant';
 import ItemPanel from '../components/home/ItemPanel';
+import WorkspaceLoading from '../components/workspace/WorkspaceLoading';
 import WorkspaceNav from '../components/workspace/WorkspaceNav';
 import { loadHomeTheme } from '../helpers/settings/background';
 import { dateKey, fromKey } from '../helpers/calendar/holidays';
 import { usePlans } from '../helpers/home/PlanContext';
-import { confidenceLevel, history, itemFromSlug, similarDays, whyText } from '../helpers/home/planData';
+import { confidenceLevel, confidenceOn, history, itemFromSlug, similarDays, whyText } from '../helpers/home/planData';
+import { useSession } from '../helpers/login/SessionContext';
 import type { Item } from '../helpers/home/planData';
 import { useStoreProfile } from '../helpers/settings/storeProfile';
 import '../css/home.css';
@@ -28,7 +30,19 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 export default function ItemDetail() {
-  const item = itemFromSlug(useParams().item);
+  const slug = useParams().item;
+  // Items come from the forecast, so wait for it when this page is opened directly (e.g. on a refresh)
+  const { homeData } = useSession();
+  const [ready, setReady] = useState(() => Boolean(homeData.getLoadedData()));
+  useEffect(() => {
+    if (ready) return;
+    let active = true;
+    homeData.load().catch(() => undefined).finally(() => { if (active) setReady(true); });
+    return () => { active = false; };
+  }, [homeData, ready]);
+
+  if (!ready) return <Shell><WorkspaceLoading /></Shell>;
+  const item = itemFromSlug(slug);
   if (!item) {
     return (
       <Shell>
@@ -76,8 +90,8 @@ function ItemPage({ item }: { item: Item }) {
         </div>
         <div className="plan-nav">
           <span className="item-confidence" title={whyText(item, settings)}>
-            <span className="prep-meter" data-level={confidenceLevel[item.confidence]} aria-hidden="true"><i /><i /><i /></span>
-            {item.confidence} confidence
+            <span className="prep-meter" data-level={confidenceLevel[confidenceOn(item, today)]} aria-hidden="true"><i /><i /><i /></span>
+            {confidenceOn(item, today)} confidence
           </span>
           <Link className="btn btn--soft btn--sm" to={backUrl}><Arrow className="plan-arrow-back" />Daily plan</Link>
         </div>
