@@ -273,8 +273,3 @@
   text-align: center;
 }
 .lp .faq-list { max-width: 760px; margin: clamp(36px, 4vw, 56px) auto 0; text-align: left; }
-
-/* The support email: easy to find and to read on the landing page */
-.lp .footer-meta .footer-contact { font-size: 15px; color: var(--fg-2); }
-.lp .footer-meta .footer-contact a { color: var(--fg-1); font-size: 17px; font-weight: 600; }
-.lp .footer-meta .footer-contact a:hover { color: var(--gold); }

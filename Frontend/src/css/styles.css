@@ -47,7 +47,7 @@
    ends the page: the footer's dark at the bottom (cream at the top) when there is a
    footer, plain cream otherwise. */
 :root:has(.site-footer) {
-  background: linear-gradient(180deg, var(--cream) 0 50%, var(--ink) 50% 100%) fixed;
+  background: linear-gradient(180deg, var(--cream) 0 50%, #0e1013 50% 100%) fixed;
 }
 body {
   margin: 0;
@@ -62,7 +62,8 @@ body:has(.plan-page:not(.workspace-dark)) { background: #f6f5f2; }
   .workspace-dark .calendar .app-card,
   .workspace-dark .pred-main,
   .workspace-dark .settings-list,
-  .auth-layout > .account-panel.credentials-panel {
+  .auth-layout > .account-panel,
+  .auth-art--connect .next-card {
     background:
       radial-gradient(72% 100% at 0% 0%, var(--panel-reflection, #e6b98f1f), transparent 75%),
       linear-gradient(180deg, #ffffff18 0%, #ffffff0f 100%),
@@ -210,8 +211,8 @@ summary:focus-visible,
 }
 .footer-logo {
   display: flex;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
 }
 .wordmark,
@@ -760,24 +761,30 @@ tbody tr {
   }
 }
 .site-footer {
-  margin-top: 90px;
-  background: var(--ink);
+  margin-top: 72px;
+  background: #0e1013;
+  box-shadow: inset 0 1px 0 #ffffff12;
   color: var(--cream);
+}
+.site-footer .wrap {
+  width: calc(100% - clamp(40px, 6vw, 112px));
 }
 .footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 30px;
-  padding-block: 45px;
+  gap: 16px 30px;
+  padding-block: 18px 14px;
 }
 .logo-footer-container {
   display: flex;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
 }
 .footer .wordmark {
-  font-size: 23px;
+  font-size: 20px;
+  color: #f4e9d8;
   transition: color 0.3s ease;
 }
 .footer .wordmark span {
@@ -786,20 +793,16 @@ tbody tr {
 .footer .wordmark:hover {
   color: #ffffff;
 }
-.footer p,
-.footer > span {
-  font-size: 10px;
-  color: #c6c6c6;
-}
-.footer .footer-brand p {
-  margin: 10px 0 0;
+.footer .footer-tagline {
+  margin: 4px 0 0;
   font-size: 12px;
-  line-height: 1.6;
-  max-width: 300px;
+  line-height: 1.45;
+  color: #b7b2aa;
 }
 .footer-links {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  gap: 10px 26px;
   font-size: 13px;
   font-weight: 600;
 }
@@ -807,58 +810,52 @@ tbody tr {
   color: #c9c5bd;
   transition: color 0.2s;
 }
-.footer-meta {
-  display: grid;
-  gap: 4px;
-}
-.footer-meta .footer-contact {
-  margin: 0;
-  font-size: 12px;
-  color: #c6c6c6;
-}
-.footer-contact a {
-  color: #d9d5cd;
-  font-weight: 500;
-  transition: color 0.2s;
-}
-.footer-contact a:hover {
-  color: #ffffff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .footer-links a:hover {
   color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 6px;
 }
-.footer .footer-tagline {
-  margin: 10px 0 0;
-  max-width: 300px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #c6c6c6;
-}
-/* Second tier: hairline, then the contact line and the one trust claim we can stand behind */
 .footer-base {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px 24px;
-  padding-block: 18px 26px;
-  border-top: 1px solid #ffffff1f;
+  gap: 10px 24px;
+  padding-block: 12px 14px;
+  border-top: 1px solid #ffffff1a;
+}
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+}
+.footer-meta .footer-contact {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fg-2, #c6c6c6);
+}
+.footer-contact a {
+  color: var(--fg-1, #f4e9d8);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.footer-contact a:hover {
+  color: var(--gold, #e6b98f);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .footer-base .footer-copy {
   font-size: 12px;
-  color: #c6c6c6;
+  color: #9c9890;
 }
 /* Two receipt lines in the POS's own typeface: item, dotted leader, status */
 .footer-receipt {
   display: grid;
-  gap: 5px;
-  min-width: 250px;
-  font: 500 11px/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  gap: 4px;
+  min-width: 240px;
+  font: 500 10.5px/1.25 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #c6c6c6;
@@ -888,11 +885,6 @@ tbody tr {
 .footer-receipt:focus-visible {
   outline: 2px solid var(--cream);
   outline-offset: 6px;
-}
-.footer-base .footer-copy a:hover {
-  color: #ffffff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* Legal pages (privacy, terms): set as a plain document in the app's dark theme. Inter throughout,
@@ -1145,15 +1137,8 @@ body:has(.legal)::after {
     padding-inline: 18px;
   }
   .footer {
-    flex-wrap: wrap;
-    gap: 15px;
-    padding-block: 32px;
-  }
-  .footer p {
-    margin: 0;
-  }
-  .footer > span {
-    width: 100%;
+    gap: 12px;
+    padding-block: 18px 14px;
   }
 }
 @media (max-width: 380px) {
@@ -1324,10 +1309,6 @@ body:has(.theme-dark)::after {
     border-color: #ffffff26;
     box-shadow: none;
   }
-}
-
-.footer-base {
-  align-items: center;
 }
 
 .loading-spinner {

@@ -79,7 +79,13 @@
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
-.chat-close {
+.chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.chat-icon-btn {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -90,10 +96,11 @@
   background: var(--glass-body);
   color: var(--ink);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
 }
-.chat-close:hover { background: var(--glass-hover); }
-.chat-close svg { width: 16px; height: 16px; }
+.chat-icon-btn:hover:enabled { background: var(--glass-hover); }
+.chat-icon-btn:disabled { opacity: 0.4; cursor: default; }
+.chat-icon-btn svg { width: 16px; height: 16px; }
 
 .chat-log {
   display: flex;
@@ -126,6 +133,7 @@
 .chat-bubble[data-from='assistant'] p { margin: 0 0 8px; }
 .chat-bubble[data-from='assistant'] ul { margin: 0 0 8px; padding-left: 18px; }
 .chat-bubble[data-from='assistant'] li + li { margin-top: 4px; }
+.chat-bubble a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
 .chat-bubble[data-from='assistant'] strong { font-weight: 650; }
 /* Your messages use the same ink-on-page pair as the primary button */
 .chat-bubble[data-from='you'] {

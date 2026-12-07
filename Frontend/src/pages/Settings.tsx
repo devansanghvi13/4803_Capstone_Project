@@ -130,7 +130,7 @@ export default function Settings() {
           </span>
           <span className="settings-account">
             <span className="storage-note">
-              Signed in to Stocksavvy
+              Signed in to StockSavvy
             </span>
             <button type="button" className="btn btn--soft btn--sm" onClick={handleSignOut} disabled={signingOut}>
               {signingOut ? <Spinner label="Signing out" /> : 'Sign out'}

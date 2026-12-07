@@ -417,7 +417,7 @@ async def get_events(lat: float, long: float, start_date: date, end_date: date):
     if end_date <= start_date:
         raise HTTPException(status_code=400, detail="end_date must be after start_date.")
 
-    return events_near(float(lat), float(long), start_date, end_date)
+    return events_near(lat, long, start_date, end_date)
 
 @app.post("/forecast") # this is the predictive model post request
 async def forecast_demand(req: ForecastRequest):
@@ -496,7 +496,9 @@ def current_store(request: Request) -> dict:
 def clamp_days(days) -> int:
     return min(max(int(days), 1), 14) # Open-Meteo forecasts at most 16 days ahead, the app shows 14
 
-def events_near(lat: float, long: float, start_date: date, end_date: date) -> list[dict]:
+def events_near(lat: float | str, long: float | str, start_date: date, end_date: date) -> list[dict]:
+    # Store profiles may contain decimal strings; both the RPC and distance math need numbers.
+    lat, long = float(lat), float(long)
     response = SupabaseDB.rpc("nearby_events",
                    {
                     "lat": lat,

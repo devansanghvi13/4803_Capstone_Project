@@ -7,14 +7,26 @@ type Props = {
 };
 
 export default function SiteFooter({ onLanding = false }: Props) {
+  const brand = (
+    <>
+      <img className="footer-logo" src="/images/stocksavvy-glass.png" alt="" />
+      <Wordmark />
+    </>
+  );
+
   return (
     <footer className="site-footer">
       <div className="wrap footer">
         <div className="footer-brand">
-          <Link className="logo-footer-container" to="/">
-            <img className="footer-logo" src="/images/stocksavvy-glass.png" alt="" />
-            <Wordmark />
-          </Link>
+          {onLanding ? (
+            <a className="logo-footer-container" href="#">
+              {brand}
+            </a>
+          ) : (
+            <Link className="logo-footer-container" to="/" onClick={() => window.scrollTo(0, 0)}>
+              {brand}
+            </Link>
+          )}
           <p className="footer-tagline">Clearer daily planning for independent food businesses.</p>
         </div>
         <nav className="footer-links" aria-label="Footer">

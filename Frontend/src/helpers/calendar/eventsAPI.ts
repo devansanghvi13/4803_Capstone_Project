@@ -114,10 +114,6 @@ export async function getNearbyEvents(lat: string, long: string, startDate: stri
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error('Unexpected nearby events response.');
 
-  for (const row of rows){
-    console.log(row.starts_at);
-  }
-
   return groupNearbyEvents(rows.filter((row): row is EventRow =>
     typeof row?.id === 'string' && typeof row.name === 'string' &&
     typeof row.local_date === 'string' && row.local_date >= startDate && row.local_date < endDate

@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import date
 from dotenv import load_dotenv
 import anthropic
@@ -33,6 +34,9 @@ HOW TO ANSWER. These rules matter more than being thorough.
 - Every number must come from a tool result in this turn. Call the tool before answering any question about
   quantities, weather, events or the store, even if an earlier message in the conversation already has numbers.
 - Quote quantities as the tools give them.
+- When naming an event, link only its title using **[Event title](URL)** if that event's get_events
+  row supplies an absolute http or https URL in the url field. Copy the supplied URL exactly.
+  Otherwise use **Event title**. Never guess a link or borrow one from another event.
 
 Shape of a good answer to a broad question (the names and numbers are placeholders, never quote them):
 Your three biggest categories this week:
@@ -124,6 +128,7 @@ def run_tool(call, tools: dict) -> dict:
         output = tools[call.name](**call.input)
         return {"type": "tool_result", "tool_use_id": call.id, "content": json.dumps(output, default=str)}
     except Exception:
+        logging.exception("Assistant tool failed: %s", call.name)
         return {
             "type": "tool_result",
             "tool_use_id": call.id,

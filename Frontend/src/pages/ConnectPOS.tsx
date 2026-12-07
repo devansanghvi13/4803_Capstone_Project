@@ -1,6 +1,6 @@
 import Spinner from '../components/shared/Spinner';
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuthSession } from '../helpers/login/auth';
 import cloverLogo from '../images/clover.svg';
 import toastLogo from '../images/toast.svg';
@@ -13,10 +13,11 @@ const providers = [
 
 export default function ConnectPOS() {
   const { sessionReady, emailConfirmed, signOut } = useAuthSession();
+  const navigate = useNavigate();
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<'clover' | 'logout' | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const backend = import.meta.env.VITE_API_URL ?? '/api/auth';
+  const backend = import.meta.env.DEV ? '/api/auth' : (import.meta.env.VITE_API_URL ?? '/api/auth');
 
   useEffect(() => {
     if (emailConfirmed) heading.current?.focus();
@@ -59,6 +60,19 @@ export default function ConnectPOS() {
     setNotice('Toast POS connection is coming soon.');
   }
 
+  async function handleSignOut() {
+    if (pending) return;
+    setNotice('');
+    setPending('logout');
+    try {
+      await signOut();
+      navigate('/login', { replace: true });
+    } catch {
+      setNotice('Could not sign out. Please try again.');
+      setPending(null);
+    }
+  }
+
   if (!sessionReady) {
     return <div className="session-loading"><Spinner label="Getting your account ready" /></div>;
   }
@@ -66,12 +80,12 @@ export default function ConnectPOS() {
 
   return (
     <>
-      <span className="pos-step">Step 1 of 3</span>
+      <span className="pos-step">Step 1 of 2</span>
       <h1 className="pos-title" ref={heading} tabIndex={-1}>Connect your point of sale.</h1>
       <p>Choose where you record sales to build a prep forecast for your shop.</p>
       <div className="pos-list">
         {providers.map(({ name, logo }) => (
-          <button className="auth-choice pos-choice" key={name} disabled={pending !== null} data-active={pending === 'clover' && name === 'Clover'} onClick={name === 'Clover' ? handleCloverClick : handleToastClick}>
+          <button type="button" className="auth-choice pos-choice" key={name} disabled={pending !== null} data-active={pending === 'clover' && name === 'Clover'} onClick={name === 'Clover' ? handleCloverClick : handleToastClick}>
             <span className="pos-provider">
               <span className="pos-logo"><img src={logo} alt="" width="28" height="28" /></span>
               {name}
@@ -79,7 +93,6 @@ export default function ConnectPOS() {
             {pending === 'clover' && name === 'Clover' ? <span className="pos-state">Connecting…</span> : <Arrow />}
           </button>
         ))}
-        <button className="auth-choice pos-coming-soon" disabled>More coming soon</button>
       </div>
       <div className="pos-progress" data-phase={pending === 'clover' ? 'connecting' : 'idle'} aria-hidden="true"><i /></div>
       <p className="pos-note" role="status">{pending === 'clover' ? 'Asking Clover for access…' : ''}</p>
@@ -87,10 +100,12 @@ export default function ConnectPOS() {
         We use your sales to build your forecast. We don’t store your raw POS data.{' '}
         <Link to="/privacy">How we handle data</Link>
       </p>
-      <button className="auth-link" disabled={pending !== null} onClick={async () => {
-        setPending('logout');
-        try { await signOut(); } catch { setNotice('Could not sign out. Please try again.'); } finally { setPending(null); }
-      }}>{pending === 'logout' ? <Spinner label="Signing out" /> : 'Sign out'}</button>
+      <div className="pos-account">
+        <span>Signed in to StockSavvy</span>
+        <button type="button" className="btn btn--soft btn--sm" disabled={pending !== null} onClick={handleSignOut}>
+          {pending === 'logout' ? <Spinner label="Signing out" /> : 'Sign out'}
+        </button>
+      </div>
       <div role="status" className="auth-status">{notice}</div>
     </>
   );

@@ -20,7 +20,7 @@ export default function AuthLayout() {
   const signupMatch = useMatch('/signup');
   const connectMatch = useMatch('/connectPOS');
   const accountRoute = loginMatch ?? signupMatch ?? connectMatch;
-  const panelClass = connectMatch ? 'auth-content account-panel' : 'auth-content account-panel credentials-panel';
+  const panelClass = 'auth-content account-panel';
   const session = useSession();
   useTabLoading(!session.sessionReady);
   const { firstSlide, activeSlide } = useSlideshow(loginSlides.length);
@@ -52,11 +52,10 @@ export default function AuthLayout() {
                   <h3>We build your forecast</h3>
                   <p>Our models read your sales and keep only the weekly predictions. Your raw data isn’t stored.</p>
                 </li>
-                <li>
-                  <h3>We let you know</h3>
-                  <p>Early forecasts may need manual tuning. We’ll tell you as soon as everything is working.</p>
-                </li>
               </ol>
+              <p className="next-pilot-note">
+                Manual tuning is only added if needed for the pilot.
+              </p>
             </section>
           </div>
         )) : (
