@@ -827,10 +827,8 @@ tbody tr {
   border-top: 1px solid #ffffff1a;
 }
 .footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
+  display: grid;
+  gap: 4px;
 }
 .footer-meta .footer-contact {
   margin: 0;

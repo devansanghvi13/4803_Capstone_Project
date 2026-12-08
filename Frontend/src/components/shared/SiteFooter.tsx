@@ -47,7 +47,7 @@ export default function SiteFooter({ onLanding = false }: Props) {
           <p className="footer-contact">
             Contact: <a href="mailto:support@trystocksavvy.com">support@trystocksavvy.com</a>
           </p>
-          <span className="footer-copy">© 2026 StockSavvy</span>
+          <span className="footer-copy">© {new Date().getFullYear()} StockSavvy</span>
         </div>
         {/* A POS-receipt line item for each half of the promise: item ..... status */}
         <Link className="footer-receipt" to="/privacy">
