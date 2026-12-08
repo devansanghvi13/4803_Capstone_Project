@@ -7,7 +7,19 @@
   --fg-3: #f4e9d878;
   --hair: #ffffff14;
   --gold: #e6b98f;
+  position: relative;
+  isolation: isolate;
   overflow-x: clip;
+}
+.lp::before {
+  /* Full-bleed ambient glow behind the header and hero headline, fading cleanly to transparent before every edge */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 780px;
+  background: radial-gradient(min(820px, 82vw) 360px at 50% 360px, #e6b98f29 0%, #e6b98f0e 54%, transparent 100%);
+  pointer-events: none;
 }
 
 /* ---- Header (landing and legal pages): your original, flat at the top. As you scroll it comes down and narrows to a small
@@ -51,16 +63,6 @@
 .lp-hero > * {
   min-width: 0;
   max-width: 100%;
-}
-.lp-hero::before {
-  /* Starts above the hero, behind the header, so the glow has no hard edge where the header ends */
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -140px -12% auto;
-  height: 760px;
-  background: radial-gradient(50% 62% at 50% 18%, #e6b98f26, transparent 72%);
-  pointer-events: none;
 }
 .lp-hero h1 {
   margin: 0;

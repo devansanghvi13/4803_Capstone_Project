@@ -33,7 +33,7 @@ export default function ChatAssistant() {
   const panel = useRef<HTMLElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const requestController = useRef<AbortController | null>(null);
 
@@ -56,6 +56,15 @@ export default function ChatAssistant() {
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' });
   }, [messages, thinking]);
+
+  useEffect(() => {
+    const field = input.current;
+    if (!field) return;
+    field.style.height = 'auto';
+    const nextHeight = Math.min(field.scrollHeight, 120);
+    field.style.height = `${nextHeight}px`;
+    field.style.overflowY = field.scrollHeight > 120 ? 'auto' : 'hidden';
+  }, [draft, open]);
 
   function close() {
     setOpen(false);
@@ -144,7 +153,20 @@ export default function ChatAssistant() {
         </div>
 
         <form className="chat-form" onSubmit={submit}>
-          <input ref={input} value={draft} onChange={event => setDraft(event.target.value)} aria-label="Message" placeholder="Ask about today’s plan" />
+          <textarea
+            ref={input}
+            rows={1}
+            value={draft}
+            onChange={event => setDraft(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                ask(draft);
+              }
+            }}
+            aria-label="Message"
+            placeholder="Ask about today’s plan"
+          />
           <button className="chat-send" aria-label="Send message" disabled={!draft.trim() || thinking}><Arrow /></button>
         </form>
       </section>

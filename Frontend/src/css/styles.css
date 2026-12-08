@@ -39,6 +39,7 @@
   --shadow-panel: 0 3px 8px -3px #1b1f2714, 0 20px 45px -20px #1b1f2738;
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
+  overscroll-behavior-y: none;
 }
 * {
   box-sizing: border-box;
@@ -46,11 +47,12 @@
 /* Scrolling past the end of a page reveals the page background. Match the dark top/footer
    without ever flashing cream before content mounts. */
 :root:has(.site-footer) {
-  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed;
+  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed #14161b;
 }
 body {
   margin: 0;
   background: #14161b; /* the app is dark first, so a page that has not mounted yet never flashes white */
+  overscroll-behavior-y: none;
 }
 :root:has(.plan-page:not(.workspace-dark)),
 body:has(.plan-page:not(.workspace-dark)) {
@@ -890,7 +892,8 @@ tbody tr {
 /* Legal pages (privacy, terms): set as a plain document in the app's dark theme. Inter throughout,
    cream text on charcoal, no paper grain. */
 :root:has(.legal) {
-  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed;
+  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed #14161b;
+  color-scheme: dark;
 }
 body:has(.legal) {
   background: #14161b;
@@ -1211,7 +1214,8 @@ body:has(.legal)::after {
    the same glass and glare. The dark palette is scoped to the landing page.
    ===================================================================================== */
 :root:has(.theme-dark) {
-  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed;
+  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed #14161b;
+  color-scheme: dark;
 }
 body:has(.theme-dark) {
   background: #14161b;

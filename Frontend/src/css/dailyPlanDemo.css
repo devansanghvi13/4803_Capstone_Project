@@ -533,7 +533,7 @@
 .demo-chat-log { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; }
 .demo-chat-log > p, .demo-chat-bubble { max-width: 88%; margin: 0; padding: 8px 12px; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
 .demo-chat-log [data-from='assistant'] { align-self: flex-start; border: 1px solid #ffffff1f; border-radius: 12px 12px 12px 4px; background: #ffffff0d; }
-.demo-chat-log [data-from='you'] { align-self: flex-end; border-radius: 12px 12px 4px 12px; background: linear-gradient(180deg, #f6d58e, #d8a145); color: #1b1f27; font-weight: 600; }
+.demo-chat-log [data-from='you'] { align-self: flex-end; border-radius: 12px 12px 4px 12px; background: linear-gradient(180deg, #f6d58e, #d8a145); color: #1b1f27; font-weight: 600; white-space: pre-wrap; }
 .demo-chat-bubble p { margin: 0 0 6px; }
 .demo-chat-bubble ul { margin: 0 0 6px; padding-left: 16px; }
 .demo-chat-bubble li + li { margin-top: 3px; }
@@ -545,8 +545,8 @@
 .demo-chat-typing i { width: 6px; height: 6px; border-radius: 50%; background: #a8a094; opacity: 0.4; animation: chat-dot 1s ease-in-out infinite; }
 .demo-chat-typing i:nth-of-type(2) { animation-delay: 0.15s; }
 .demo-chat-typing i:nth-of-type(3) { animation-delay: 0.3s; }
-.demo-chat-form { display: flex; gap: 8px; padding: 10px 12px 12px 16px; border-top: 1px solid #ffffff1f; }
-.demo-chat-form span { display: flex; flex: 1; align-items: center; min-width: 0; height: 36px; padding: 0 12px; overflow: hidden; border: 1px solid #ffffff1f; border-radius: 10px; background: #ffffff14; color: #f4e9d8; font: 500 12.5px Manrope, sans-serif; white-space: nowrap; }
+.demo-chat-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 12px 16px; border-top: 1px solid #ffffff1f; }
+.demo-chat-form span { display: block; flex: 1; min-width: 0; min-height: 36px; box-sizing: border-box; padding: 9px 12px; border: 1px solid #ffffff1f; border-radius: 10px; background: #ffffff14; color: #f4e9d8; font: 500 12.5px/1.4 Manrope, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
 .demo-chat-form span[data-empty='true'] { color: #a8a094; }
 .demo-chat-send { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: linear-gradient(180deg, #f6d58e, #d8a145); color: #1b1f27; }
 .demo-chat-send[data-ready='false'] { opacity: 0.45; }
