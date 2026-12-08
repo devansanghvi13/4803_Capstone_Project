@@ -1,23 +1,24 @@
 import { BrowserRouter, Navigate, Outlet, Routes, Route } from 'react-router-dom';
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import Landing from './pages/Landing';
-import Home from './pages/Home';
-import ItemDetail from './pages/ItemDetail';
 import { PlanProvider } from './helpers/home/PlanContext';
 import { SessionProvider, useSession } from './helpers/login/SessionContext';
 import { useTabLoading } from './helpers/shared/tabLoading';
 import { loadHomeTheme } from './helpers/settings/background';
-import Calendar from './pages/Calendar';
-import Settings from './pages/Settings';
-import Login from './pages/Login';
-import AuthLayout from './components/login/AuthLayout';
-import AppLayout from './components/workspace/AppLayout';
-import ConnectPOS from './pages/ConnectPOS';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
 import './css/styles.css';
 import './css/buttons.css';
+
+const Home = lazy(() => import('./pages/Home'));
+const ItemDetail = lazy(() => import('./pages/ItemDetail'));
+const Calendar = lazy(() => import('./pages/Calendar'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Login = lazy(() => import('./pages/Login'));
+const AuthLayout = lazy(() => import('./components/login/AuthLayout'));
+const AppLayout = lazy(() => import('./components/workspace/AppLayout'));
+const ConnectPOS = lazy(() => import('./pages/ConnectPOS'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
 
 function RequireAuth() {
   const session = useSession();
@@ -33,25 +34,27 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <SessionProvider>
       <PlanProvider>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/home" element={<Home />} />
-        <Route element={<RequireAuth />}>
-          <Route path="/home/:item" element={<ItemDetail />} />
-        </Route>
-        <Route element={<AppLayout />}>
-          <Route path="/predictions" element={<Navigate to="/home" replace />} />
-          <Route path="/calendar" element={<Calendar />} />
-          <Route path="/settings" element={<Settings />} />
-        </Route>
-        <Route element={<AuthLayout />}>
-          <Route path="/login" element={<Login key="login" />} />
-          <Route path="/signup" element={<Login key="signup" />} />
-          <Route path="/connectPOS" element={<ConnectPOS />} />
-        </Route>
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/home" element={<Home />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/home/:item" element={<ItemDetail />} />
+          </Route>
+          <Route element={<AppLayout />}>
+            <Route path="/predictions" element={<Navigate to="/home" replace />} />
+            <Route path="/calendar" element={<Calendar />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<Login key="login" />} />
+            <Route path="/signup" element={<Login key="signup" />} />
+            <Route path="/connectPOS" element={<ConnectPOS />} />
+          </Route>
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+        </Routes>
+      </Suspense>
       </PlanProvider>
       </SessionProvider>
     </BrowserRouter>

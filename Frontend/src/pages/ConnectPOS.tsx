@@ -2,6 +2,7 @@ import Spinner from '../components/shared/Spinner';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuthSession } from '../helpers/login/auth';
+import { authFetch } from '../helpers/login/sessionGuard';
 import cloverLogo from '../images/clover.svg';
 import toastLogo from '../images/toast.svg';
 import Arrow from '../components/shared/Arrow';
@@ -37,15 +38,13 @@ export default function ConnectPOS() {
     setNotice('');
     setPending('clover');
     try {
-      const response = await fetch(`${backend}/clover/start`, {
+      const response = await authFetch(`${backend}/clover/start`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-Stocksavvy-Request': '1',
         },
-        credentials: 'include',
       });
-      if (response.status === 401) return window.location.assign('/login?reason=session_expired'); // the login ran out
       if (!response.ok) throw new Error('Clover start failed');
       const data = await response.json();
       if (!data?.authorization_url) throw new Error('Missing authorization URL');

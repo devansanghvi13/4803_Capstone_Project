@@ -1,3 +1,5 @@
+import { authFetch } from '../login/sessionGuard';
+
 const api = import.meta.env.DEV ? '/api/auth' : (import.meta.env.VITE_API_URL ?? '/api/auth');
 
 // One day of the model's prediction for a product category. low/high: the 10th to 90th percentile range.
@@ -20,10 +22,9 @@ export async function getWeekForecast(
   longitude: string,
   signal?: AbortSignal,
 ): Promise<WeekForecast> {
-  const response = await fetch(`${api}/forecast/week`, {
+  const response = await authFetch(`${api}/forecast/week`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Stocksavvy-Request': '1' }, // checked in @app.middleware("http") server
-    credentials: 'include',
     body: JSON.stringify({ lat: Number(latitude), lon: Number(longitude) }),
     signal,
   });

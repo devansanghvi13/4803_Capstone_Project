@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      html[data-home-entry]:has(#root:empty),
-      html[data-home-entry] body:has(#root:empty) {
+      html,
+      body {
         background: #14161b;
       }
       html[data-home-entry="light"]:has(#root:empty),
@@ -14,8 +14,8 @@
       }
     </style>
     <script>
-      // Match the workspace canvas before the app bundle can render Home.
-      if (/^\/home\/?$/i.test(window.location.pathname)) {
+      // Match the saved workspace theme before the app bundle loads.
+      if (/^\/(home|calendar|settings|predictions)(\/|$)/i.test(window.location.pathname)) {
         const page = document.documentElement;
         page.dataset.homeEntry = 'dark';
         try {
@@ -27,7 +27,7 @@
         }
       }
     </script>
-    <meta name="theme-color" content="#FFFEFA" />
+    <meta name="theme-color" content="#14161b" />
     <meta
       name="description"
       content="Stocksavvy helps independent restaurants, cafés, and doughnut shops turn sales history, weather, and local events into a clearer daily preparation plan."

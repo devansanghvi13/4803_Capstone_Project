@@ -1,3 +1,5 @@
+import { authFetch } from '../login/sessionGuard';
+
 const api = import.meta.env.DEV ? '/api/auth' : (import.meta.env.VITE_API_URL ?? '/api/auth');
 
 const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
@@ -16,7 +18,7 @@ function isNullableString(value: unknown): value is string | null {
 }
 
 export async function getStoreDetails(signal?: AbortSignal): Promise<StoreDetails> {
-  const response = await fetch(`${api}/store/details`, { credentials: 'include', signal });
+  const response = await authFetch(`${api}/store/details`, { signal });
   if (!response.ok) {
     throw new Error(`Could not load store details (HTTP ${response.status}).`);
   }

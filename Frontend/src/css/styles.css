@@ -19,7 +19,7 @@
 :root {
   font-family: Manrope, sans-serif;
   color: var(--ink);
-  background: var(--cream);
+  background: #14161b;
   font-synthesis: none;
   /* Palette: black ink is the primary, cream the secondary, peach and blue are accents */
   --ink: #1b1f27;
@@ -43,17 +43,19 @@
 * {
   box-sizing: border-box;
 }
-/* Scrolling past the end of a page reveals the page background. Match the block that
-   ends the page: the footer's dark at the bottom (cream at the top) when there is a
-   footer, plain cream otherwise. */
+/* Scrolling past the end of a page reveals the page background. Match the dark top/footer
+   without ever flashing cream before content mounts. */
 :root:has(.site-footer) {
-  background: linear-gradient(180deg, var(--cream) 0 50%, #0e1013 50% 100%) fixed;
+  background: linear-gradient(180deg, #14161b 0 50%, #0e1013 50% 100%) fixed;
 }
 body {
   margin: 0;
   background: #14161b; /* the app is dark first, so a page that has not mounted yet never flashes white */
 }
-body:has(.plan-page:not(.workspace-dark)) { background: #f6f5f2; }
+:root:has(.plan-page:not(.workspace-dark)),
+body:has(.plan-page:not(.workspace-dark)) {
+  background: #f6f5f2;
+}
 
 /* Smoky glass from the landing previews, with a softer reflection for tables. */
 @media screen {

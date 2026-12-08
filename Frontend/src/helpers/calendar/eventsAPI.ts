@@ -1,4 +1,5 @@
 import { dateKey, fromKey } from './holidays';
+import { authFetch } from '../login/sessionGuard';
 
 const api = import.meta.env.DEV ? '/api/auth' : (import.meta.env.VITE_API_URL ?? '/api/auth');
 
@@ -108,7 +109,7 @@ export async function getNearbyEvents(lat: string, long: string, startDate: stri
   end.setDate(end.getDate() + 30); // Looking about a month ahead
   const endDate = dateKey(end);
   const query = new URLSearchParams({ lat, long, start_date: startDate, end_date: endDate });
-  const response = await fetch(`${api}/events?${query}`, { credentials: 'include', signal });
+  const response = await authFetch(`${api}/events?${query}`, { signal });
   if (!response.ok) throw new Error(`Could not load nearby events (HTTP ${response.status}).`);
 
   const rows = await response.json();

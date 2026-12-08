@@ -1,3 +1,5 @@
+import { authFetch } from '../login/sessionGuard';
+
 const api = import.meta.env.DEV ? '/api/auth' : (import.meta.env.VITE_API_URL ?? '/api/auth');
 
 export type WeatherForecast = {
@@ -17,9 +19,8 @@ export async function getWeather(
   signal?: AbortSignal,
 ): Promise<WeatherForecast> {
   const query = new URLSearchParams({ lat: latitude, lon: longitude });
-  const response = await fetch(`${api}/weather?${query}`, {
+  const response = await authFetch(`${api}/weather?${query}`, {
     method: 'GET',
-    credentials: 'include',
     signal,
   });
 
