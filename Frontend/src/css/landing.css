@@ -81,7 +81,7 @@
 .lp-hero > p b { color: var(--fg-1); font-weight: 600; }
 .lp-hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; margin-top: 34px; }
 .lp-hero-note { margin-top: 16px; color: var(--fg-3); font-size: 13px; }
-.lp-hero .plan-demo-stage { width: 100%; margin-top: clamp(44px, 6.5vw, 80px); text-align: left; }
+.lp-hero .plan-demo-stage { width: 100%; margin-top: clamp(60px, 3.25vw, 40px); text-align: left; }
 /* The gold of the brand, with its slow sheen */
 .lp-gold {
   background-image: linear-gradient(110deg, #e6b98f 38%, #efcca6 48%, #fff0dc 52%, #e6b98f 62%);

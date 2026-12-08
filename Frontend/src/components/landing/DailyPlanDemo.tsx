@@ -141,7 +141,7 @@ export default function DailyPlanDemo() {
     const clamp = (n: number) => Math.min(1, Math.max(0, n));
     const update = () => {
       frame = 0;
-      const { top } = el.getBoundingClientRect(); // the tilt skews this a little; it only has to be close
+      const top = offsetWithin(el, document.body).y - window.scrollY;
       const vh = window.innerHeight;
       el.style.setProperty('--enter', clamp((vh * 0.92 - top) / (vh * 0.62)).toFixed(3));
       el.style.setProperty('--leave', clamp((vh * 0.1 - top) / (vh * 0.8)).toFixed(3));
