@@ -153,9 +153,10 @@
 .pos-privacy a:hover { text-decoration-thickness: 2px; }
 .pos-account {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--hair);
@@ -552,11 +553,6 @@ html:has(.account-panel), .auth-layout:has(> .account-panel) { overflow: clip; o
 body:has(.auth-page) #root { display: flex; flex-direction: column; height: 100dvh; }
 body:has(.auth-page) .auth-page { flex: 1 1 0; height: auto; min-height: 0; }
 .auth-page ~ .site-footer { flex-shrink: 0; margin-top: 0; }
-@media (max-width: 540px) {
-  .auth-page ~ .site-footer .footer-receipt { display: none; }
-  .auth-page ~ .site-footer .footer { gap: 10px; }
-  .auth-page ~ .site-footer .footer-links { gap: 14px; }
-}
 @media (max-width: 340px) { .auth-page ~ .site-footer .footer-terms { display: none; } }
 
 /* The logo sits exactly where the landing page's header puts it: its middle 46px from the top
@@ -602,20 +598,42 @@ body:has(.account-panel) .auth-page {
   max-height: 100%;
   aspect-ratio: 1;
 }
+@media (max-width: 760px) {
+  .auth-layout > .account-panel {
+    width: 100%;
+    max-width: 510px;
+    margin-inline: auto;
+    padding: clamp(20px, 4vw, 28px) clamp(18px, 5vw, 32px);
+  }
+}
 @media (max-width: 760px), (max-height: 619px) {
+  html:has(.auth-page), body:has(.auth-page),
   html:has(.account-panel), body:has(.account-panel) {
     height: auto;
+    min-height: 100dvh;
     overflow-x: clip;
     overflow-y: auto;
   }
+  body:has(.auth-page) #root,
   body:has(.account-panel) #root {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
   }
+  body:has(.auth-page) .auth-page,
+  body:has(.account-panel) .auth-page {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 0;
+    grid-template-rows: auto auto;
+    padding-bottom: 24px;
+  }
+  .auth-layout,
   .auth-layout:has(> .account-panel) {
     height: auto;
+    min-height: 0;
     overflow: visible;
+    padding-block: 20px 8px;
   }
   .auth-layout > .account-panel {
     max-height: none;

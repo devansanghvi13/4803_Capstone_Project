@@ -1137,8 +1137,32 @@ body:has(.legal)::after {
     padding-inline: 18px;
   }
   .footer {
-    gap: 12px;
-    padding-block: 18px 14px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    padding-block: 22px 18px;
+  }
+  .footer-brand {
+    display: grid;
+    justify-items: center;
+  }
+  .footer-links {
+    justify-content: center;
+    gap: 10px 20px;
+  }
+  .footer-base {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding-block: 16px 20px;
+  }
+  .footer-meta {
+    justify-items: center;
+  }
+  .footer-receipt {
+    width: min(100%, 290px);
   }
 }
 @media (max-width: 380px) {

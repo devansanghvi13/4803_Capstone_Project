@@ -7,6 +7,7 @@
   --fg-3: #f4e9d878;
   --hair: #ffffff14;
   --gold: #e6b98f;
+  overflow-x: clip;
 }
 
 /* ---- Header (landing and legal pages): your original, flat at the top. As you scroll it comes down and narrows to a small
@@ -41,9 +42,15 @@
 .lp-hero {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  max-width: 100%;
   padding-top: clamp(40px, 8vh, 88px);
   text-align: center;
+}
+.lp-hero > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .lp-hero::before {
   /* Starts above the hero, behind the header, so the glow has no hard edge where the header ends */

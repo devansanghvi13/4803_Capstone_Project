@@ -1,6 +1,11 @@
 /* The landing's live demo: the owner's morning in miniature, in a browser, on a soft pastel gradient. The pastel
    is used here and nowhere else. Inside it mirrors Connect POS, Daily plan, and the Assistant in the dark theme. */
 .plan-demo-stage {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: clamp(10px, 2.6vw, 34px);
   border-radius: clamp(20px, 2.8vw, 32px);
   /* Peach, pink, lavender and sky blue, blended. No shapes, just colour. */
@@ -22,7 +27,9 @@
 
 .plan-demo-window {
   position: relative;
+  width: 100%;
   max-width: 900px;
+  min-width: 0;
   margin-inline: auto;
   overflow: hidden;
   border-radius: 14px;
@@ -81,16 +88,16 @@
 .plan-demo-avatar { display: grid; place-items: center; margin-inline: 4px 0; color: #bdc1c6; }
 .plan-demo-avatar svg { width: 26px; height: 26px; }
 
-.plan-demo-workspace { display: grid; padding: clamp(12px, 1.6vw, 18px) clamp(12px, 1.8vw, 22px) clamp(12px, 1.4vw, 16px); }
+.plan-demo-workspace { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: clamp(12px, 1.6vw, 18px) clamp(12px, 1.8vw, 22px) clamp(12px, 1.4vw, 16px); }
 /* Both scenes sit in the same spot, so the box is as tall as the taller one and never changes size between them */
-.plan-demo-workspace > .demo-scene { grid-area: 1 / 1; }
+.plan-demo-workspace > .demo-scene { grid-area: 1 / 1; min-width: 0; }
 .demo-scene[data-active='false'] { visibility: hidden; pointer-events: none; }
 .demo-scene[data-active='true'] { animation: demo-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes demo-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .demo-scene[data-active] { animation: none; } }
 
 /* Signed-in shell: top workspace bar + stacked Daily plan / Calendar views */
-.demo-shell { display: flex; flex-direction: column; }
+.demo-shell { display: flex; flex-direction: column; min-width: 0; }
 .plan-demo-topnav {
   display: flex;
   align-items: center;
@@ -128,8 +135,8 @@
 }
 .plan-demo-settings { display: grid; place-items: center; width: 28px; height: 28px; color: #c8bfb1; }
 .plan-demo-settings svg { width: 15px; height: 15px; }
-.demo-shell-pages { display: grid; flex: 1; min-height: 0; }
-.demo-page { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; }
+.demo-shell-pages { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-width: 0; min-height: 0; }
+.demo-page { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .demo-page[data-active='false'] { visibility: hidden; pointer-events: none; }
 .demo-page[data-active='true'] { animation: demo-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .demo-page[data-active] { animation: none; } }
@@ -284,6 +291,7 @@
 .plan-demo-sheet {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding: clamp(12px, 1.5vw, 16px);
   border: 1px solid #ffffff30;
   border-radius: 14px;
@@ -321,10 +329,10 @@
 .plan-demo-item:first-child { border-top: 0; }
 .plan-demo-item[data-selected='true'] { background: color-mix(in srgb, #e6b98f 11%, transparent); box-shadow: inset 3px 0 0 #e6b98f; }
 .plan-demo-row { display: grid; width: 100%; box-sizing: border-box; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 88px; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border: 0; background: transparent; color: inherit; text-align: left; font: 600 13px / 1.3 Manrope, sans-serif; }
-.plan-demo-name { display: grid; gap: 1px; color: #f4e9d8; }
+.plan-demo-name { display: grid; gap: 1px; min-width: 0; color: #f4e9d8; }
 .plan-demo-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 11px; font-weight: 500; color: #c4baac; }
 .plan-demo-sub em { padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, #e6b98f 18%, transparent); color: #f0cfa8; font: 700 9.5px Manrope, sans-serif; font-style: normal; }
-.plan-demo-qty { display: flex; align-items: baseline; gap: 8px; }
+.plan-demo-qty { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .plan-demo-qty b { font: 600 18px / 1.1 Outfit, Manrope, sans-serif; letter-spacing: -0.02em; color: #f4e9d8; }
 .plan-demo-delta { font: 700 11px Manrope, sans-serif; color: #c4baac; }
 .plan-demo-delta[data-sign='up'],
@@ -342,6 +350,7 @@
 .plan-demo-detail {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding: clamp(12px, 1.5vw, 16px);
   border: 1px solid #ffffff30;
   border-radius: 14px;
@@ -384,6 +393,7 @@
 .demo-cal-month {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding: clamp(10px, 1.3vw, 14px);
   border: 1px solid #ffffff30;
   border-radius: 14px;
@@ -413,6 +423,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   padding: 4px 5px;
@@ -502,7 +514,7 @@
 .demo-day-foot { padding: 8px 14px 10px; border-top: 1px solid #ffffff14; }
 .demo-add-event { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border: 1px solid #ffffff24; border-radius: 999px; background: #ffffff12; color: #f4e9d8; font: 600 11.5px Manrope, sans-serif; }
 
-.plan-demo-camera { position: relative; overflow: hidden; }
+.plan-demo-camera { position: relative; min-width: 0; width: 100%; overflow: hidden; }
 .plan-demo-zoom { position: relative; transform-origin: 0 0; transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.2, 1); will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .plan-demo-zoom { transition: none; } }
 
@@ -589,6 +601,16 @@
   .demo-cal-mark.nearby[data-traffic='medium'] { background: #e6b98f; }
   .demo-cal-mark.nearby[data-traffic='high'] { background: #d96b6b; }
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
+  .plan-demo-stage { padding: 8px; border-radius: 18px; }
+  .plan-demo-lights { padding: 0 10px 0 8px; gap: 5px; }
+  .plan-demo-lights i { width: 9px; height: 9px; }
+  .plan-demo-actions { display: none; }
+  .plan-demo-topnav { flex-wrap: wrap; height: auto; min-height: 36px; gap: 6px; padding-bottom: 8px; }
+  .plan-demo-topnav nav button { height: 26px; padding: 0 8px; font-size: 11px; }
+  .plan-demo-figures { flex-wrap: wrap; gap: 12px; }
+  .plan-demo-figures > div + div { padding-left: 12px; }
   .plan-demo-search { display: none; }
+  .demo-pos-provider { gap: 8px; font-size: 13.5px; }
+  .demo-pos-logo { width: 32px; height: 32px; }
 }
